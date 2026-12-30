@@ -198,6 +198,89 @@ describe("characters, import, refresh, and isolation", () => {
     }
   });
 
+  it("lists and scores a spec profile added only as data", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "wfa-profiles-"));
+    await cp("data", dir, { recursive: true });
+    const profilePath = path.join(dir, "stat-profiles.json");
+    const file = JSON.parse(await readFile(profilePath, "utf8")) as { profiles: Array<{ id: string; classId: string; specId: string; name: string; startingDefault: boolean; relevantSchool: string | null; weights: Record<string, number> }> };
+    file.profiles.push({
+      id: "warlock-affliction-probe",
+      classId: "warlock",
+      specId: "affliction",
+      name: "Affliction probe",
+      startingDefault: false,
+      relevantSchool: "shadowDamage",
+      weights: { spellDamage: 1, shadowDamage: 1, stamina: 50, intellect: 0.3, spirit: 0.15 },
+    });
+    await writeFile(profilePath, JSON.stringify(file));
+    const previousRoot = process.env.WFA_DATA_ROOT;
+    process.env.WFA_DATA_ROOT = dir;
+    process.env.WFA_PGLITE_MEMORY = "1";
+    try {
+      const db = await openDatabase({ memory: true });
+      const key = (await import("../helpers")).testKey();
+      const composed = await compose({ db, adminKey: key, fixtureMode: true });
+      const admin = await login(composed.app, key);
+      const listed = await composed.app.request("/api/profiles", authed(admin.cookie));
+      const profiles = ((await listed.json()) as { profiles: { id: string; name: string }[] }).profiles;
+      expect(profiles.some((profile) => profile.id === "warlock-affliction-probe" && profile.name === "Affliction probe")).toBe(true);
+      const chars = await composed.app.request("/api/characters", authed(admin.cookie));
+      const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
+      const upgrades = await composed.app.request(`/api/characters/${id}/upgrades`, authed(admin.cookie));
+      const entry = ((await upgrades.json()) as { list: { entries: { itemId: number }[] } }).list.entries[0]!;
+      const before = await composed.app.request(`/api/characters/${id}/compare`, authed(admin.cookie, { method: "POST", body: JSON.stringify({ itemId: entry.itemId }) }));
+      const beforeScore = ((await before.json()) as { comparison: { scoreDelta: number } }).comparison.scoreDelta;
+      const settings = await composed.app.request(`/api/characters/${id}/settings`, authed(admin.cookie));
+      const revision = ((await settings.json()) as { revision: number }).revision;
+      const selected = await composed.app.request(`/api/characters/${id}/settings`, authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, statProfileId: "warlock-affliction-probe" }) }));
+      expect(selected.status).toBe(200);
+      const after = await composed.app.request(`/api/characters/${id}/compare`, authed(admin.cookie, { method: "POST", body: JSON.stringify({ itemId: entry.itemId }) }));
+      const body = await after.json() as { comparison: { scoreDelta: number }; profile: { id: string; weights: { stamina: number } } };
+      expect(body.profile.id).toBe("warlock-affliction-probe");
+      expect(body.profile.weights.stamina).toBe(50);
+      expect(body.comparison.scoreDelta).not.toBe(beforeScore);
+      await db.close();
+    } finally {
+      if (previousRoot === undefined) delete process.env.WFA_DATA_ROOT;
+      else process.env.WFA_DATA_ROOT = previousRoot;
+      const { loadStatProfiles } = await import("../../src/server/load-profiles");
+      await loadStatProfiles();
+    }
+  });
+
+  it("keeps a saved setting after the database is closed and reopened", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "wfa-persist-"));
+    const previousMemory = process.env.WFA_PGLITE_MEMORY;
+    const previousUrl = process.env.DATABASE_URL;
+    delete process.env.WFA_PGLITE_MEMORY;
+    delete process.env.DATABASE_URL;
+    const key = (await import("../helpers")).testKey();
+    try {
+      const firstDb = await openDatabase({ dataDir: dir });
+      const first = await compose({ db: firstDb, adminKey: key, fixtureMode: true });
+      const admin = await login(first.app, key);
+      const settings = await first.app.request("/api/settings", authed(admin.cookie));
+      const revision = ((await settings.json()) as { revision: number }).revision;
+      const saved = await first.app.request("/api/settings", authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, patch: { compactMode: true } }) }));
+      expect(saved.status).toBe(200);
+      await firstDb.close();
+
+      const secondDb = await openDatabase({ dataDir: dir });
+      const second = await compose({ db: secondDb, adminKey: key, fixtureMode: true });
+      const again = await login(second.app, key);
+      const restored = await second.app.request("/api/settings", authed(again.cookie));
+      expect(((await restored.json()) as { settings: { compactMode: boolean } }).settings.compactMode).toBe(true);
+      const chars = await second.app.request("/api/characters", authed(again.cookie));
+      expect(((await chars.json()) as { characters: { displayName: string }[] }).characters.map((row) => row.displayName)).toContain("Smooth Pain");
+      await secondDb.close();
+    } finally {
+      if (previousMemory === undefined) delete process.env.WFA_PGLITE_MEMORY;
+      else process.env.WFA_PGLITE_MEMORY = previousMemory;
+      if (previousUrl === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = previousUrl;
+    }
+  });
+
   it("resets per-character weight overrides with settings", async () => {
     const { app, adminKey } = await startApp();
     const admin = await login(app, adminKey);

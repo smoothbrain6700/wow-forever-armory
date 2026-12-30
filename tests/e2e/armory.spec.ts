@@ -22,6 +22,7 @@ test("signed-out page has no seed character data", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByLabel("Access key")).toBeVisible();
   await expect(page.getByText("Smooth Pain")).toHaveCount(0);
+  await expect(page.getByText(/legal disclaimer|not affiliated with blizzard/i)).toHaveCount(0);
 });
 
 test("login shows the server error and accepts a pasted key with spaces", async ({ page }) => {
@@ -54,6 +55,7 @@ test("admin can create a friend key and the friend signs in to an empty space", 
 test("admin sees Smooth Pain paperdoll, header, and upgrades", async ({ page }) => {
   await signIn(page);
   await expect(page.getByText("Level 60 Female Troll")).toBeVisible();
+  await expect(page.getByText("Warlock", { exact: true })).toBeVisible();
   await expect(page.getByText("Affliction 35/11/5")).toBeVisible();
   await expect(page.getByText("CUPCAKE NOM NOM NOM")).toBeVisible();
   await expect(page.getByRole("button", { name: "Head: Crimson Felt Hat" })).toBeVisible();
@@ -100,7 +102,10 @@ test("tooltips open from keyboard and mobile tap", async ({ page, isMobile }) =>
     await expect(page.getByRole("dialog", { name: "Robes of Servitude" })).toContainText("Enchanted: Stamina +4");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Hands: Dreadmist Wraps" }).focus();
-    await expect(page.getByRole("dialog", { name: "Dreadmist Wraps" })).toContainText("Dreadmist Raiment (3/8)");
+    const dreadmist = page.getByRole("dialog", { name: "Dreadmist Wraps" });
+    await expect(dreadmist).toContainText("Dreadmist Raiment (3/8)");
+    await expect(dreadmist.locator(".tip-set")).not.toHaveCount(0);
+    await expect(dreadmist.locator(".tip-set-inactive")).not.toHaveCount(0);
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Trinket: Chained Essence of Eranikus" }).focus();
     await expect(page.getByRole("dialog", { name: "Chained Essence of Eranikus" })).toContainText("6 yard");
@@ -246,6 +251,121 @@ async function expectTooltipBeside(page: import("@playwright/test").Page, item: 
   expect(tipBox!.y + tipBox!.height).toBeLessThanOrEqual(viewport!.height + 1);
   expect(tipBox!.x).toBeGreaterThanOrEqual(itemBox!.x + itemBox!.width - 2);
   expect(Math.abs(tipBox!.y - itemBox!.y)).toBeLessThan(48);
+}
+
+test("every equipped and upgrade tooltip stays inside the viewport", async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), "desktop tooltip placement");
+  test.setTimeout(180000);
+  await signIn(page);
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 861, height: 700 }]) {
+    await page.setViewportSize(viewport);
+    await page.getByRole("button", { name: "Armory" }).click();
+    const equipped = page.locator(".paperdoll button.slot");
+    const upgrades = page.locator(".upgrade button.slot");
+    const equippedCount = await equipped.count();
+    const upgradeCount = await upgrades.count();
+    expect(equippedCount).toBeGreaterThanOrEqual(16);
+    expect(upgradeCount).toBeGreaterThanOrEqual(18);
+    for (const group of [equipped, upgrades]) {
+      const count = await group.count();
+      for (let index = 0; index < count; index++) {
+        const item = group.nth(index);
+        await item.scrollIntoViewIfNeeded();
+        const label = await item.getAttribute("aria-label");
+        await page.mouse.move(0, 0);
+        await item.hover();
+        await expectTooltipInViewport(page, `${viewport.width}x${viewport.height} hover ${label}`);
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Armory" }).focus();
+        await item.focus();
+        await expectTooltipInViewport(page, `${viewport.width}x${viewport.height} focus ${label}`);
+        await page.keyboard.press("Escape");
+        await page.mouse.move(0, 0);
+      }
+    }
+  }
+});
+
+test("settings checkboxes stay beside their labels", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  const checkbox = page.getByLabel("Compact mode");
+  const label = page.locator("label").filter({ has: checkbox });
+  const box = await checkbox.boundingBox();
+  const labelBox = await label.boundingBox();
+  expect(box && labelBox).toBeTruthy();
+  expect(box!.width).toBeLessThan(32);
+  expect(box!.x - labelBox!.x).toBeLessThan(12);
+  expect(Math.abs((box!.y + box!.height / 2) - (labelBox!.y + labelBox!.height / 2))).toBeLessThan(8);
+});
+
+test("opening admin keys during character load keeps the one-time key", async ({ page }) => {
+  await page.route("**/api/characters/**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.continue();
+  });
+  await page.route("**/api/items/**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByLabel("Access key").fill(adminKey());
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Admin keys" }).click();
+  await expect(page.getByRole("heading", { name: "Access keys" })).toBeVisible();
+  await page.getByLabel("Friend label").fill("Load Race");
+  await page.getByRole("button", { name: "Create key" }).click();
+  const dialog = page.getByRole("dialog", { name: "New access key" });
+  await expect(dialog).toBeVisible();
+  await page.waitForTimeout(2500);
+  await expect(page.getByRole("heading", { name: "Access keys" })).toBeVisible();
+  await expect(dialog).toBeVisible();
+  expect(page.url()).toContain("#/admin");
+});
+
+test("weight saves stay ordered when leaving settings immediately", async ({ page }) => {
+  await signIn(page);
+  let release: (() => void) | undefined;
+  let held = false;
+  await page.route("**/api/characters/*/settings", async (route) => {
+    if (route.request().method() === "PATCH" && !held) {
+      held = true;
+      await new Promise<void>((resolve) => { release = resolve; });
+    }
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByLabel("Stamina").fill("9");
+  await page.getByRole("button", { name: "Save weights" }).click();
+  await page.getByRole("button", { name: "Armory" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("9");
+  await page.getByLabel("Stamina").fill("8");
+  release?.();
+  await page.waitForTimeout(300);
+  await expect(page.getByLabel("Stamina")).toHaveValue("8");
+  await page.getByRole("button", { name: "Save weights" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("8");
+  await page.getByRole("button", { name: "Armory" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("8");
+});
+
+test("a data-only stat profile appears in settings", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByLabel("Stat profile")).toContainText("Affliction");
+});
+
+async function expectTooltipInViewport(page: import("@playwright/test").Page, label = "tooltip") {
+  const tip = page.locator(".tooltip");
+  await expect(tip, label).toHaveCount(1);
+  await expect.poll(async () => {
+    const box = await tip.boundingBox();
+    const viewport = page.viewportSize();
+    if (!box || !viewport) return false;
+    return box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1;
+  }).toBe(true);
 }
 
 test("upgrade edits persist across a fresh session", async ({ page, browser }) => {

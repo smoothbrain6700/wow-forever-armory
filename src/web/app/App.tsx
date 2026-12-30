@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import qualities from "../../../data/config/qualities.json" with { type: "json" };
 import statsConfig from "../../../data/config/stats.json" with { type: "json" };
 import { computeTotals, resolvePieceItem } from "../../shared/domain/stats";
 import { compare } from "../../shared/domain/compare";
-import { resolveProfile } from "../../shared/domain/stat-profiles";
+import { listProfiles, resolveProfile } from "../../shared/domain/stat-profiles";
+import { placeTooltip } from "../tooltip-place";
 import { buildTooltip, statLabel, type TooltipModel } from "../../shared/domain/tooltip-model";
 import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type SlotId, type StatProfile, type UpgradeList } from "../../shared/types";
 import { api, ApiError } from "../api-client";
@@ -49,6 +50,15 @@ export function App() {
   const scrollRef = useRef(0);
   const restoringFocus = useRef<HTMLElement | null>(null);
   const openedAt = useRef(0);
+  const tipRef = useRef<HTMLDivElement | null>(null);
+  const anchorRect = useRef<DOMRect | null>(null);
+  const viewRef = useRef(view);
+  const charRevisionRef = useRef(1);
+  const weightSaveSeq = useRef(0);
+  const charWriteChain = useRef(Promise.resolve());
+  const selectedRef = useRef(selected);
+  viewRef.current = view;
+  selectedRef.current = selected;
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 860px)");
@@ -92,15 +102,25 @@ export function App() {
   }, [settings.tooltipProvider]);
 
   useEffect(() => {
-    const onPop = () => {
+    const syncViewFromHash = () => {
       const hash = window.location.hash;
       if (hash.startsWith("#/settings")) setView("settings");
       else if (hash.startsWith("#/admin")) setView("admin");
       else setView("armory");
     };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    syncViewFromHash();
+    window.addEventListener("popstate", syncViewFromHash);
+    window.addEventListener("hashchange", syncViewFromHash);
+    return () => {
+      window.removeEventListener("popstate", syncViewFromHash);
+      window.removeEventListener("hashchange", syncViewFromHash);
+    };
   }, []);
+
+  useEffect(() => {
+    if (view !== "settings" || !selected) return;
+    void reloadCharSettings(selected);
+  }, [view, selected]);
 
   function go(next: "armory" | "settings" | "admin") {
     setView(next);
@@ -146,14 +166,22 @@ export function App() {
     setSets(data.sets);
     setUpgrades(list.list);
     setUpgradeItems(loaded);
-    setCharSettings({
-      revision: cset.revision,
-      statProfileId: cset.settings.statProfileId,
-      weightOverrides: cset.settings.weightOverrides ?? {},
-      comparisonPreference: cset.settings.comparisonPreference ?? "auto",
-    });
+    if (cset.revision >= charRevisionRef.current || selectedRef.current !== id) {
+      setCharSettings({
+        revision: cset.revision,
+        statProfileId: cset.settings.statProfileId,
+        weightOverrides: cset.settings.weightOverrides ?? {},
+        comparisonPreference: cset.settings.comparisonPreference ?? "auto",
+      });
+      charRevisionRef.current = cset.revision;
+    }
     setReadOnly(false);
-    window.location.hash = `#/characters/${id}`;
+    const hash = window.location.hash;
+    const leftArmory = viewRef.current === "settings" || viewRef.current === "admin" || hash.startsWith("#/settings") || hash.startsWith("#/admin");
+    if (!leftArmory) {
+      const next = `#/characters/${id}`;
+      if (hash !== next) history.replaceState({ view: "armory" }, "", `${window.location.pathname}${window.location.search}${next}`);
+    }
     if (allowAutoRefresh && sett.autoRefreshOnOpen) {
       const captured = new Date(data.character.snapshot.capturedAt).getTime();
       if (Date.now() - captured > 6 * 60 * 60 * 1000) {
@@ -193,9 +221,53 @@ export function App() {
   }
 
   const profile = useMemo(() => {
-    if (!detail) return resolveProfile("generic", "generic");
-    return resolveProfile(detail.classId, detail.specId, charSettings.weightOverrides, charSettings.statProfileId);
-  }, [detail, charSettings]);
+    const source = profiles.length ? profiles : listProfiles();
+    if (!detail) return resolveProfile("generic", "generic", null, null, source);
+    return resolveProfile(detail.classId, detail.specId, charSettings.weightOverrides, charSettings.statProfileId, source);
+  }, [detail, charSettings, profiles]);
+
+  function enqueueCharWrite(task: () => Promise<void>) {
+    const run = charWriteChain.current.then(task, task);
+    charWriteChain.current = run.then(() => undefined, () => undefined);
+    return run;
+  }
+
+  async function reloadCharSettings(characterId: string) {
+    await charWriteChain.current;
+    if (selectedRef.current !== characterId) return;
+    const cset = await api<{ settings: { statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference?: string }; revision: number }>(`/api/characters/${characterId}/settings`);
+    if (selectedRef.current !== characterId) return;
+    charRevisionRef.current = cset.revision;
+    setCharSettings({
+      revision: cset.revision,
+      statProfileId: cset.settings.statProfileId,
+      weightOverrides: cset.settings.weightOverrides ?? {},
+      comparisonPreference: cset.settings.comparisonPreference ?? "auto",
+    });
+  }
+
+  async function saveWeights(weightOverrides: Record<string, number>) {
+    const characterId = selectedRef.current;
+    if (!characterId) return;
+    const seq = ++weightSaveSeq.current;
+    setCharSettings((current) => ({ ...current, weightOverrides }));
+    await enqueueCharWrite(async () => {
+      try {
+        const result = await api<{ revision: number }>(`/api/characters/${characterId}/settings`, {
+          method: "PATCH",
+          body: JSON.stringify({ revision: charRevisionRef.current, weightOverrides }),
+        });
+        charRevisionRef.current = result.revision;
+        if (seq !== weightSaveSeq.current) {
+          setCharSettings((current) => ({ ...current, revision: result.revision }));
+          return;
+        }
+        setCharSettings((current) => ({ ...current, revision: result.revision, weightOverrides }));
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "Weights could not be saved.");
+      }
+    });
+  }
 
   const totals = useMemo(() => {
     if (!detail) return null;
@@ -207,6 +279,7 @@ export function App() {
     setPinned(false);
     restoringFocus.current = triggerRef.current;
     triggerRef.current?.focus();
+    restoringFocus.current = null;
     if (mobile) window.scrollTo(0, scrollRef.current);
   }
 
@@ -221,8 +294,8 @@ export function App() {
     triggerRef.current = anchor;
     scrollRef.current = window.scrollY;
     openedAt.current = Date.now();
-    const rect = anchor.getBoundingClientRect();
-    setTipPos({ x: Math.min(Math.max(8, rect.right + 8), window.innerWidth - 330), y: Math.min(Math.max(8, rect.top), window.innerHeight - 240) });
+    anchorRect.current = anchor.getBoundingClientRect();
+    setTipPos({ x: 8, y: 8 });
     setTooltip(model);
   }
 
@@ -282,6 +355,29 @@ export function App() {
     showTooltip(model, anchor);
   }
 
+  useLayoutEffect(() => {
+    if (!tooltip || mobile) return;
+    const node = tipRef.current;
+    const anchor = anchorRect.current;
+    if (!node || !anchor) return;
+    const tip = node.getBoundingClientRect();
+    const next = placeTooltip(anchor, { width: tip.width, height: tip.height }, { width: window.innerWidth, height: window.innerHeight });
+    setTipPos((current) => (current.x === next.x && current.y === next.y ? current : next));
+  }, [tooltip, mobile]);
+
+  useEffect(() => {
+    if (!tooltip || mobile) return;
+    const onResize = () => {
+      const node = tipRef.current;
+      const anchor = anchorRect.current;
+      if (!node || !anchor) return;
+      const tip = node.getBoundingClientRect();
+      setTipPos(placeTooltip(anchor, { width: tip.width, height: tip.height }, { width: window.innerWidth, height: window.innerHeight }));
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [tooltip, mobile]);
+
   if (booting) return <main class="login"><p>Loading…</p></main>;
   if (!me) return <Login onSubmit={signIn} error={loginError} />;
 
@@ -310,7 +406,7 @@ export function App() {
       </header>
       {message ? <p role="status">{message}</p> : null}
       {readOnly ? <p class="readonly-banner">Read-only view of a friend space.</p> : null}
-      {view === "settings" ? <SettingsPanel settings={settings} schema={schema} revision={settingsRevision} site={siteSettings} siteRevision={siteRevision} admin={me.user.role === "admin"} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next, rev) => { setSettings(next); setSettingsRevision(rev); }} onSite={(next, rev) => { setSiteSettings(next); setSiteRevision(rev); }} onChar={setCharSettings} onReload={() => selected && void openCharacter(selected)} onRefresh={() => detail && void refresh()} onViewSpace={(spaceId) => void viewFriendSpace(spaceId)} /> : null}
+      {view === "settings" ? <SettingsPanel settings={settings} schema={schema} revision={settingsRevision} site={siteSettings} siteRevision={siteRevision} admin={me.user.role === "admin"} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next, rev) => { setSettings(next); setSettingsRevision(rev); }} onSite={(next, rev) => { setSiteSettings(next); setSiteRevision(rev); }} onChar={(next) => { charRevisionRef.current = next.revision; setCharSettings(next); }} onSaveWeights={(weights) => saveWeights(weights)} onReload={() => selected && void openCharacter(selected)} onRefresh={() => detail && void refresh()} onViewSpace={(spaceId) => void viewFriendSpace(spaceId)} /> : null}
       {view === "admin" && me.user.role === "admin" ? <AdminKeys /> : null}
       {view === "armory" ? (
         <div class={`app-shell ${tab === "character" ? "show-character" : "show-upgrades"}`}>
@@ -339,8 +435,8 @@ export function App() {
       {tooltip ? (
         <>
           {mobile ? <div class="backdrop" onClick={() => { if (Date.now() - openedAt.current < 400) return; closeTooltip(); }} style={{ position: "fixed", inset: 0, background: "#0008", zIndex: 19 }} /> : null}
-          <div style={mobile ? undefined : { position: "fixed", left: `${tipPos.x}px`, top: `${tipPos.y}px`, zIndex: 20 }} onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }} onMouseLeave={scheduleClose}>
-            <TooltipView model={tooltip} mobile={mobile} onClose={closeTooltip} />
+          <div onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }} onMouseLeave={scheduleClose}>
+            <TooltipView model={tooltip} mobile={mobile} onClose={closeTooltip} tipRef={tipRef} x={tipPos.x} y={tipPos.y} />
           </div>
         </>
       ) : null}
@@ -688,6 +784,7 @@ function SettingsPanel(props: {
   onSaved: (settings: Record<string, string | number | boolean>, revision: number) => void;
   onSite: (settings: Record<string, string | number | boolean>, revision: number) => void;
   onChar: (value: { revision: number; statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference: string }) => void;
+  onSaveWeights: (weights: Record<string, number>) => Promise<void>;
   onReload: () => void;
   onRefresh: () => void;
   onViewSpace: (spaceId: string) => void;
@@ -698,7 +795,7 @@ function SettingsPanel(props: {
   const [refreshIds, setRefreshIds] = useState("");
   const [catalogText, setCatalogText] = useState("");
   const savedWeights = useMemo(() => ({
-    ...resolveProfile(props.detail?.classId ?? "generic", props.detail?.specId ?? "generic", props.charSettings.weightOverrides, props.charSettings.statProfileId).weights,
+    ...resolveProfile(props.detail?.classId ?? "generic", props.detail?.specId ?? "generic", props.charSettings.weightOverrides, props.charSettings.statProfileId, props.profiles.length ? props.profiles : listProfiles()).weights,
     ...props.charSettings.weightOverrides,
   }), [props.detail?.classId, props.detail?.specId, props.charSettings.statProfileId, props.charSettings.weightOverrides, props.charSettings.revision]);
   useEffect(() => {
@@ -745,9 +842,7 @@ function SettingsPanel(props: {
           void api<{ revision: number }>(`/api/characters/${props.characterId}/settings`, { method: "PATCH", body: JSON.stringify({ revision: props.charSettings.revision, settings: { comparisonPreference: value } }) }).then((result) => props.onChar({ ...props.charSettings, revision: result.revision, comparisonPreference: String(value) }));
         }} />
       ))}
-      <WeightEditor weights={savedWeights} syncKey={`${props.characterId}:${props.charSettings.revision}`} onSave={(weightOverrides) => {
-        void api<{ revision: number }>(`/api/characters/${props.characterId}/settings`, { method: "PATCH", body: JSON.stringify({ revision: props.charSettings.revision, weightOverrides }) }).then((result) => props.onChar({ ...props.charSettings, revision: result.revision, weightOverrides }));
-      }} />
+      <WeightEditor weights={savedWeights} syncKey={`${props.characterId}:${props.charSettings.revision}`} onSave={(weightOverrides) => props.onSaveWeights(weightOverrides)} />
       <label>Copy weights to
         <select onChange={(event) => {
           const target = (event.target as HTMLSelectElement).value;
@@ -829,18 +924,28 @@ function SettingControl(props: { entry: { key: string; type: string; label: stri
   return <label>{props.entry.label}<input type="text" value={String(props.value ?? "")} onChange={(event) => props.onChange((event.target as HTMLInputElement).value)} /></label>;
 }
 
-function WeightEditor(props: { weights: Record<string, number>; syncKey: string; onSave: (weights: Record<string, number>) => void }) {
+function WeightEditor(props: { weights: Record<string, number>; syncKey: string; onSave: (weights: Record<string, number>) => Promise<void> }) {
   const [weights, setWeights] = useState(props.weights);
-  useEffect(() => setWeights(props.weights), [props.syncKey]);
+  const dirty = useRef(false);
+  useEffect(() => {
+    if (dirty.current) return;
+    setWeights(props.weights);
+  }, [props.syncKey, props.weights]);
   return (
     <fieldset>
       <legend>Stat weights</legend>
       {statsConfig.stats.map((stat) => (
         <label key={stat.id}>{stat.label}
-          <input type="number" step="0.01" value={String(weights[stat.id] ?? 0)} onInput={(event) => setWeights({ ...weights, [stat.id]: Number((event.target as HTMLInputElement).value) })} />
+          <input type="number" step="0.01" value={String(weights[stat.id] ?? 0)} onInput={(event) => {
+            dirty.current = true;
+            setWeights({ ...weights, [stat.id]: Number((event.target as HTMLInputElement).value) });
+          }} />
         </label>
       ))}
-      <button type="button" onClick={() => props.onSave(weights)}>Save weights</button>
+      <button type="button" onClick={() => {
+        dirty.current = false;
+        void props.onSave(weights);
+      }}>Save weights</button>
     </fieldset>
   );
 }

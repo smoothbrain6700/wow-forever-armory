@@ -150,70 +150,59 @@ describe("auth, isolation, and keys", () => {
   });
 
   it("rejects a valid key after the global failed-attempt limit trips", async () => {
-    const previous = process.env.WFA_TRUST_PROXY;
-    process.env.WFA_TRUST_PROXY = "1";
-    try {
-      const { app, adminKey } = await startApp();
-      for (let i = 0; i < 100; i++) {
-        const response = await app.request("/api/auth/redeem", {
-          method: "POST",
-          headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-real-ip": `203.0.113.${(i % 200) + 1}` },
-          body: JSON.stringify({ key: "wrong-key-wrong-key-wrong-key-wrong" }),
-        });
-        expect(response.status).toBe(401);
-      }
-      const blocked = await app.request("/api/auth/redeem", {
+    const { app, db, adminKey } = await startApp();
+    for (let i = 0; i < 100; i++) {
+      if (i % 10 === 0) await db.query("delete from rate_limits where bucket_key like 'redeem-ip:%'");
+      const response = await app.request("/api/auth/redeem", {
         method: "POST",
-        headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-real-ip": "198.51.100.20" },
-        body: JSON.stringify({ key: adminKey }),
+        headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-real-ip": `203.0.113.${(i % 200) + 1}` },
+        body: JSON.stringify({ key: "wrong-key-wrong-key-wrong-key-wrong" }),
       });
-      expect(blocked.status).toBe(429);
-      expect(blocked.headers.get("Retry-After")).toBeTruthy();
-    } finally {
-      if (previous === undefined) delete process.env.WFA_TRUST_PROXY;
-      else process.env.WFA_TRUST_PROXY = previous;
+      expect(response.status).toBe(401);
     }
+    await db.query("delete from rate_limits where bucket_key like 'redeem-ip:%'");
+    const blocked = await app.request("/api/auth/redeem", {
+      method: "POST",
+      headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-real-ip": "198.51.100.20" },
+      body: JSON.stringify({ key: adminKey }),
+    });
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("Retry-After")).toBeTruthy();
   }, 60000);
 
-  it("keeps per-IP lockouts separate when the platform client IP differs", async () => {
-    const previous = process.env.WFA_TRUST_PROXY;
-    process.env.WFA_TRUST_PROXY = "1";
-    try {
-      const { app, adminKey } = await startApp();
-      for (let i = 0; i < 10; i++) {
-        const response = await app.request("/api/auth/redeem", {
-          method: "POST",
-          headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-forwarded-for": "10.0.0.1", "x-real-ip": "203.0.113.10" },
-          body: JSON.stringify({ key: "wrong-key-wrong-key-wrong-key-wrong" }),
-        });
-        expect(response.status).toBe(401);
-      }
-      const locked = await app.request("/api/auth/redeem", {
+  it("stops spoofed client IP headers at 10 failed attempts", async () => {
+    const { app, adminKey } = await startApp();
+    for (let i = 0; i < 10; i++) {
+      const response = await app.request("/api/auth/redeem", {
         method: "POST",
-        headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-forwarded-for": "10.0.0.1", "x-real-ip": "203.0.113.10" },
-        body: JSON.stringify({ key: adminKey }),
+        headers: {
+          "content-type": "application/json",
+          "sec-fetch-site": "same-origin",
+          "x-forwarded-for": `198.51.100.${i + 1}`,
+          "x-real-ip": `203.0.113.${i + 1}`,
+          "x-vercel-forwarded-for": `192.0.2.${i + 1}`,
+        },
+        body: JSON.stringify({ key: "wrong-key-wrong-key-wrong-key-wrong" }),
       });
-      expect(locked.status).toBe(429);
-      const other = await app.request("/api/auth/redeem", {
-        method: "POST",
-        headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-forwarded-for": "10.0.0.1", "x-real-ip": "203.0.113.11" },
-        body: JSON.stringify({ key: adminKey }),
-      });
-      expect(other.status).toBe(200);
-    } finally {
-      if (previous === undefined) delete process.env.WFA_TRUST_PROXY;
-      else process.env.WFA_TRUST_PROXY = previous;
+      expect(response.status).toBe(401);
     }
+    const locked = await app.request("/api/auth/redeem", {
+      method: "POST",
+      headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-real-ip": "203.0.113.200", "x-forwarded-for": "198.51.100.200" },
+      body: JSON.stringify({ key: adminKey }),
+    });
+    expect(locked.status).toBe(429);
+    expect(locked.headers.get("Retry-After")).toBeTruthy();
   });
 
-  it("does not lock every published user when the proxy omits a client IP", async () => {
+  it("still applies the per-connection limit in published mode when no client IP header is present", async () => {
     const previousId = process.env.CURSOR_APP_ID;
     const previousPglite = process.env.WFA_ALLOW_PGLITE;
     process.env.CURSOR_APP_ID = "app_test_published";
     process.env.WFA_ALLOW_PGLITE = "1";
     try {
       const { app, adminKey } = await startApp();
-      for (let i = 0; i < 11; i++) {
+      for (let i = 0; i < 10; i++) {
         const response = await app.request("http://armory.internal/api/auth/redeem", {
           method: "POST",
           headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" },
@@ -221,17 +210,49 @@ describe("auth, isolation, and keys", () => {
         });
         expect(response.status).toBe(401);
       }
-      const ok = await app.request("http://armory.internal/api/auth/redeem", {
+      const locked = await app.request("http://armory.internal/api/auth/redeem", {
         method: "POST",
         headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" },
         body: JSON.stringify({ key: adminKey }),
       });
-      expect(ok.status).toBe(200);
+      expect(locked.status).toBe(429);
     } finally {
       if (previousId === undefined) delete process.env.CURSOR_APP_ID;
       else process.env.CURSOR_APP_ID = previousId;
       if (previousPglite === undefined) delete process.env.WFA_ALLOW_PGLITE;
       else process.env.WFA_ALLOW_PGLITE = previousPglite;
+    }
+  });
+
+  it("rate limits a real socket even when forwarding headers rotate", async () => {
+    const { serve } = await import("@hono/node-server");
+    const { app, adminKey } = await startApp();
+    const server = serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 0 });
+    await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    try {
+      for (let i = 0; i < 10; i++) {
+        const response = await fetch(`http://127.0.0.1:${port}/api/auth/redeem`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "sec-fetch-site": "same-origin",
+            "x-real-ip": `203.0.113.${i + 10}`,
+            "x-forwarded-for": `198.51.100.${i + 10}`,
+          },
+          body: JSON.stringify({ key: "wrong-key-wrong-key-wrong-key-wrong" }),
+        });
+        expect(response.status).toBe(401);
+      }
+      const locked = await fetch(`http://127.0.0.1:${port}/api/auth/redeem`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-real-ip": "203.0.113.250" },
+        body: JSON.stringify({ key: adminKey }),
+      });
+      expect(locked.status).toBe(429);
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     }
   });
 

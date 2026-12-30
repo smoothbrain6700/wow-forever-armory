@@ -2,7 +2,16 @@ import profilesFile from "../../../data/stat-profiles.json" with { type: "json" 
 import classesFile from "../../../data/classes.json" with { type: "json" };
 import type { StatMap, StatProfile } from "../types";
 
-const profiles = profilesFile.profiles as unknown as StatProfile[];
+const bundledProfiles = profilesFile.profiles as unknown as StatProfile[];
+let profiles = bundledProfiles;
+
+export function setProfiles(next: StatProfile[]): void {
+  profiles = next;
+}
+
+export function resetProfiles(): void {
+  profiles = bundledProfiles;
+}
 
 export function listProfiles(): StatProfile[] {
   return profiles;
@@ -12,10 +21,11 @@ export function listClasses() {
   return classesFile.classes;
 }
 
-export function resolveProfile(classId: string, specId: string, overrides?: StatMap | null, profileId?: string | null): StatProfile {
-  const chosen = (profileId && profiles.find((profile) => profile.id === profileId))
-    || profiles.find((profile) => profile.classId === classId && profile.specId === specId)
-    || profiles.find((profile) => profile.id === "generic")!;
+export function resolveProfile(classId: string, specId: string, overrides?: StatMap | null, profileId?: string | null, source: StatProfile[] = profiles): StatProfile {
+  const chosen = (profileId && source.find((profile) => profile.id === profileId))
+    || source.find((profile) => profile.classId === classId && profile.specId === specId)
+    || source.find((profile) => profile.id === "generic")
+    || source[0]!;
   if (!overrides || Object.keys(overrides).length === 0) return chosen;
   return { ...chosen, weights: { ...chosen.weights, ...overrides } };
 }

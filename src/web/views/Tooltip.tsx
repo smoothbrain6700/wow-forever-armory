@@ -1,11 +1,13 @@
 import type { TooltipModel } from "../../shared/domain/tooltip-model";
 
-export function TooltipView(props: { model: TooltipModel; mobile: boolean; onClose: () => void }) {
+export function TooltipView(props: { model: TooltipModel; mobile: boolean; onClose: () => void; tipRef?: { current: HTMLDivElement | null }; x?: number; y?: number }) {
   return (
     <div
+      ref={props.tipRef}
       class={props.mobile ? "tooltip sheet" : "tooltip"}
       role="dialog"
       aria-label={props.model.title}
+      style={props.mobile ? undefined : { left: `${props.x ?? 8}px`, top: `${props.y ?? 8}px` }}
       onMouseDown={(event) => event.stopPropagation()}
     >
       <div class="tooltip-head">

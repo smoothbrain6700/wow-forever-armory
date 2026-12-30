@@ -58,16 +58,17 @@ export async function assertRateLimit(db: Database, bucket: string, limit: numbe
   }
 }
 
-function headerIp(value: string | null): string {
-  if (!value) return "";
-  return value.split(",")[0]!.trim();
+export function normalizeIp(value: string | undefined): string {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) return "";
+  return trimmed.startsWith("::ffff:") ? trimmed.slice(7) : trimmed;
 }
 
-export function clientIp(headers: Headers, fallback: string, trustProxy: boolean): string {
-  if (!trustProxy) return fallback;
-  // Grok Build / Vercel set the connecting client on x-real-ip and overwrite a visitor-supplied chain.
-  // Prefer that platform header so a shared proxy hop in x-forwarded-for cannot lock out every user.
-  return headerIp(headers.get("x-real-ip"))
-    || headerIp(headers.get("x-vercel-forwarded-for"))
-    || headerIp(headers.get("x-forwarded-for"));
+// Grok Build's app docs do not name an inbound client-IP header that the proxy
+// overwrites, and a private published app does not deliver requests far enough
+// to observe one. Client-supplied X-Forwarded-For, x-real-ip, and similar
+// headers are ignored. The socket address is the client identity; when the
+// socket is unavailable, callers still pass a stable connection fallback.
+export function clientIp(socketAddress: string | undefined, fallback = "local"): string {
+  return normalizeIp(socketAddress) || fallback;
 }

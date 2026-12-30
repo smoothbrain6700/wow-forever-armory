@@ -24,8 +24,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, .slot:focus-vis
 a { color: #f0d48a; }
 .login { max-width: 420px; margin: 12vh auto; padding: 24px; background: var(--panel); border: 1px solid var(--line); }
 .login label, .stack label { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+.stack label:has(> input[type="checkbox"]) { flex-direction: row; align-items: center; justify-content: flex-start; width: fit-content; max-width: 100%; }
 input, select, textarea { background: #0d0b09; border: 1px solid var(--line); border-radius: 6px; padding: 10px; min-height: 44px; }
-input[type="checkbox"], input[type="radio"] { min-height: 0; width: auto; padding: 0; }
+input[type="checkbox"], input[type="radio"] { min-height: 0; width: 1.15rem; height: 1.15rem; padding: 0; flex: 0 0 auto; align-self: center; }
 .app-shell { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 16px; }
 .topbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
 .paperdoll { display: grid; grid-template-columns: 72px minmax(120px, 1fr) 72px; gap: 8px; justify-items: center; background: var(--panel); border: 1px solid var(--line); padding: 12px; }
@@ -44,9 +45,9 @@ input[type="checkbox"], input[type="radio"] { min-height: 0; width: auto; paddin
 .tip-effect, .tip-set { color: #1eff00; }
 .tip-warning { color: #ff6b6b; }
 .tip-muted, .tip-set-inactive { color: #9a917f; }
-.tooltip { position: fixed; z-index: 20; width: min(320px, calc(100vw - 16px)); background: #090807; border: 1px solid #6d5a32; padding: 8px; box-shadow: 0 8px 24px #000a; }
+.tooltip { position: fixed; z-index: 20; width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; display: flex; flex-direction: column; background: #090807; border: 1px solid #6d5a32; padding: 8px; box-shadow: 0 8px 24px #000a; }
 .tooltip.sheet { left: 0; right: 0; bottom: 0; width: 100%; max-height: min(70vh, 560px); border-radius: 12px 12px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-.tooltip-body { overflow: auto; max-height: 50vh; }
+.tooltip-body { overflow: auto; max-height: none; min-height: 0; }
 .tooltip-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .tabs { display: none; }
 .credit { color: var(--muted); font-size: 0.9rem; }

@@ -10,6 +10,7 @@ export interface Queryable {
 export interface Database extends Queryable {
   withTransaction<T>(fn: (tx: Queryable) => Promise<T>): Promise<T>;
   exec(sql: string): Promise<void>;
+  close(): Promise<void>;
 }
 
 const root = process.cwd();
@@ -48,6 +49,9 @@ export async function openDatabase(options?: { memory?: boolean; dataDir?: strin
           client.release();
         }
       },
+      async close() {
+        await pool.end();
+      },
     };
     await migrate(db);
     return db;
@@ -75,6 +79,9 @@ export async function openDatabase(options?: { memory?: boolean; dataDir?: strin
         };
         return fn(q);
       });
+    },
+    async close() {
+      await lite.close();
     },
   };
   await migrate(db);

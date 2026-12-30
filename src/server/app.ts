@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Hono } from "hono";
+import { getConnInfo } from "@hono/node-server/conninfo";
 import { compare } from "../shared/domain/compare";
 import { resolveProfile, listProfiles, listClasses } from "../shared/domain/stat-profiles";
 import { applySettingsPatch, defaultSettings, resolveSettings } from "../shared/settings/resolve";
@@ -17,8 +18,8 @@ import { assertRateLimit, clientIp, hitRateLimit } from "./rate-limit";
 import type { CharacterSource } from "./sources/armory-page";
 import { blizzardConfigured } from "./sources/blizzard-api";
 import type { Database } from "./storage/db";
-import { isPublished } from "./storage/db";
 import { dataRoot } from "./paths";
+import { loadStatProfiles } from "./load-profiles";
 
 export interface AppDeps {
   db: Database;
@@ -68,11 +69,9 @@ export function createApp(deps: AppDeps) {
       assertSameOrigin(c);
       const body = await readJson(c);
       const key = typeof body.key === "string" ? body.key.trim() : "";
-      const trustProxy = isPublished() || process.env.WFA_TRUST_PROXY === "1";
-      const ip = clientIp(c.req.raw.headers, "local", trustProxy);
+      const ip = clientIp(socketAddress(c), "local");
       const site = await siteSettings(deps.db);
-      if (ip) await hitRateLimit(deps.db, `redeem-ip:${ip}`, Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
-      else if (!trustProxy) await hitRateLimit(deps.db, "redeem-ip:local", Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
+      await hitRateLimit(deps.db, `redeem-ip:${ip}`, Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
       await assertRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
       if (!key) {
         await hitRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
@@ -399,6 +398,7 @@ export function createApp(deps: AppDeps) {
 
   app.get("/api/profiles", async (c) => {
     await authenticate(c, deps.db);
+    await loadStatProfiles();
     const stats = JSON.parse(await readFile(path.join(dataRoot(), "config/stats.json"), "utf8")) as { stats: unknown };
     return c.json({ profiles: listProfiles(), classes: listClasses(), stats: stats.stats });
   });
@@ -461,6 +461,7 @@ export function createApp(deps: AppDeps) {
     assertSameOrigin(c);
     const body = await readJson(c);
     const character = await requireCharacter(deps, principal.spaceId, c.req.param("id"));
+    await loadStatProfiles();
     const row = await deps.db.query<{ revision: number; weight_overrides: unknown; settings: unknown; stat_profile_id: string | null }>(
       "select revision, weight_overrides, settings, stat_profile_id from character_settings where character_id = $1 and space_id = $2",
       [character.id, principal.spaceId],
@@ -657,6 +658,7 @@ export function createApp(deps: AppDeps) {
     assertSameOrigin(c);
     const body = await readJson(c);
     const detail = await loadCharacter(deps, principal.spaceId, c.req.param("id"));
+    await loadStatProfiles();
     const itemId = Number(body.itemId);
     const bonusIds = Array.isArray(body.bonusIds) ? body.bonusIds.map(Number) : undefined;
     const got = await deps.items.get({ itemId, bonusIds }, true);
@@ -683,6 +685,14 @@ export function createApp(deps: AppDeps) {
   });
 
   return app;
+}
+
+function socketAddress(c: { env?: unknown }): string {
+  try {
+    return getConnInfo(c as never).remote.address ?? "";
+  } catch {
+    return "";
+  }
 }
 
 function safeError(error: unknown): string {
