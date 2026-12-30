@@ -12,6 +12,8 @@ export function cookieName(secure: boolean): string {
 export function requestIsSecure(c: Context): boolean {
   const proto = c.req.header("x-forwarded-proto");
   if (proto) return proto.split(",")[0]!.trim() === "https";
+  // Published apps are served over HTTPS even when the proxy hop to this process is HTTP.
+  if ((process.env.CURSOR_APP_ID?.trim() ?? "") !== "") return true;
   return new URL(c.req.url).protocol === "https:";
 }
 

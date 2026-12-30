@@ -2,6 +2,8 @@ import type { Database } from "./storage/db";
 import { AppError } from "./http/errors";
 
 export async function hitRateLimit(db: Database, bucket: string, limit: number, windowMinutes: number): Promise<void> {
+  const override = Number(process.env.WFA_E2E_REDEEM_LIMIT ?? "");
+  if (process.env.WFA_E2E === "1" && Number.isFinite(override) && override > 0) limit = override;
   const now = new Date();
   const windowMs = windowMinutes * 60_000;
   const cutoff = new Date(now.getTime() - windowMs).toISOString();

@@ -16,7 +16,7 @@ export function Login(props: { onSubmit: (key: string) => Promise<void>; error: 
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          void props.onSubmit(key);
+          void props.onSubmit(key.trim());
         }}
       >
         <label>

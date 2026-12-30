@@ -15,6 +15,8 @@ const child = spawn("npx", ["tsx", "src/server/index.ts"], {
     WFA_PGLITE_MEMORY: "1",
     WFA_ALLOW_PGLITE: "1",
     WFA_FIXTURE_MODE: "1",
+    WFA_E2E: "1",
+    WFA_E2E_REDEEM_LIMIT: "1000",
     NODE_ENV: "development",
   },
 });

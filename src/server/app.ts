@@ -49,11 +49,19 @@ export function createApp(deps: AppDeps) {
       if (error.headers) for (const [key, value] of Object.entries(error.headers)) c.header(key, value);
       return c.json(errorBody(error), error.status as 400);
     }
-    console.error("request failed");
-    return c.json({ error: { code: "internal_error", message: "Request failed", details: [] } }, 500);
+    console.error("request failed", safeError(error));
+    return c.json({ error: { code: "internal_error", message: publicError(error), details: [] } }, 500);
   });
 
-  app.get("/api/health", (c) => c.json({ ok: true }));
+  app.get("/api/health", async (c) => {
+    try {
+      await deps.db.query("select 1");
+      return c.json({ ok: true });
+    } catch (error) {
+      console.error("health check failed", safeError(error));
+      return c.json({ error: { code: "unavailable", message: "Database is unavailable", details: [] } }, 503);
+    }
+  });
 
   app.post("/api/auth/redeem", async (c) => {
     assertSameOrigin(c);
@@ -660,6 +668,17 @@ export function createApp(deps: AppDeps) {
   });
 
   return app;
+}
+
+function safeError(error: unknown): string {
+  const message = error instanceof Error ? error.message : "unknown error";
+  return message.replace(/postgres(?:ql)?:\/\/\S+/gi, "[database]").slice(0, 300);
+}
+
+function publicError(error: unknown): string {
+  const message = safeError(error);
+  if (/database|relation|postgres|ECONNREFUSED|password authentication/i.test(message)) return "Database request failed";
+  return "The server could not complete the request";
 }
 
 async function readJson(c: { req: { json: () => Promise<unknown>; header: (name: string) => string | undefined } }): Promise<Record<string, unknown>> {

@@ -11,8 +11,61 @@ describe("auth, isolation, and keys", () => {
     expect((await app.request("/api/characters", { headers: { cookie: "wfa_session=nope" } })).status).toBe(401);
     const bad = await login(app, "not-a-real-key-value-that-is-long-enough");
     expect(bad.response.status).toBe(401);
+    expect(((await bad.response.json()) as { error: { message: string } }).error.message).toBe("Invalid access key");
     const ok = await login(app, adminKey);
     expect(ok.response.status).toBe(200);
+  });
+
+  it("accepts a pasted admin key with surrounding whitespace", async () => {
+    const { app, adminKey } = await startApp();
+    const response = await app.request("/api/auth/redeem", {
+      method: "POST",
+      headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" },
+      body: JSON.stringify({ key: `  ${adminKey}\n` }),
+    });
+    expect(response.status).toBe(200);
+  });
+
+  it("sets a Secure host cookie when the proxy says the request is HTTPS", async () => {
+    const { app, adminKey } = await startApp();
+    const response = await app.request("/api/auth/redeem", {
+      method: "POST",
+      headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-forwarded-proto": "https" },
+      body: JSON.stringify({ key: adminKey }),
+    });
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie.startsWith("__Host-wfa_session=")).toBe(true);
+    expect(cookie).toContain("Secure");
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("SameSite=Lax");
+    expect(cookie).toContain("Path=/");
+    expect(cookie.toLowerCase()).not.toContain("domain=");
+  });
+
+  it("sets a Secure host cookie for a published app when the proxy omits the forwarded protocol", async () => {
+    const previous = process.env.CURSOR_APP_ID;
+    const previousPglite = process.env.WFA_ALLOW_PGLITE;
+    process.env.CURSOR_APP_ID = "app_test_published";
+    process.env.WFA_ALLOW_PGLITE = "1";
+    try {
+      const { app, adminKey } = await startApp();
+      const response = await app.request("http://armory.internal/api/auth/redeem", {
+        method: "POST",
+        headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" },
+        body: JSON.stringify({ key: adminKey }),
+      });
+      const cookie = response.headers.get("set-cookie") ?? "";
+      expect(cookie.startsWith("__Host-wfa_session=")).toBe(true);
+      expect(cookie).toContain("Secure");
+      const token = cookie.split(";")[0] ?? "";
+      const me = await app.request("http://armory.internal/api/auth/me", { headers: { cookie: token } });
+      expect(me.status).toBe(200);
+    } finally {
+      if (previous === undefined) delete process.env.CURSOR_APP_ID;
+      else process.env.CURSOR_APP_ID = previous;
+      if (previousPglite === undefined) delete process.env.WFA_ALLOW_PGLITE;
+      else process.env.WFA_ALLOW_PGLITE = previousPglite;
+    }
   });
 
   it("stores only hashes and isolates spaces", async () => {

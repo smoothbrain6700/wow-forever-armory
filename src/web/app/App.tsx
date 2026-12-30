@@ -60,7 +60,9 @@ export function App() {
 
   useEffect(() => {
     if (!me) return;
-    void loadHome();
+    void loadHome().catch((error: unknown) => {
+      setMessage(error instanceof Error ? error.message : "The armory could not be loaded.");
+    });
   }, [me]);
 
   useEffect(() => {
@@ -163,7 +165,7 @@ export function App() {
   async function signIn(key: string) {
     setLoginError(null);
     try {
-      const session = await api<Me>("/api/auth/redeem", { method: "POST", body: JSON.stringify({ key }) });
+      const session = await api<Me>("/api/auth/redeem", { method: "POST", body: JSON.stringify({ key: key.trim() }) });
       setMe(session);
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : "Sign in failed");

@@ -24,6 +24,33 @@ test("signed-out page has no seed character data", async ({ page }) => {
   await expect(page.getByText("Smooth Pain")).toHaveCount(0);
 });
 
+test("login shows the server error and accepts a pasted key with spaces", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Access key").fill("not-a-real-key");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Invalid access key");
+  await page.getByLabel("Access key").fill(`  ${adminKey()}  `);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+});
+
+test("admin can create a friend key and the friend signs in to an empty space", async ({ page, browser }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "Admin keys" }).click();
+  await page.getByLabel("Friend label").fill("Probe Friend");
+  await page.getByRole("button", { name: "Create key" }).click();
+  const secret = (await page.getByRole("dialog", { name: "New access key" }).locator("code").innerText()).trim();
+  expect(secret.startsWith("wfa_")).toBe(true);
+  const context = await browser.newContext();
+  const friend = await context.newPage();
+  await friend.goto("/");
+  await friend.getByLabel("Access key").fill(secret);
+  await friend.getByRole("button", { name: "Continue" }).click();
+  await expect(friend.getByText("Add a character to start. Your space is private.")).toBeVisible();
+  await expect(friend.getByText("Smooth Pain")).toHaveCount(0);
+  await context.close();
+});
+
 test("admin sees Smooth Pain paperdoll, header, and upgrades", async ({ page }) => {
   await signIn(page);
   await expect(page.getByText("Level 60 Female Troll")).toBeVisible();
