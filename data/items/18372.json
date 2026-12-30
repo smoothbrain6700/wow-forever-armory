@@ -14,7 +14,7 @@
     "mainHand"
   ],
   "itemClass": "Weapon",
-  "subclass": null,
+  "subclass": "Dagger",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": null,
@@ -46,9 +46,7 @@
       "dropChance": 17.4
     }
   ],
-  "extraLines": [
-    "Dagger"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",

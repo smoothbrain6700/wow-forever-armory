@@ -14,7 +14,7 @@
     "legs"
   ],
   "itemClass": "Armor",
-  "subclass": null,
+  "subclass": "Cloth",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": 63,
@@ -27,7 +27,6 @@
   "description": null,
   "sources": [],
   "extraLines": [
-    "Cloth",
     "<Random enchantment>"
   ],
   "randomEnchantment": true,

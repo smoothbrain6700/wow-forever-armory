@@ -18,6 +18,7 @@ export function Paperdoll(props: {
   onCloseSoon: () => void;
   onHover: (slot: SlotId, anchor: HTMLElement) => void;
   onPin?: () => void;
+  openOnFocus?: boolean;
 }) {
   const left = SLOT_DEFS.filter((slot) => slot.column === "left");
   const right = SLOT_DEFS.filter((slot) => slot.column === "right");
@@ -43,6 +44,7 @@ function SlotButton(props: {
   onCloseSoon: () => void;
   onHover: (slot: SlotId, anchor: HTMLElement) => void;
   onPin?: () => void;
+  openOnFocus?: boolean;
 }) {
   const equipped = props.gear[props.slot];
   const item = equipped ? resolvePieceItem(equipped, props.items) : null;
@@ -59,7 +61,7 @@ function SlotButton(props: {
       data-wowhead={props.wowhead && equipped ? `domain=forever&item=${equipped.itemId}${bonus}` : undefined}
       onMouseEnter={(event) => props.onHover(props.slot, event.currentTarget)}
       onMouseLeave={props.onCloseSoon}
-      onFocus={(event) => props.onOpen(props.slot, event.currentTarget)}
+      onFocus={(event) => { if (props.openOnFocus !== false) props.onOpen(props.slot, event.currentTarget); }}
       onClick={(event) => props.onOpen(props.slot, event.currentTarget)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {

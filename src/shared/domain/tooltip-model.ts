@@ -2,6 +2,7 @@ import qualities from "../../../data/config/qualities.json" with { type: "json" 
 import statsConfig from "../../../data/config/stats.json" with { type: "json" };
 import { resolvePieceItem, pieceStats } from "./stats";
 import { resolveSetBonuses } from "./sets";
+import { ITEM_SUBCLASSES } from "../tooltip-parser";
 import type { Comparison } from "./compare";
 import type { EquippedItem, GearMap, ItemDef, ItemSet, StatMap } from "../types";
 
@@ -32,6 +33,15 @@ function statLines(stats: StatMap): string[] {
   return lines;
 }
 
+export function statLabel(key: string): string {
+  return statsConfig.stats.find((entry) => entry.id === key)?.label ?? key;
+}
+
+function armorType(item: ItemDef): string | null {
+  if (item.subclass) return item.subclass;
+  return item.extraLines.find((line) => ITEM_SUBCLASSES.has(line)) ?? null;
+}
+
 export function buildTooltip(
   item: ItemDef,
   equipped: EquippedItem | null,
@@ -45,7 +55,8 @@ export function buildTooltip(
   if (resolved.itemLevel) lines.push({ text: `Item Level ${resolved.itemLevel}`, tone: "quality" });
   if (resolved.binding) lines.push({ text: resolved.binding, tone: "normal" });
   if (resolved.unique) lines.push({ text: resolved.unique, tone: "normal" });
-  lines.push({ text: [slotLabel(resolved), resolved.subclass].filter(Boolean).join(" "), tone: "normal" });
+  const typeName = armorType(resolved);
+  lines.push({ text: [slotLabel(resolved), typeName].filter(Boolean).join(" "), tone: "normal" });
   if (resolved.weapon) {
     lines.push({ text: `${resolved.weapon.minDamage} - ${resolved.weapon.maxDamage} ${resolved.weapon.school === "Physical" ? "" : resolved.weapon.school + " "}Damage`.replace("  ", " "), tone: "normal" });
     lines.push({ text: `Speed ${resolved.weapon.speed.toFixed(2)}`, tone: "normal" });
@@ -90,12 +101,15 @@ export function buildTooltip(
   if (resolved.allowedClasses.length) lines.push({ text: `Classes: ${resolved.allowedClasses.join(", ")}`, tone: "normal" });
   if (equipped?.durability) lines.push({ text: `Durability ${equipped.durability.current} / ${equipped.durability.max}`, tone: "normal" });
   else if (resolved.durabilityMax) lines.push({ text: `Durability ${resolved.durabilityMax} / ${resolved.durabilityMax}`, tone: "normal" });
+  if (typeName && !lines.some((line) => line.text.includes(typeName))) {
+    lines.push({ text: typeName, tone: "normal" });
+  }
   if (resolved.requiredLevel) {
     lines.push({ text: `Requires Level ${resolved.requiredLevel}`, tone: resolved.requiredLevel > options.characterLevel ? "warning" : "normal" });
   }
   if (resolved.description) lines.push({ text: `"${resolved.description}"`, tone: "quality" });
   for (const extra of resolved.extraLines) {
-    if (extra !== "<Random enchantment>") lines.push({ text: extra, tone: "muted" });
+    if (extra !== "<Random enchantment>" && extra !== typeName) lines.push({ text: extra, tone: "muted" });
   }
   if (options.showSellPrice && resolved.sellPriceCopper != null) {
     lines.push({ text: formatMoney(resolved.sellPriceCopper), tone: "muted" });
@@ -104,7 +118,7 @@ export function buildTooltip(
     lines.push({ text: "Comparison", tone: "quality" });
     for (const [key, value] of Object.entries(options.comparison.deltas)) {
       const sign = value > 0 ? "+" : "−";
-      lines.push({ text: `${sign}${Math.abs(value)} ${key}`, tone: value > 0 ? "delta-pos" : "delta-neg" });
+      lines.push({ text: `${sign}${Math.abs(value)} ${statLabel(key)}`, tone: value > 0 ? "delta-pos" : "delta-neg" });
     }
     const score = options.comparison.scoreDelta;
     lines.push({ text: `Score ${score > 0 ? "+" : score < 0 ? "−" : ""}${Math.abs(score)}`, tone: score > 0 ? "delta-pos" : score < 0 ? "delta-neg" : "muted" });

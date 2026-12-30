@@ -9,6 +9,13 @@ const SLOT_WORDS: Record<string, string> = {
   "Held In Off-hand": "HOLDABLE", "Two-Hand": "TWOHWEAPON", Ranged: "RANGEDRIGHT",
 };
 
+export const ITEM_SUBCLASSES = new Set([
+  "Cloth", "Leather", "Mail", "Plate", "Shield", "Miscellaneous", "Libram", "Idol", "Totem", "Sigil",
+  "Wand", "Staff", "Dagger", "Sword", "Axe", "Mace", "Fist Weapon", "Polearm", "Bow", "Crossbow", "Gun", "Thrown",
+  "One-Handed Axes", "Two-Handed Axes", "One-Handed Swords", "Two-Handed Swords", "One-Handed Maces", "Two-Handed Maces",
+  "Daggers", "Fist Weapons", "Staves", "Polearms",
+]);
+
 function decode(text: string): string {
   return text
     .replace(/&lt;/g, "<")
@@ -135,6 +142,11 @@ export function parseWowheadTooltip(payload: TooltipPayload, itemId: number, fet
       inventoryType = SLOT_WORDS[slotName] ?? null;
       const rest = slotLine.slice(slotName.length).trim();
       if (rest) subclass = rest;
+      if (!subclass) {
+        const slotIndex = lines.indexOf(slotLine);
+        const next = slotIndex >= 0 ? lines[slotIndex + 1] : undefined;
+        if (next && ITEM_SUBCLASSES.has(next)) subclass = next;
+      }
       const armorSlots = ["HEAD", "SHOULDER", "CHEST", "WRIST", "HAND", "WAIST", "LEGS", "FEET", "CLOAK", "HOLDABLE", "SHIELD", "NECK", "FINGER", "TRINKET", "BODY", "TABARD"];
       itemClass = armorSlots.includes(inventoryType ?? "") ? "Armor" : "Weapon";
     }
@@ -199,6 +211,7 @@ export function parseWowheadTooltip(payload: TooltipPayload, itemId: number, fet
     }
     if (line.startsWith('"') && line.endsWith('"')) { description = line.slice(1, -1); continue; }
     if (slotLine && line === slotLine) continue;
+    if (subclass && line === subclass) continue;
     if (line === "Unique" || line === "Unique-Equipped") continue;
     if (/^\d+\s*-\s*\d+/.test(line) || /^Speed /.test(line) || /damage per second/.test(line)) continue;
     if (/Dreadmist|Set :|\(\d+\) Set|pieces:/.test(line)) continue;

@@ -197,4 +197,22 @@ describe("characters, import, refresh, and isolation", () => {
       delete process.env.WFA_DATA_ROOT;
     }
   });
+
+  it("resets per-character weight overrides with settings", async () => {
+    const { app, adminKey } = await startApp();
+    const admin = await login(app, adminKey);
+    const chars = await app.request("/api/characters", authed(admin.cookie));
+    const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
+    const before = await app.request(`/api/characters/${id}/settings`, authed(admin.cookie));
+    const revision = ((await before.json()) as { revision: number }).revision;
+    const saved = await app.request(`/api/characters/${id}/settings`, authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, weightOverrides: { stamina: 9 } }) }));
+    expect(saved.status).toBe(200);
+    expect(((await saved.json()) as { settings: { weightOverrides: { stamina: number } } }).settings.weightOverrides.stamina).toBe(9);
+    const settings = await app.request("/api/settings", authed(admin.cookie));
+    const userRevision = ((await settings.json()) as { revision: number }).revision;
+    const reset = await app.request("/api/settings/reset", authed(admin.cookie, { method: "POST", body: JSON.stringify({ revision: userRevision, scope: "user" }) }));
+    expect(reset.status).toBe(200);
+    const after = await app.request(`/api/characters/${id}/settings`, authed(admin.cookie));
+    expect(((await after.json()) as { settings: { weightOverrides: Record<string, number> } }).settings.weightOverrides).toEqual({});
+  });
 });

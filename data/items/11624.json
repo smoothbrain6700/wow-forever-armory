@@ -14,7 +14,7 @@
     "shoulder"
   ],
   "itemClass": "Armor",
-  "subclass": null,
+  "subclass": "Cloth",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": 56,
@@ -42,9 +42,7 @@
       "dropChance": 23.18
     }
   ],
-  "extraLines": [
-    "Cloth"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",

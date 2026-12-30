@@ -14,7 +14,7 @@
     "chest"
   ],
   "itemClass": "Armor",
-  "subclass": null,
+  "subclass": "Cloth",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": 75,
@@ -40,9 +40,7 @@
   "sellPriceCopper": 12722,
   "description": null,
   "sources": [],
-  "extraLines": [
-    "Cloth"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",

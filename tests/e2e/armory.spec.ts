@@ -120,6 +120,134 @@ test("settings persist and default mode does not load Wowhead", async ({ page })
   expect(requests.some((url) => url.includes("wow.zamimg.com/js/tooltips.js"))).toBe(false);
 });
 
+test("desktop tooltips stay in the viewport next to the item", async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), "desktop tooltip placement");
+  await signIn(page);
+  const head = page.getByRole("button", { name: "Head: Crimson Felt Hat" });
+  await head.hover();
+  await expectTooltipBeside(page, head, "Crimson Felt Hat", false);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Armory" }).focus();
+  await head.focus();
+  await expectTooltipBeside(page, head, "Crimson Felt Hat", true);
+});
+
+test("mobile upgrade sheets stay open for every upgrade", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "mobile upgrade sheets");
+  await signIn(page);
+  await openUpgrades(page);
+  const buttons = page.locator(".upgrade button.slot");
+  const count = await buttons.count();
+  expect(count).toBeGreaterThanOrEqual(18);
+  for (let index = 0; index < count; index++) {
+    const button = buttons.nth(index);
+    const name = await button.getAttribute("aria-label");
+    expect(name).toBeTruthy();
+    await button.tap();
+    const dialog = page.getByRole("dialog", { name: name! });
+    await expect(dialog).toBeVisible();
+    await page.waitForTimeout(350);
+    await expect(dialog).toBeVisible();
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+});
+
+test("stat weights persist, survive another setting, and reset", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  const stamina = page.getByLabel("Stamina");
+  await stamina.fill("9");
+  await page.getByRole("button", { name: "Save weights" }).click();
+  await expect(stamina).toHaveValue("9");
+  await page.getByRole("button", { name: "Armory" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("9");
+  await page.getByLabel("Stamina").fill("8");
+  await expect(page.getByLabel("Stamina")).toHaveValue("8");
+  const compact = page.getByLabel("Compact mode");
+  if (await compact.isChecked()) await compact.uncheck();
+  else await compact.check();
+  await expect(page.getByLabel("Stamina")).toHaveValue("8");
+  await page.getByRole("button", { name: "Save weights" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("8");
+  await page.getByRole("button", { name: "Reset settings" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("0.25");
+});
+
+test("a malformed invite hash does not break login", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/#invite=%E0%A4%A");
+  await expect(page.getByLabel("Access key")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test("browser Back leaves Settings and Continue disables while redeeming", async ({ page }) => {
+  await page.goto("/");
+  await page.route("**/api/auth/redeem", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.continue();
+  });
+  await page.getByLabel("Access key").fill(adminKey());
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await page.unroute("**/api/auth/redeem");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Settings" })).toHaveCount(0);
+});
+
+test("header, upgrade labels, tooltip order, sort control, and footer taps", async ({ page, isMobile }) => {
+  await signIn(page);
+  await expect(page.getByText("Warlock · Affliction")).toBeVisible();
+  const head = page.getByRole("button", { name: "Head: Crimson Felt Hat" });
+  if (isMobile) await head.tap();
+  else await head.focus();
+  const tip = page.getByRole("dialog", { name: "Crimson Felt Hat" });
+  await expect(tip).toBeVisible();
+  const text = await tip.innerText();
+  expect(text.indexOf("Cloth")).toBeGreaterThanOrEqual(0);
+  expect(text.indexOf("Cloth")).toBeLessThan(text.indexOf("Requires Level"));
+  if (isMobile) await page.getByRole("button", { name: "Close" }).click();
+  else await page.keyboard.press("Escape");
+  await openUpgrades(page);
+  await expect(page.locator(".upgrade").getByText("Spell damage").first()).toBeVisible();
+  await expect(page.locator(".upgrade").getByText("spellDamage")).toHaveCount(0);
+  const sort = page.locator(".sort-score");
+  const box = await sort.boundingBox();
+  const check = await sort.locator("input").boundingBox();
+  expect(box && check).toBeTruthy();
+  expect(Math.abs((check!.y + check!.height / 2) - (box!.y + box!.height / 2))).toBeLessThan(8);
+  if (isMobile) {
+    for (const name of ["Wowhead", "Blizzard"]) {
+      const link = page.getByRole("link", { name });
+      const linkBox = await link.boundingBox();
+      expect(linkBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
+async function expectTooltipBeside(page: import("@playwright/test").Page, item: import("@playwright/test").Locator, name: string, requireVisible: boolean) {
+  const tip = page.getByRole("dialog", { name });
+  if (requireVisible) await expect(tip).toBeVisible();
+  else await expect(page.locator(".tooltip")).toHaveCount(1);
+  const tipBox = await tip.boundingBox();
+  const itemBox = await item.boundingBox();
+  const viewport = page.viewportSize();
+  expect(tipBox && itemBox && viewport).toBeTruthy();
+  expect(tipBox!.x).toBeGreaterThanOrEqual(0);
+  expect(tipBox!.y).toBeGreaterThanOrEqual(0);
+  expect(tipBox!.x + tipBox!.width).toBeLessThanOrEqual(viewport!.width + 1);
+  expect(tipBox!.y + tipBox!.height).toBeLessThanOrEqual(viewport!.height + 1);
+  expect(tipBox!.x).toBeGreaterThanOrEqual(itemBox!.x + itemBox!.width - 2);
+  expect(Math.abs(tipBox!.y - itemBox!.y)).toBeLessThan(48);
+}
+
 test("upgrade edits persist across a fresh session", async ({ page, browser }) => {
   await signIn(page);
   await openUpgrades(page);

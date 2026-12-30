@@ -10,10 +10,10 @@ export function cookieName(secure: boolean): string {
 }
 
 export function requestIsSecure(c: Context): boolean {
+  // Published apps are always HTTPS at the browser, even if a hop reports http.
+  if ((process.env.CURSOR_APP_ID?.trim() ?? "") !== "") return true;
   const proto = c.req.header("x-forwarded-proto");
   if (proto) return proto.split(",")[0]!.trim() === "https";
-  // Published apps are served over HTTPS even when the proxy hop to this process is HTTP.
-  if ((process.env.CURSOR_APP_ID?.trim() ?? "") !== "") return true;
   return new URL(c.req.url).protocol === "https:";
 }
 
@@ -54,8 +54,7 @@ export function setSessionCookie(c: Context, token: string): void {
 }
 
 export function clearSessionCookie(c: Context): void {
-  const secure = requestIsSecure(c);
-  deleteCookie(c, cookieName(secure), { path: "/", secure });
+  deleteCookie(c, "__Host-wfa_session", { path: "/", secure: true });
   deleteCookie(c, "wfa_session", { path: "/" });
 }
 

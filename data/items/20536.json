@@ -14,7 +14,7 @@
     "mainHand"
   ],
   "itemClass": "Weapon",
-  "subclass": null,
+  "subclass": "Staff",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": null,
@@ -46,9 +46,7 @@
   "sellPriceCopper": 39757,
   "description": null,
   "sources": [],
-  "extraLines": [
-    "Staff"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",

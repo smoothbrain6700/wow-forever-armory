@@ -14,7 +14,7 @@
     "mainHand"
   ],
   "itemClass": "Weapon",
-  "subclass": null,
+  "subclass": "Staff",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": null,
@@ -51,9 +51,7 @@
       "dropChance": 1.85
     }
   ],
-  "extraLines": [
-    "Staff"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",

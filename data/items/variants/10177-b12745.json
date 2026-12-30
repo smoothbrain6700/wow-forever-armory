@@ -14,7 +14,7 @@
     "legs"
   ],
   "itemClass": "Armor",
-  "subclass": null,
+  "subclass": "Cloth",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": 63,
@@ -35,9 +35,7 @@
   "sellPriceCopper": 12833,
   "description": null,
   "sources": [],
-  "extraLines": [
-    "Cloth"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",

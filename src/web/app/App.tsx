@@ -4,7 +4,7 @@ import statsConfig from "../../../data/config/stats.json" with { type: "json" };
 import { computeTotals, resolvePieceItem } from "../../shared/domain/stats";
 import { compare } from "../../shared/domain/compare";
 import { resolveProfile } from "../../shared/domain/stat-profiles";
-import { buildTooltip, type TooltipModel } from "../../shared/domain/tooltip-model";
+import { buildTooltip, statLabel, type TooltipModel } from "../../shared/domain/tooltip-model";
 import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type SlotId, type StatProfile, type UpgradeList } from "../../shared/types";
 import { api, ApiError } from "../api-client";
 import { Login } from "../views/Login";
@@ -48,6 +48,7 @@ export function App() {
   const triggerRef = useRef<HTMLElement | null>(null);
   const scrollRef = useRef(0);
   const restoringFocus = useRef<HTMLElement | null>(null);
+  const openedAt = useRef(0);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 860px)");
@@ -89,6 +90,25 @@ export function App() {
     document.body.appendChild(script);
     return () => { script.remove(); setWowheadReady(false); };
   }, [settings.tooltipProvider]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith("#/settings")) setView("settings");
+      else if (hash.startsWith("#/admin")) setView("admin");
+      else setView("armory");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  function go(next: "armory" | "settings" | "admin") {
+    setView(next);
+    const hash = next === "armory" ? (selected ? `#/characters/${selected}` : "") : `#/${next}`;
+    const url = `${window.location.pathname}${window.location.search}${hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (current !== url) history.pushState({ view: next }, "", url);
+  }
 
   async function loadHome() {
     const [chars, sett, prof] = await Promise.all([
@@ -200,6 +220,7 @@ export function App() {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
     triggerRef.current = anchor;
     scrollRef.current = window.scrollY;
+    openedAt.current = Date.now();
     const rect = anchor.getBoundingClientRect();
     setTipPos({ x: Math.min(Math.max(8, rect.right + 8), window.innerWidth - 330), y: Math.min(Math.max(8, rect.top), window.innerHeight - 240) });
     setTooltip(model);
@@ -282,9 +303,9 @@ export function App() {
             {characters.map((character) => <option key={character.id} value={character.id}>{character.displayName}</option>)}
           </select>
         </label>
-        <button type="button" onClick={() => setView("armory")}>Armory</button>
-        <button type="button" onClick={() => setView("settings")}>Settings</button>
-        {me.user.role === "admin" ? <button type="button" onClick={() => setView("admin")}>Admin keys</button> : null}
+        <button type="button" onClick={() => go("armory")}>Armory</button>
+        <button type="button" onClick={() => go("settings")}>Settings</button>
+        {me.user.role === "admin" ? <button type="button" onClick={() => go("admin")}>Admin keys</button> : null}
         <button type="button" onClick={() => void api("/api/auth/logout", { method: "POST", body: "{}" }).then(() => setMe(null))}>Sign out</button>
       </header>
       {message ? <p role="status">{message}</p> : null}
@@ -298,7 +319,7 @@ export function App() {
             {detail ? (
               <>
                 <CharacterHeader detail={detail} readOnly={readOnly} onRefresh={() => void refresh()} onRenamed={() => void loadHome()} onDeleted={() => void loadHome()} />
-                <Paperdoll gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
+                <Paperdoll gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
                 {totals ? <StatsPanel totals={totals.stats} enchant={totals.enchantStats} shadow={totals.effectiveShadowDamage} classId={detail.classId} /> : null}
                 {!readOnly ? <SuffixEditor detail={detail} onSaved={() => void openCharacter(detail.id)} /> : null}
                 {!readOnly ? <AddCharacter onAdded={() => void loadHome()} /> : null}
@@ -307,7 +328,7 @@ export function App() {
           </section>
           <aside class="panel panel-upgrades">
             <h2>Upgrades</h2>
-            {detail && upgrades ? <UpgradePanel detail={detail} list={upgrades} items={upgradeItems} gearItems={items} sets={sets} settings={settings} profile={profile} readOnly={readOnly} onOpen={openUpgrade} onCloseSoon={scheduleClose} onChange={setUpgrades} onEquip={() => void openCharacter(detail.id)} /> : <p>Add a character to start an upgrade list.</p>}
+            {detail && upgrades ? <UpgradePanel detail={detail} list={upgrades} items={upgradeItems} gearItems={items} sets={sets} settings={settings} profile={profile} readOnly={readOnly} mobile={mobile} onOpen={openUpgrade} onCloseSoon={scheduleClose} onChange={setUpgrades} onEquip={() => void openCharacter(detail.id)} /> : <p>Add a character to start an upgrade list.</p>}
           </aside>
         </div>
       ) : null}
@@ -317,8 +338,8 @@ export function App() {
       </nav>
       {tooltip ? (
         <>
-          {mobile ? <div class="backdrop" onClick={closeTooltip} style={{ position: "fixed", inset: 0, background: "#0008", zIndex: 19 }} /> : null}
-          <div style={mobile ? undefined : { position: "fixed", left: tipPos.x, top: tipPos.y, zIndex: 20 }} onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }} onMouseLeave={scheduleClose}>
+          {mobile ? <div class="backdrop" onClick={() => { if (Date.now() - openedAt.current < 400) return; closeTooltip(); }} style={{ position: "fixed", inset: 0, background: "#0008", zIndex: 19 }} /> : null}
+          <div style={mobile ? undefined : { position: "fixed", left: `${tipPos.x}px`, top: `${tipPos.y}px`, zIndex: 20 }} onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }} onMouseLeave={scheduleClose}>
             <TooltipView model={tooltip} mobile={mobile} onClose={closeTooltip} />
           </div>
         </>
@@ -368,7 +389,7 @@ function CharacterHeader(props: { detail: CharacterDetail; readOnly: boolean; on
   return (
     <section class="header-card">
       <h1>{props.detail.displayName}</h1>
-      <p>Level {c.level} {c.gender} {c.race} <span style={{ color: "#c4b5fd" }}>{c.className}</span> {specName} {split}</p>
+      <p>Level {c.level} {c.gender} {c.race} <span style={{ color: "#c4b5fd" }}>{c.className}</span> · {specName} {split}</p>
       <p>{c.faction} · {c.region.toUpperCase()} {c.rulesetName ?? c.ruleset} · {c.guild}</p>
       <p>Source {props.detail.snapshot.source} · refreshed {new Date(props.detail.snapshot.capturedAt).toLocaleString()}</p>
       {!props.readOnly ? (
@@ -424,6 +445,7 @@ function UpgradePanel(props: {
   settings: Record<string, string | number | boolean>;
   profile: StatProfile;
   readOnly: boolean;
+  mobile: boolean;
   onOpen: (itemId: number, entryId: string, anchor: HTMLElement) => void;
   onCloseSoon: () => void;
   onChange: (list: UpgradeList) => void;
@@ -478,7 +500,7 @@ function UpgradePanel(props: {
         <label>Slot<select value={slotFilter} onChange={(event) => setSlotFilter((event.target as HTMLSelectElement).value)}><option value="">All</option>{CANONICAL_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select></label>
         <label>Dungeon<input value={dungeonFilter} onInput={(event) => setDungeonFilter((event.target as HTMLInputElement).value)} /></label>
         <label>Tier<select value={tierFilter} onChange={(event) => setTierFilter((event.target as HTMLSelectElement).value)}><option value="">All</option>{tiers.map((tier) => <option key={tier.id} value={tier.id}>{tier.label}</option>)}</select></label>
-        <label><input type="checkbox" checked={sortScore} onChange={(event) => setSortScore((event.target as HTMLInputElement).checked)} /> Sort by score</label>
+        <label class="sort-score"><input type="checkbox" checked={sortScore} onChange={(event) => setSortScore((event.target as HTMLInputElement).checked)} /> Sort by score</label>
       </div>
       {props.list.entries.length === 0 ? <p>No upgrades yet. Add an item by ID, URL, or name.</p> : null}
       {tiers.filter((tier) => !tierFilter || tier.id === tierFilter).map((tier) => {
@@ -524,16 +546,16 @@ function UpgradePanel(props: {
                       void move(dragged, entry.rank < (props.list.entries.find((row) => row.id === dragged)?.rank ?? 0) ? -1 : 1);
                     }}>
                       <span>{entry.rank}</span>
-                      <button type="button" class="slot" aria-label={`${item?.name ?? entry.itemId}`} onMouseEnter={(event) => props.onOpen(entry.itemId, entry.id, event.currentTarget)} onMouseLeave={props.onCloseSoon} onFocus={(event) => props.onOpen(entry.itemId, entry.id, event.currentTarget)} onClick={(event) => props.onOpen(entry.itemId, entry.id, event.currentTarget)}>
+                      <button type="button" class="slot" aria-label={`${item?.name ?? entry.itemId}`} onMouseEnter={(event) => props.onOpen(entry.itemId, entry.id, event.currentTarget)} onMouseLeave={props.onCloseSoon} onFocus={(event) => { if (!props.mobile) props.onOpen(entry.itemId, entry.id, event.currentTarget); }} onClick={(event) => props.onOpen(entry.itemId, entry.id, event.currentTarget)}>
                         <img src={item ? `/icons/${item.icon}.jpg` : "/icons/placeholder.svg"} alt="" style={{ borderColor: qualityBorder(item?.quality) }} onError={(event) => { (event.currentTarget as HTMLImageElement).src = "/icons/placeholder.svg"; }} />
                       </button>
                       <div>
                         <strong style={{ color: qualityText(item?.quality) }}>{item?.name ?? entry.itemId}</strong>
                         <div>{entry.slot} · {entry.dungeonName} · {entry.source.name}{equipped ? " · Equipped" : ""}</div>
                         {entry.note ? <div>{entry.note}</div> : null}
-                        {comparison && props.settings.showStatDeltas !== false ? <div>{Object.entries(comparison.deltas).slice(0, 6).map(([key, value]) => <span key={key} class={value > 0 ? "delta-pos" : "delta-neg"}>{value > 0 ? "+" : "−"}{Math.abs(value)} {key} </span>)}</div> : null}
+                        {comparison && props.settings.showStatDeltas !== false ? <div>{Object.entries(comparison.deltas).slice(0, 6).map(([key, value]) => <span key={key} class={value > 0 ? "delta-pos" : "delta-neg"}>{value > 0 ? "+" : "−"}{Math.abs(value)} {statLabel(key)} </span>)}</div> : null}
                         {comparison && props.settings.showScoreDeltas !== false ? <div>Score {comparison.scoreDelta > 0 ? "+" : "−"}{Math.abs(comparison.scoreDelta)}</div> : null}
-                        {comparison?.setDelta && Object.keys(comparison.setDelta).length ? <div>Set bonus change: {Object.entries(comparison.setDelta).map(([key, value]) => `${value > 0 ? "+" : "−"}${Math.abs(value)} ${key}`).join(", ")}</div> : null}
+                        {comparison?.setDelta && Object.keys(comparison.setDelta).length ? <div>Set bonus change: {Object.entries(comparison.setDelta).map(([key, value]) => `${value > 0 ? "+" : "−"}${Math.abs(value)} ${statLabel(key)}`).join(", ")}</div> : null}
                         {entry.slot === "finger" || entry.slot === "finger1" || entry.slot === "finger2" ? (
                           <label>Compare slot
                             <select value={entry.compareSlot ?? comparison?.compareSlot ?? ""} onChange={(event) => void patch(entry.id, { compareSlot: (event.target as HTMLSelectElement).value })}>
@@ -675,6 +697,10 @@ function SettingsPanel(props: {
   const [spaces, setSpaces] = useState<{ id: string; name: string; characterCount: number }[]>([]);
   const [refreshIds, setRefreshIds] = useState("");
   const [catalogText, setCatalogText] = useState("");
+  const savedWeights = useMemo(() => ({
+    ...resolveProfile(props.detail?.classId ?? "generic", props.detail?.specId ?? "generic", props.charSettings.weightOverrides, props.charSettings.statProfileId).weights,
+    ...props.charSettings.weightOverrides,
+  }), [props.detail?.classId, props.detail?.specId, props.charSettings.statProfileId, props.charSettings.weightOverrides, props.charSettings.revision]);
   useEffect(() => {
     if (!props.characterId) return;
     void api<{ snapshots: { id: string; source: string; capturedAt: string }[] }>(`/api/characters/${props.characterId}/snapshots`).then((result) => setSnapshots(result.snapshots)).catch(() => undefined);
@@ -719,7 +745,7 @@ function SettingsPanel(props: {
           void api<{ revision: number }>(`/api/characters/${props.characterId}/settings`, { method: "PATCH", body: JSON.stringify({ revision: props.charSettings.revision, settings: { comparisonPreference: value } }) }).then((result) => props.onChar({ ...props.charSettings, revision: result.revision, comparisonPreference: String(value) }));
         }} />
       ))}
-      <WeightEditor weights={{ ...resolveProfile(props.detail?.classId ?? "generic", props.detail?.specId ?? "generic", props.charSettings.weightOverrides, props.charSettings.statProfileId).weights, ...props.charSettings.weightOverrides }} onSave={(weightOverrides) => {
+      <WeightEditor weights={savedWeights} syncKey={`${props.characterId}:${props.charSettings.revision}`} onSave={(weightOverrides) => {
         void api<{ revision: number }>(`/api/characters/${props.characterId}/settings`, { method: "PATCH", body: JSON.stringify({ revision: props.charSettings.revision, weightOverrides }) }).then((result) => props.onChar({ ...props.charSettings, revision: result.revision, weightOverrides }));
       }} />
       <label>Copy weights to
@@ -733,7 +759,16 @@ function SettingsPanel(props: {
         </select>
       </label>
       <button type="button" onClick={props.onRefresh}>Refresh now</button>
-      <button type="button" onClick={() => void api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/settings/reset", { method: "POST", body: JSON.stringify({ revision: props.revision, scope: "user" }) }).then((result) => props.onSaved(result.settings, result.revision))}>Reset settings</button>
+      <button type="button" onClick={() => void api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/settings/reset", { method: "POST", body: JSON.stringify({ revision: props.revision, scope: "user" }) }).then(async (result) => {
+        props.onSaved(result.settings, result.revision);
+        const cset = await api<{ settings: { statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference?: string }; revision: number }>(`/api/characters/${props.characterId}/settings`);
+        props.onChar({
+          revision: cset.revision,
+          statProfileId: cset.settings.statProfileId,
+          weightOverrides: cset.settings.weightOverrides ?? {},
+          comparisonPreference: cset.settings.comparisonPreference ?? "auto",
+        });
+      })}>Reset settings</button>
       <button type="button" onClick={() => void fetch(`/api/characters/${props.characterId}/export`, { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("character-export.json", data))}>Export character</button>
       <button type="button" onClick={() => void fetch("/api/export", { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("space-export.json", data))}>Export space</button>
       <ImportBox characterId={props.characterId} revision={props.detail?.revision ?? 1} onDone={props.onReload} />
@@ -794,9 +829,9 @@ function SettingControl(props: { entry: { key: string; type: string; label: stri
   return <label>{props.entry.label}<input type="text" value={String(props.value ?? "")} onChange={(event) => props.onChange((event.target as HTMLInputElement).value)} /></label>;
 }
 
-function WeightEditor(props: { weights: Record<string, number>; onSave: (weights: Record<string, number>) => void }) {
+function WeightEditor(props: { weights: Record<string, number>; syncKey: string; onSave: (weights: Record<string, number>) => void }) {
   const [weights, setWeights] = useState(props.weights);
-  useEffect(() => setWeights(props.weights), [props.weights]);
+  useEffect(() => setWeights(props.weights), [props.syncKey]);
   return (
     <fieldset>
       <legend>Stat weights</legend>

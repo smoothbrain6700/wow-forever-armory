@@ -14,7 +14,7 @@
     "legs"
   ],
   "itemClass": "Armor",
-  "subclass": null,
+  "subclass": "Cloth",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": 75,
@@ -41,9 +41,7 @@
       "dropChance": 14
     }
   ],
-  "extraLines": [
-    "Cloth"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",

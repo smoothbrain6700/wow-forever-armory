@@ -14,7 +14,7 @@
     "ranged"
   ],
   "itemClass": "Weapon",
-  "subclass": null,
+  "subclass": "Wand",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": null,
@@ -46,9 +46,7 @@
       "dropChance": 12.41
     }
   ],
-  "extraLines": [
-    "Wand"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",

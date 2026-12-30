@@ -13,7 +13,7 @@ import { newAccessKey, randomToken, sha256 } from "./auth/crypto";
 import { AppError, errorBody } from "./http/errors";
 import { ItemCache } from "./items/cache";
 import { parseCharacterQuery } from "./names";
-import { clientIp, hitRateLimit } from "./rate-limit";
+import { assertRateLimit, clientIp, hitRateLimit } from "./rate-limit";
 import type { CharacterSource } from "./sources/armory-page";
 import { blizzardConfigured } from "./sources/blizzard-api";
 import type { Database } from "./storage/db";
@@ -64,37 +64,46 @@ export function createApp(deps: AppDeps) {
   });
 
   app.post("/api/auth/redeem", async (c) => {
-    assertSameOrigin(c);
-    const body = await readJson(c);
-    const key = typeof body.key === "string" ? body.key.trim() : "";
-    const ip = clientIp(c.req.raw.headers, "local", isPublished() || process.env.WFA_TRUST_PROXY === "1");
-    const site = await siteSettings(deps.db);
-    await hitRateLimit(deps.db, `redeem-ip:${ip}`, Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
-    if (!key) {
-      await hitRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
-      throw new AppError(401, "unauthorized", "Invalid access key");
+    try {
+      assertSameOrigin(c);
+      const body = await readJson(c);
+      const key = typeof body.key === "string" ? body.key.trim() : "";
+      const trustProxy = isPublished() || process.env.WFA_TRUST_PROXY === "1";
+      const ip = clientIp(c.req.raw.headers, "local", trustProxy);
+      const site = await siteSettings(deps.db);
+      if (ip) await hitRateLimit(deps.db, `redeem-ip:${ip}`, Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
+      else if (!trustProxy) await hitRateLimit(deps.db, "redeem-ip:local", Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
+      await assertRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
+      if (!key) {
+        await hitRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
+        throw new AppError(401, "unauthorized", "Invalid access key");
+      }
+      const rows = await deps.db.query<{ id: string; user_id: string; space_id: string; status: string; expires_at: string | null; role: "admin" | "member"; display_name: string; space_name: string; user_status: string }>(
+        `select k.id, k.user_id, k.space_id, k.status, k.expires_at, u.role, u.display_name, u.status as user_status, s.name as space_name
+         from access_keys k join users u on u.id = k.user_id join spaces s on s.id = k.space_id
+         where k.key_hash = $1`,
+        [sha256(key)],
+      );
+      const row = rows[0];
+      const expired = row?.expires_at && new Date(row.expires_at).getTime() < Date.now();
+      if (!row || row.status !== "active" || row.user_status !== "active" || expired) {
+        await hitRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
+        throw new AppError(401, "unauthorized", "Invalid access key");
+      }
+      const token = randomToken(32);
+      const sessionId = randomUUID();
+      await deps.db.query(
+        "insert into sessions (id, token_hash, user_id, space_id, access_key_id, expires_at) values ($1,$2,$3,$4,$5, now() + interval '30 days')",
+        [sessionId, sha256(token), row.user_id, row.space_id, row.id],
+      );
+      await deps.db.query("update access_keys set first_redeemed_at = coalesce(first_redeemed_at, now()), last_used_at = now() where id = $1", [row.id]);
+      setSessionCookie(c, token);
+      return c.json({ user: { id: row.user_id, displayName: row.display_name, role: row.role }, space: { id: row.space_id, name: row.space_name } });
+    } catch (error) {
+      if (error instanceof AppError) console.error("redeem failed", error.status, error.code);
+      else console.error("redeem failed", 500, "internal_error");
+      throw error;
     }
-    const rows = await deps.db.query<{ id: string; user_id: string; space_id: string; status: string; expires_at: string | null; role: "admin" | "member"; display_name: string; space_name: string; user_status: string }>(
-      `select k.id, k.user_id, k.space_id, k.status, k.expires_at, u.role, u.display_name, u.status as user_status, s.name as space_name
-       from access_keys k join users u on u.id = k.user_id join spaces s on s.id = k.space_id
-       where k.key_hash = $1`,
-      [sha256(key)],
-    );
-    const row = rows[0];
-    const expired = row?.expires_at && new Date(row.expires_at).getTime() < Date.now();
-    if (!row || row.status !== "active" || row.user_status !== "active" || expired) {
-      await hitRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
-      throw new AppError(401, "unauthorized", "Invalid access key");
-    }
-    const token = randomToken(32);
-    const sessionId = randomUUID();
-    await deps.db.query(
-      "insert into sessions (id, token_hash, user_id, space_id, access_key_id, expires_at) values ($1,$2,$3,$4,$5, now() + interval '30 days')",
-      [sessionId, sha256(token), row.user_id, row.space_id, row.id],
-    );
-    await deps.db.query("update access_keys set first_redeemed_at = coalesce(first_redeemed_at, now()), last_used_at = now() where id = $1", [row.id]);
-    setSessionCookie(c, token);
-    return c.json({ user: { id: row.user_id, displayName: row.display_name, role: row.role }, space: { id: row.space_id, name: row.space_name } });
   });
 
   app.get("/api/auth/me", async (c) => {
@@ -105,8 +114,8 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/auth/logout", async (c) => {
     assertSameOrigin(c);
-    const principal = await authenticate(c, deps.db).catch(() => null);
-    if (principal) await deps.db.query("delete from sessions where id = $1", [principal.sessionId]);
+    const principal = await authenticate(c, deps.db);
+    await deps.db.query("delete from sessions where id = $1", [principal.sessionId]);
     clearSessionCookie(c);
     return c.body(null, 204);
   });
@@ -427,6 +436,12 @@ export function createApp(deps: AppDeps) {
       ? { ...resolveSettings(defaultSettings("user"), (await deps.db.query<{ settings: unknown }>("select settings from user_settings where user_id = $1", [principal.userId]))[0]?.settings), themeAccent: defaultSettings("user").themeAccent!, compactMode: false, iconSize: defaultSettings("user").iconSize! }
       : defaultSettings("user");
     await deps.db.query("update user_settings set settings = $1::jsonb, revision = revision + 1, updated_at = now() where user_id = $2", [JSON.stringify(next), principal.userId]);
+    if (body.scope !== "appearance") {
+      await deps.db.query(
+        "update character_settings set weight_overrides = '{}'::jsonb, revision = revision + 1, updated_at = now() where space_id = $1",
+        [principal.spaceId],
+      );
+    }
     const updated = await deps.db.query<{ revision: number }>("select revision from user_settings where user_id = $1", [principal.userId]);
     return c.json({ settings: next, revision: updated[0]!.revision, schemaVersion: 1 });
   });

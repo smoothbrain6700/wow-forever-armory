@@ -14,7 +14,7 @@
     "hands"
   ],
   "itemClass": "Armor",
-  "subclass": null,
+  "subclass": "Cloth",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": 51,
@@ -36,9 +36,7 @@
   "sellPriceCopper": 8512,
   "description": null,
   "sources": [],
-  "extraLines": [
-    "Cloth"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",

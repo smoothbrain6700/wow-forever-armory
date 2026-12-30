@@ -1,9 +1,14 @@
 import type { Database } from "./storage/db";
 import { AppError } from "./http/errors";
 
-export async function hitRateLimit(db: Database, bucket: string, limit: number, windowMinutes: number): Promise<void> {
+function effectiveLimit(limit: number): number {
   const override = Number(process.env.WFA_E2E_REDEEM_LIMIT ?? "");
-  if (process.env.WFA_E2E === "1" && Number.isFinite(override) && override > 0) limit = override;
+  if (process.env.WFA_E2E === "1" && Number.isFinite(override) && override > 0) return override;
+  return limit;
+}
+
+export async function hitRateLimit(db: Database, bucket: string, limit: number, windowMinutes: number): Promise<void> {
+  limit = effectiveLimit(limit);
   const now = new Date();
   const windowMs = windowMinutes * 60_000;
   const cutoff = new Date(now.getTime() - windowMs).toISOString();
@@ -30,9 +35,39 @@ export async function hitRateLimit(db: Database, bucket: string, limit: number, 
   }
 }
 
+export async function assertRateLimit(db: Database, bucket: string, limit: number, windowMinutes: number): Promise<void> {
+  limit = effectiveLimit(limit);
+  const now = new Date();
+  const windowMs = windowMinutes * 60_000;
+  try {
+    const rows = await db.query<{ count: number; window_start: string }>(
+      "select count, window_start from rate_limits where bucket_key = $1",
+      [bucket],
+    );
+    const row = rows[0];
+    if (!row) return;
+    const started = new Date(row.window_start).getTime();
+    if (started <= now.getTime() - windowMs) return;
+    if (row.count >= limit) {
+      const retry = Math.max(1, Math.ceil((started + windowMs - now.getTime()) / 1000));
+      throw new AppError(429, "rate_limited", "Too many attempts", [], { "Retry-After": String(retry) });
+    }
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError(503, "unavailable", "Rate limiter unavailable");
+  }
+}
+
+function headerIp(value: string | null): string {
+  if (!value) return "";
+  return value.split(",")[0]!.trim();
+}
+
 export function clientIp(headers: Headers, fallback: string, trustProxy: boolean): string {
   if (!trustProxy) return fallback;
-  const forwarded = headers.get("x-forwarded-for") ?? headers.get("x-real-ip");
-  if (!forwarded) return fallback;
-  return forwarded.split(",")[0]!.trim() || fallback;
+  // Grok Build / Vercel set the connecting client on x-real-ip and overwrite a visitor-supplied chain.
+  // Prefer that platform header so a shared proxy hop in x-forwarded-for cannot lock out every user.
+  return headerIp(headers.get("x-real-ip"))
+    || headerIp(headers.get("x-vercel-forwarded-for"))
+    || headerIp(headers.get("x-forwarded-for"));
 }

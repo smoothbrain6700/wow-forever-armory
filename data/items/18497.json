@@ -14,7 +14,7 @@
     "wrist"
   ],
   "itemClass": "Armor",
-  "subclass": null,
+  "subclass": "Cloth",
   "allowedClasses": [],
   "allowedFactions": [],
   "armor": 37,
@@ -36,9 +36,7 @@
   "sellPriceCopper": 9948,
   "description": null,
   "sources": [],
-  "extraLines": [
-    "Cloth"
-  ],
+  "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",
