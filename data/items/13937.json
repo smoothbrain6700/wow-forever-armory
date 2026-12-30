@@ -1,0 +1,64 @@
+{
+  "id": 13937,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Headmaster's Charge",
+  "quality": 4,
+  "icon": "inv_jewelry_talisman_12",
+  "itemLevel": 62,
+  "requiredLevel": 57,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "TWOHWEAPON",
+  "allowedSlots": [
+    "mainHand"
+  ],
+  "itemClass": "Weapon",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "stamina": 30,
+    "spirit": 20,
+    "spellDamage": 90
+  },
+  "weapon": {
+    "minDamage": 100,
+    "maxDamage": 151,
+    "school": "Physical",
+    "speed": 2.9,
+    "dps": 43.28
+  },
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 90 ."
+    },
+    {
+      "kind": "use",
+      "text": "Use: Gives 20 additional intellect to party members within 30 yards. (10 Min Cooldown)"
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 120,
+  "sellPriceCopper": 91401,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Darkmaster Gandling",
+      "dropChance": 1.85
+    }
+  ],
+  "extraLines": [
+    "Staff"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=13937",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

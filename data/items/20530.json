@@ -1,0 +1,53 @@
+{
+  "id": 20530,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Robes of Servitude",
+  "quality": 3,
+  "icon": "inv_chest_cloth_10",
+  "itemLevel": 52,
+  "requiredLevel": null,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "CHEST",
+  "allowedSlots": [
+    "chest"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 75,
+  "stats": {
+    "stamina": 15,
+    "intellect": 10,
+    "fireDamage": 23,
+    "shadowDamage": 23
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage done by Fire spells and effects by up to 23."
+    },
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage done by Shadow spells and effects by up to 23."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 80,
+  "sellPriceCopper": 12722,
+  "description": null,
+  "sources": [],
+  "extraLines": [
+    "Cloth"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=20530",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

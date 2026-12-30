@@ -1,0 +1,49 @@
+{
+  "id": 22256,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Mana Shaping Handwraps",
+  "quality": 3,
+  "icon": "inv_gauntlets_17",
+  "itemLevel": 57,
+  "requiredLevel": 52,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "HAND",
+  "allowedSlots": [
+    "hands"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 51,
+  "stats": {
+    "stamina": 9,
+    "intellect": 11,
+    "spirit": 7,
+    "spellDamage": 16
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 16 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 30,
+  "sellPriceCopper": 8512,
+  "description": null,
+  "sources": [],
+  "extraLines": [
+    "Cloth"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=22256",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

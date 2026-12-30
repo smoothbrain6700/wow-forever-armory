@@ -1,0 +1,55 @@
+{
+  "id": 18730,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Shadowy Laced Handwraps",
+  "quality": 3,
+  "icon": "inv_gauntlets_16",
+  "itemLevel": 60,
+  "requiredLevel": 55,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "HAND",
+  "allowedSlots": [
+    "hands"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 53,
+  "stats": {
+    "intellect": 15,
+    "manaPer5": 3,
+    "shadowResist": 12,
+    "spellDamage": 11
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 11 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 30,
+  "sellPriceCopper": 9948,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Baroness Anastari",
+      "dropChance": 16.8
+    }
+  ],
+  "extraLines": [
+    "Cloth"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=18730",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

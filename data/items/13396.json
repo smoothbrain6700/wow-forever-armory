@@ -1,0 +1,59 @@
+{
+  "id": 13396,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Skul's Ghastly Touch",
+  "quality": 3,
+  "icon": "inv_misc_bone_elfskull_01",
+  "itemLevel": 60,
+  "requiredLevel": 55,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "RANGEDRIGHT",
+  "allowedSlots": [
+    "ranged"
+  ],
+  "itemClass": "Weapon",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "shadowResist": 3,
+    "shadowDamage": 14
+  },
+  "weapon": {
+    "minDamage": 75,
+    "maxDamage": 140,
+    "school": "Shadow",
+    "speed": 1.8,
+    "dps": 59.72
+  },
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage done by Shadow spells and effects by up to 14."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 65,
+  "sellPriceCopper": 37306,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Skul",
+      "dropChance": 27.71
+    }
+  ],
+  "extraLines": [
+    "Wand"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=13396",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

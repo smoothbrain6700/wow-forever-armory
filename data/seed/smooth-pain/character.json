@@ -1,0 +1,42 @@
+{
+  "firstName": "Smooth",
+  "surname": "Pain",
+  "displayName": "Smooth Pain",
+  "slug": "smooth-pain",
+  "region": "us",
+  "ruleset": "pvp",
+  "rulesetName": "PvP",
+  "level": 60,
+  "gender": "Female",
+  "race": "Troll",
+  "faction": "Horde",
+  "classId": "warlock",
+  "className": "Warlock",
+  "guild": "CUPCAKE NOM NOM NOM",
+  "talents": [
+    {
+      "specId": "affliction",
+      "name": "Affliction",
+      "points": 35
+    },
+    {
+      "specId": "demonology",
+      "name": "Demonology",
+      "points": 11
+    },
+    {
+      "specId": "destruction",
+      "name": "Destruction",
+      "points": 5
+    }
+  ],
+  "specId": "affliction",
+  "media": {
+    "avatarUrl": "https://render.worldofwarcraft.com/forever-us/character/6924/176/637616-avatar.jpg",
+    "renderUrl": "https://render.worldofwarcraft.com/forever-us/character/6924/176/637616-main-raw.png"
+  },
+  "source": "snapshot",
+  "sourceUpdatedAt": "2026-12-30T04:44:48Z",
+  "capturedAt": "2026-12-30T04:44:48.000Z",
+  "captureNote": "Armory last updated December 29, 2026, 8:44 PM PT"
+}

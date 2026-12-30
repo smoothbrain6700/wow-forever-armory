@@ -1,0 +1,59 @@
+{
+  "id": 20536,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Soul Harvester",
+  "quality": 3,
+  "icon": "inv_sword_48",
+  "itemLevel": 52,
+  "requiredLevel": null,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "TWOHWEAPON",
+  "allowedSlots": [
+    "mainHand"
+  ],
+  "itemClass": "Weapon",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "stamina": 19,
+    "intellect": 16,
+    "hit": 1,
+    "shadowDamage": 73
+  },
+  "weapon": {
+    "minDamage": 88,
+    "maxDamage": 133,
+    "school": "Physical",
+    "speed": 3.3,
+    "dps": 33.48
+  },
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Improves your chance to hit by 1.0%."
+    },
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage done by Shadow spells and effects by up to 73."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 100,
+  "sellPriceCopper": 39757,
+  "description": null,
+  "sources": [],
+  "extraLines": [
+    "Staff"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=20536",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

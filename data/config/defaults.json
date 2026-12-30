@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "limits": {
+    "snapshotRetention": 20,
+    "refreshCooldownSeconds": 60,
+    "staleAfterHours": 6,
+    "itemTtlDays": 7,
+    "negativeCacheHours": 1,
+    "redeemPerIp": 10,
+    "redeemGlobal": 100,
+    "redeemWindowMinutes": 15,
+    "upstreamPerUser": 30,
+    "upstreamWindowMinutes": 15,
+    "maxBodyBytes": 262144,
+    "upstreamTimeoutMs": 12000,
+    "upstreamMaxBytes": 1500000
+  },
+  "rateLimitBounds": {
+    "redeemPerIp": { "min": 3, "max": 30 },
+    "redeemGlobal": { "min": 20, "max": 500 },
+    "redeemWindowMinutes": { "min": 5, "max": 60 }
+  }
+}

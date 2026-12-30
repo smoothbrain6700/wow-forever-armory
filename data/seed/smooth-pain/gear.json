@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "gear": {
+    "head": {
+      "itemId": 18727,
+      "displayName": "Crimson Felt Hat",
+      "variant": null,
+      "enchantments": [],
+      "durability": {
+        "current": 42,
+        "max": 50
+      },
+      "instanceOverrides": null
+    },
+    "neck": {
+      "itemId": 279833,
+      "displayName": "Courier's Clasp",
+      "variant": null,
+      "enchantments": [],
+      "durability": null,
+      "instanceOverrides": null
+    },
+    "shoulder": {
+      "itemId": 11624,
+      "displayName": "Kentic Amice",
+      "variant": null,
+      "enchantments": [],
+      "durability": {
+        "current": 13,
+        "max": 50
+      },
+      "instanceOverrides": null
+    },
+    "back": {
+      "itemId": 19121,
+      "displayName": "Deep Woodlands Cloak",
+      "variant": null,
+      "enchantments": [],
+      "durability": null,
+      "instanceOverrides": null
+    },
+    "chest": {
+      "itemId": 20530,
+      "displayName": "Robes of Servitude",
+      "variant": null,
+      "enchantments": [
+        {
+          "id": 254,
+          "text": "Enchanted: Stamina +4",
+          "stats": {
+            "stamina": 4
+          }
+        }
+      ],
+      "durability": {
+        "current": 27,
+        "max": 80
+      },
+      "instanceOverrides": null
+    },
+    "shirt": null,
+    "tabard": null,
+    "wrist": {
+      "itemId": 16703,
+      "displayName": "Dreadmist Bracers",
+      "variant": null,
+      "enchantments": [],
+      "durability": {
+        "current": 10,
+        "max": 30
+      },
+      "instanceOverrides": null
+    },
+    "hands": {
+      "itemId": 16705,
+      "displayName": "Dreadmist Wraps",
+      "variant": null,
+      "enchantments": [],
+      "durability": {
+        "current": 18,
+        "max": 30
+      },
+      "instanceOverrides": null
+    },
+    "waist": {
+      "itemId": 18740,
+      "displayName": "Thuzadin Sash",
+      "variant": null,
+      "enchantments": [],
+      "durability": {
+        "current": 26,
+        "max": 30
+      },
+      "instanceOverrides": null
+    },
+    "legs": {
+      "itemId": 10177,
+      "displayName": "Mystical Leggings of the Sorcerer",
+      "variant": {
+        "suffixName": "of the Sorcerer",
+        "rand": null,
+        "bonusIds": [
+          12745
+        ],
+        "resolvedItemKey": "10177-b12745",
+        "manualAddedStats": null
+      },
+      "enchantments": [],
+      "durability": {
+        "current": 15,
+        "max": 55
+      },
+      "instanceOverrides": null
+    },
+    "feet": {
+      "itemId": 16704,
+      "displayName": "Dreadmist Sandals",
+      "variant": null,
+      "enchantments": [],
+      "durability": {
+        "current": 35,
+        "max": 40
+      },
+      "instanceOverrides": null
+    },
+    "finger1": {
+      "itemId": 12545,
+      "displayName": "Eye of Orgrimmar",
+      "variant": null,
+      "enchantments": [],
+      "durability": null,
+      "instanceOverrides": null
+    },
+    "finger2": {
+      "itemId": 275043,
+      "displayName": "Bloodmaster's Ring",
+      "variant": null,
+      "enchantments": [],
+      "durability": null,
+      "instanceOverrides": null
+    },
+    "trinket1": {
+      "itemId": 12846,
+      "displayName": "Argent Dawn Commission",
+      "variant": null,
+      "enchantments": [],
+      "durability": null,
+      "instanceOverrides": null
+    },
+    "trinket2": {
+      "itemId": 10455,
+      "displayName": "Chained Essence of Eranikus",
+      "variant": null,
+      "enchantments": [],
+      "durability": null,
+      "instanceOverrides": {
+        "effects": [
+          {
+            "kind": "use",
+            "text": "Use: Creates a cloud of poison in a 6 yard radius around the caster. Enemies inside the cloud suffer 140 Nature damage every 2 sec.  Deals 2 times as much damage to Trolls.  Lasts for 20 sec. (10 Min Cooldown)"
+          }
+        ],
+        "note": "Armory instance range"
+      }
+    },
+    "mainHand": {
+      "itemId": 20536,
+      "displayName": "Soul Harvester",
+      "variant": null,
+      "enchantments": [
+        {
+          "id": 8217,
+          "text": "Enchanted: Revelation",
+          "stats": null
+        },
+        {
+          "id": 8061,
+          "text": "Spellstone 3",
+          "stats": null
+        }
+      ],
+      "durability": {
+        "current": 70,
+        "max": 100
+      },
+      "instanceOverrides": null
+    },
+    "offHand": null,
+    "ranged": {
+      "itemId": 287036,
+      "displayName": "Satyr's Touch",
+      "variant": null,
+      "enchantments": [],
+      "durability": {
+        "current": 47,
+        "max": 65
+      },
+      "instanceOverrides": null
+    }
+  }
+}

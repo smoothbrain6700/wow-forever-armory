@@ -1,0 +1,12 @@
+{
+  "qualities": [
+    { "id": 0, "name": "Poor", "color": "#9d9d9d", "textColor": "#c8c8c8" },
+    { "id": 1, "name": "Common", "color": "#ffffff", "textColor": "#ffffff" },
+    { "id": 2, "name": "Uncommon", "color": "#1eff00", "textColor": "#1eff00" },
+    { "id": 3, "name": "Rare", "color": "#0070dd", "textColor": "#4aa3ff" },
+    { "id": 4, "name": "Epic", "color": "#a335ee", "textColor": "#c77dff" },
+    { "id": 5, "name": "Legendary", "color": "#ff8000", "textColor": "#ffb04a" },
+    { "id": 6, "name": "Artifact", "color": "#e6cc80", "textColor": "#e6cc80" },
+    { "id": 7, "name": "Heirloom", "color": "#00ccff", "textColor": "#66e0ff" }
+  ]
+}

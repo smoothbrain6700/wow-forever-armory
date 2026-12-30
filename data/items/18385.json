@@ -1,0 +1,56 @@
+{
+  "id": 18385,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Robe of Everlasting Night",
+  "quality": 3,
+  "icon": "inv_chest_cloth_51",
+  "itemLevel": 62,
+  "requiredLevel": 57,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "CHEST",
+  "allowedSlots": [
+    "chest"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 88,
+  "stats": {
+    "stamina": 11,
+    "intellect": 13,
+    "spirit": 5,
+    "shadowResist": 7,
+    "spellDamage": 27
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 27 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 80,
+  "sellPriceCopper": 21936,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Immol'thar",
+      "dropChance": 17.3
+    }
+  ],
+  "extraLines": [
+    "Cloth"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=18385",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

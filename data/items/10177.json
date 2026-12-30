@@ -1,0 +1,40 @@
+{
+  "id": 10177,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Mystical Leggings",
+  "quality": 2,
+  "icon": "inv_pants_06",
+  "itemLevel": 56,
+  "requiredLevel": 51,
+  "binding": "Binds when equipped",
+  "unique": null,
+  "inventoryType": "LEGS",
+  "allowedSlots": [
+    "legs"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 63,
+  "stats": {},
+  "weapon": null,
+  "effects": [],
+  "setId": null,
+  "durabilityMax": 55,
+  "sellPriceCopper": 12833,
+  "description": null,
+  "sources": [],
+  "extraLines": [
+    "Cloth",
+    "<Random enchantment>"
+  ],
+  "randomEnchantment": true,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=10177",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

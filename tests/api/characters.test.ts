@@ -1,0 +1,200 @@
+import { mkdtemp, cp, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { authed, login, startApp } from "../helpers";
+import { compose } from "../../src/server/compose";
+import { openDatabase } from "../../src/server/storage/db";
+import { AppError } from "../../src/server/http/errors";
+import type { NormalizedCharacter } from "../../src/shared/types";
+import { extractInitialState, normalizeArmoryState } from "../../src/server/sources/armory-page";
+import { readFileSync } from "node:fs";
+
+describe("characters, import, refresh, and isolation", () => {
+  it("rejects protected routes without a session", async () => {
+    const { app } = await startApp();
+    const routes = [
+      ["GET", "/api/auth/me"],
+      ["GET", "/api/characters"],
+      ["POST", "/api/characters/lookup"],
+      ["GET", "/api/settings"],
+      ["GET", "/api/profiles"],
+      ["GET", "/api/items/search?q=hat"],
+      ["GET", "/api/admin/keys"],
+      ["GET", "/api/export"],
+    ] as const;
+    for (const [method, route] of routes) {
+      const response = await app.request(route, { method, headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" }, body: method === "GET" ? undefined : "{}" });
+      expect(response.status).toBe(401);
+    }
+  });
+
+  it("imports json and item ids, exports without secrets, and rejects bad input", async () => {
+    const { app, adminKey } = await startApp();
+    const admin = await login(app, adminKey);
+    const chars = await app.request("/api/characters", authed(admin.cookie));
+    const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
+    const detail = await app.request(`/api/characters/${id}`, authed(admin.cookie));
+    const revision = ((await detail.json()) as { character: { revision: number } }).character.revision;
+    const bad = await app.request("/api/import/preview", authed(admin.cookie, { method: "POST", body: JSON.stringify({ format: "json", content: "{nope" }) }));
+    expect(bad.status).toBe(422);
+    const preview = await app.request("/api/import/preview", authed(admin.cookie, { method: "POST", body: JSON.stringify({ characterId: id, format: "ids", content: "head: 18727\nlegs: 10177 bonus=12745" }) }));
+    expect(preview.status).toBe(200);
+    const previewBody = await preview.json() as { detectedSlots: string[]; errors: unknown[] };
+    expect(previewBody.errors).toEqual([]);
+    expect(previewBody.detectedSlots).toContain("head");
+    const committed = await app.request("/api/import/commit", authed(admin.cookie, { method: "POST", body: JSON.stringify({ characterId: id, revision, format: "ids", content: "head: 18727\n18727" }) }));
+    expect(committed.status).toBe(200);
+    const exported = await app.request(`/api/characters/${id}/export`, authed(admin.cookie));
+    const text = await exported.text();
+    expect(text).toContain("schemaVersion");
+    expect(text).not.toContain(adminKey);
+    expect(text.toLowerCase()).not.toContain("key_hash");
+    const invalid = await app.request("/api/import/commit", authed(admin.cookie, { method: "POST", body: JSON.stringify({ characterId: id, revision: revision + 1, format: "ids", content: "nope: -4" }) }));
+    expect(invalid.status).toBe(422);
+  });
+
+  it("keeps the saved snapshot when refresh sources fail and preserves upgrades", async () => {
+    process.env.WFA_PGLITE_MEMORY = "1";
+    const db = await openDatabase({ memory: true });
+    const key = (await import("../helpers")).testKey();
+    const failing = { id: "armory-page", fetch: async () => { throw new AppError(502, "upstream_error", "down"); } };
+    const composed = await compose({ db, adminKey: key, fixtureMode: true, sources: [failing] });
+    const admin = await login(composed.app, key);
+    const chars = await composed.app.request("/api/characters", authed(admin.cookie));
+    const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
+    const before = await composed.app.request(`/api/characters/${id}`, authed(admin.cookie));
+    const detail = (await before.json()) as { character: { revision: number; gear: { head: { itemId: number } } } };
+    const upgrades = await composed.app.request(`/api/characters/${id}/upgrades`, authed(admin.cookie));
+    const count = ((await upgrades.json()) as { list: { entries: unknown[] } }).list.entries.length;
+    const refreshed = await composed.app.request(`/api/characters/${id}/refresh`, authed(admin.cookie, { method: "POST", body: JSON.stringify({ revision: detail.character.revision, mode: "armory" }) }));
+    const body = await refreshed.json() as { refreshed: boolean; character: { gear: { head: { itemId: number } } } };
+    expect(body.refreshed).toBe(false);
+    expect(body.character.gear.head.itemId).toBe(18727);
+    const after = await composed.app.request(`/api/characters/${id}/upgrades`, authed(admin.cookie));
+    expect(((await after.json()) as { list: { entries: unknown[] } }).list.entries.length).toBe(count);
+  });
+
+  it("falls back from a failed Blizzard lookup to the armory fixture", async () => {
+    process.env.WFA_PGLITE_MEMORY = "1";
+    process.env.BLIZZARD_CLIENT_ID = "id";
+    process.env.BLIZZARD_CLIENT_SECRET = "secret";
+    const db = await openDatabase({ memory: true });
+    const key = (await import("../helpers")).testKey();
+    const html = readFileSync("tests/fixtures/armory-smooth-pain.html", "utf8");
+    const character = normalizeArmoryState(extractInitialState(html), { firstName: "smooth", surname: "pain", slug: "smooth-pain", region: "us" }, "armory-page");
+    const composed = await compose({
+      db,
+      adminKey: key,
+      fixtureMode: true,
+      sources: [
+        { id: "blizzard-api", fetch: async () => { throw new AppError(502, "upstream_error", "api down"); } },
+        { id: "armory-page", fetch: async () => character },
+      ],
+    });
+    const admin = await login(composed.app, key);
+    const lookup = await composed.app.request("/api/characters/lookup", authed(admin.cookie, { method: "POST", body: JSON.stringify({ name: "Other Warlock", region: "us" }) }));
+    expect(lookup.status).toBe(200);
+    expect(((await lookup.json()) as { source: string }).source).toBe("armory-page");
+    delete process.env.BLIZZARD_CLIENT_ID;
+    delete process.env.BLIZZARD_CLIENT_SECRET;
+  });
+
+  it("adds a protection warrior from a registered adapter and isolates weights", async () => {
+    process.env.WFA_PGLITE_MEMORY = "1";
+    const db = await openDatabase({ memory: true });
+    const key = (await import("../helpers")).testKey();
+    const warrior: NormalizedCharacter = {
+      firstName: "Shield", surname: "Wall", displayName: "Shield Wall", slug: "shield-wall", region: "us",
+      ruleset: "pvp", rulesetName: "PvP", level: 60, gender: "Male", race: "Orc", faction: "Horde",
+      classId: "warrior", className: "Warrior", guild: null,
+      talents: [{ specId: "protection", name: "Protection", points: 31 }, { specId: "arms", name: "Arms", points: 20 }, { specId: "fury", name: "Fury", points: 0 }],
+      specId: "protection", media: { avatarUrl: null, renderUrl: null },
+      gear: { head: { itemId: 18727, displayName: "Crimson Felt Hat", variant: null, enchantments: [], durability: null, instanceOverrides: null }, neck: null, shoulder: null, back: null, chest: null, shirt: null, tabard: null, wrist: null, hands: null, waist: null, legs: null, feet: null, finger1: null, finger2: null, trinket1: null, trinket2: null, mainHand: null, offHand: null, ranged: null },
+      source: "fixture", sourceUpdatedAt: null, capturedAt: new Date().toISOString(),
+    };
+    const composed = await compose({
+      db, adminKey: key, fixtureMode: true,
+      sources: [{ id: "fixture-warrior", fetch: async (query) => {
+        if (query.slug !== "shield-wall") throw new AppError(404, "not_found", "missing");
+        return warrior;
+      } }],
+    });
+    const admin = await login(composed.app, key);
+    const created = await composed.app.request("/api/characters", authed(admin.cookie, { method: "POST", body: JSON.stringify({ name: "Shield Wall", region: "us" }) }));
+    expect(created.status).toBe(201);
+    const warriorId = ((await created.json()) as { character: { id: string; specId: string } }).character;
+    expect(warriorId.specId).toBe("protection");
+    const settings = await composed.app.request(`/api/characters/${warriorId.id}/settings`, authed(admin.cookie));
+    const revision = ((await settings.json()) as { revision: number }).revision;
+    const patched = await composed.app.request(`/api/characters/${warriorId.id}/settings`, authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, weightOverrides: { stamina: 9 } }) }));
+    expect(patched.status).toBe(200);
+    const chars = await composed.app.request("/api/characters", authed(admin.cookie));
+    const smooth = ((await chars.json()) as { characters: { id: string; displayName: string }[] }).characters.find((row) => row.displayName === "Smooth Pain")!;
+    const smoothSettings = await composed.app.request(`/api/characters/${smooth.id}/settings`, authed(admin.cookie));
+    expect(((await smoothSettings.json()) as { settings: { weightOverrides: Record<string, number> } }).settings.weightOverrides.stamina).toBeUndefined();
+    const upgrades = await composed.app.request(`/api/characters/${warriorId.id}/upgrades`, authed(admin.cookie));
+    expect(((await upgrades.json()) as { list: { entries: unknown[] } }).list.entries).toEqual([]);
+  });
+
+  it("blocks admin friend viewing until enabled and never allows writes", async () => {
+    const { app, adminKey } = await startApp();
+    const admin = await login(app, adminKey);
+    expect((await app.request("/api/admin/spaces", authed(admin.cookie))).status).toBe(403);
+    const created = await app.request("/api/admin/keys", authed(admin.cookie, { method: "POST", body: JSON.stringify({ label: "Riley" }) }));
+    const friend = await created.json() as { secret: string; key: { spaceId: string } };
+    const site = await app.request("/api/admin/settings", authed(admin.cookie));
+    const revision = ((await site.json()) as { revision: number }).revision;
+    const enabled = await app.request("/api/admin/settings", authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, patch: { allowAdminViewFriendSpaces: true } }) }));
+    expect(enabled.status).toBe(200);
+    const view = await app.request(`/api/admin/spaces/${friend.key.spaceId}`, authed(admin.cookie));
+    expect(view.status).toBe(200);
+    const member = await login(app, friend.secret);
+    const adminChars = await app.request("/api/characters", authed(admin.cookie));
+    const adminId = ((await adminChars.json()) as { characters: { id: string }[] }).characters[0]!.id;
+    expect((await app.request(`/api/characters/${adminId}/export`, authed(member.cookie))).status).toBe(404);
+    expect((await app.request(`/api/characters/${adminId}/snapshots`, authed(member.cookie))).status).toBe(404);
+    expect((await app.request("/api/admin/settings", authed(member.cookie))).status).toBe(403);
+  });
+
+  it("rejects malformed catalog drops and keeps UBRS out of the seed", async () => {
+    const { app, adminKey } = await startApp();
+    const admin = await login(app, adminKey);
+    const bad = await app.request("/api/admin/catalog", authed(admin.cookie, { method: "PUT", body: JSON.stringify({ dungeons: [], drops: [{ id: "x" }] }) }));
+    expect(bad.status).toBe(422);
+    const catalog = await app.request("/api/catalog", authed(admin.cookie));
+    const body = await catalog.json() as { drops: { dungeonId: string }[]; dungeons: { id: string; fiveManEligible: boolean }[] };
+    expect(body.drops.some((drop) => drop.dungeonId === "ubrs")).toBe(false);
+    expect(body.dungeons.find((dungeon) => dungeon.id === "ubrs")?.fiveManEligible).toBe(false);
+  });
+
+  it("seeds edited data files without code changes", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "wfa-seed-"));
+    await cp("data", dir, { recursive: true });
+    const gearPath = path.join(dir, "seed/smooth-pain/gear.json");
+    const priorityPath = path.join(dir, "seed/smooth-pain/priority.json");
+    const gear = JSON.parse(await readFile(gearPath, "utf8")) as { gear: { head: { itemId: number; displayName: string } } };
+    gear.gear.head = { ...gear.gear.head, itemId: 18727, displayName: "Crimson Felt Hat" };
+    gear.gear.head.displayName = "Edited Hat";
+    await writeFile(gearPath, JSON.stringify(gear));
+    const priority = JSON.parse(await readFile(priorityPath, "utf8")) as { entries: unknown[] };
+    priority.entries.push({ id: "extra-18727", itemId: 18727, tierId: "bonus", rank: 3, dungeonId: "brd", source: { type: "manual", name: "Test", url: null }, slot: "head", note: "", obtained: false, hidden: false, compareSlot: null, variant: null });
+    await writeFile(priorityPath, JSON.stringify(priority));
+    process.env.WFA_DATA_ROOT = dir;
+    process.env.WFA_PGLITE_MEMORY = "1";
+    try {
+      const db = await openDatabase({ memory: true });
+      const key = (await import("../helpers")).testKey();
+      const composed = await compose({ db, adminKey: key, fixtureMode: true });
+      const admin = await login(composed.app, key);
+      const chars = await composed.app.request("/api/characters", authed(admin.cookie));
+      const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
+      const detail = await composed.app.request(`/api/characters/${id}`, authed(admin.cookie));
+      expect(((await detail.json()) as { character: { gear: { head: { displayName: string } } } }).character.gear.head.displayName).toBe("Edited Hat");
+      const upgrades = await composed.app.request(`/api/characters/${id}/upgrades`, authed(admin.cookie));
+      expect(((await upgrades.json()) as { list: { entries: unknown[] } }).list.entries.length).toBe(19);
+    } finally {
+      delete process.env.WFA_DATA_ROOT;
+    }
+  });
+});

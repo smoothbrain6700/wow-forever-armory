@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Missing item icon">
+  <rect width="56" height="56" fill="#1a140c"/>
+  <rect x="4" y="4" width="48" height="48" fill="none" stroke="#8a7340" stroke-width="2"/>
+  <path d="M18 28h20M28 18v20" stroke="#c4b48a" stroke-width="2"/>
+</svg>

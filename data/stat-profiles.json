@@ -1,0 +1,504 @@
+{
+  "profiles": [
+    {
+      "id": "warrior-arms",
+      "classId": "warrior",
+      "specId": "arms",
+      "name": "Arms",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "strength": 1,
+        "agility": 0.5,
+        "stamina": 0.3,
+        "attackPower": 0.5,
+        "hit": 10,
+        "crit": 10,
+        "weaponDps": 3
+      }
+    },
+    {
+      "id": "warrior-fury",
+      "classId": "warrior",
+      "specId": "fury",
+      "name": "Fury",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "strength": 1,
+        "agility": 0.5,
+        "stamina": 0.3,
+        "attackPower": 0.5,
+        "hit": 10,
+        "crit": 10,
+        "weaponDps": 3
+      }
+    },
+    {
+      "id": "warrior-protection",
+      "classId": "warrior",
+      "specId": "protection",
+      "name": "Protection",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "stamina": 1,
+        "armor": 0.03,
+        "defense": 0.6,
+        "dodge": 8,
+        "parry": 8,
+        "blockValue": 0.1,
+        "strength": 0.3,
+        "agility": 0.4
+      }
+    },
+    {
+      "id": "paladin-holy",
+      "classId": "paladin",
+      "specId": "holy",
+      "name": "Holy",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "healing": 0.5,
+        "spellDamage": 0.2,
+        "intellect": 0.6,
+        "spirit": 0.35,
+        "manaPer5": 1.5,
+        "crit": 6,
+        "stamina": 0.2
+      }
+    },
+    {
+      "id": "paladin-protection",
+      "classId": "paladin",
+      "specId": "protection",
+      "name": "Protection",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "stamina": 1,
+        "armor": 0.03,
+        "defense": 0.6,
+        "dodge": 8,
+        "parry": 8,
+        "blockValue": 0.1,
+        "strength": 0.3,
+        "agility": 0.4
+      }
+    },
+    {
+      "id": "paladin-retribution",
+      "classId": "paladin",
+      "specId": "retribution",
+      "name": "Retribution",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "strength": 1,
+        "agility": 0.5,
+        "stamina": 0.3,
+        "attackPower": 0.5,
+        "hit": 10,
+        "crit": 10,
+        "weaponDps": 3
+      }
+    },
+    {
+      "id": "hunter-beast-mastery",
+      "classId": "hunter",
+      "specId": "beast-mastery",
+      "name": "Beast Mastery",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "agility": 1,
+        "attackPower": 0.4,
+        "rangedAttackPower": 0.5,
+        "intellect": 0.2,
+        "stamina": 0.3,
+        "hit": 10,
+        "crit": 10,
+        "rangedWeaponDps": 3
+      }
+    },
+    {
+      "id": "hunter-marksmanship",
+      "classId": "hunter",
+      "specId": "marksmanship",
+      "name": "Marksmanship",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "agility": 1,
+        "attackPower": 0.4,
+        "rangedAttackPower": 0.5,
+        "intellect": 0.2,
+        "stamina": 0.3,
+        "hit": 10,
+        "crit": 10,
+        "rangedWeaponDps": 3
+      }
+    },
+    {
+      "id": "hunter-survival",
+      "classId": "hunter",
+      "specId": "survival",
+      "name": "Survival",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "agility": 1,
+        "attackPower": 0.4,
+        "rangedAttackPower": 0.5,
+        "intellect": 0.2,
+        "stamina": 0.3,
+        "hit": 10,
+        "crit": 10,
+        "rangedWeaponDps": 3
+      }
+    },
+    {
+      "id": "rogue-assassination",
+      "classId": "rogue",
+      "specId": "assassination",
+      "name": "Assassination",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "agility": 1,
+        "strength": 0.5,
+        "stamina": 0.3,
+        "attackPower": 0.5,
+        "hit": 10,
+        "crit": 10,
+        "weaponDps": 3
+      }
+    },
+    {
+      "id": "rogue-combat",
+      "classId": "rogue",
+      "specId": "combat",
+      "name": "Combat",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "agility": 1,
+        "strength": 0.5,
+        "stamina": 0.3,
+        "attackPower": 0.5,
+        "hit": 10,
+        "crit": 10,
+        "weaponDps": 3
+      }
+    },
+    {
+      "id": "rogue-subtlety",
+      "classId": "rogue",
+      "specId": "subtlety",
+      "name": "Subtlety",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "agility": 1,
+        "strength": 0.5,
+        "stamina": 0.3,
+        "attackPower": 0.5,
+        "hit": 10,
+        "crit": 10,
+        "weaponDps": 3
+      }
+    },
+    {
+      "id": "priest-discipline",
+      "classId": "priest",
+      "specId": "discipline",
+      "name": "Discipline",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "healing": 0.5,
+        "spellDamage": 0.2,
+        "intellect": 0.6,
+        "spirit": 0.35,
+        "manaPer5": 1.5,
+        "crit": 6,
+        "stamina": 0.2
+      }
+    },
+    {
+      "id": "priest-holy",
+      "classId": "priest",
+      "specId": "holy",
+      "name": "Holy",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "healing": 0.5,
+        "spellDamage": 0.2,
+        "intellect": 0.6,
+        "spirit": 0.35,
+        "manaPer5": 1.5,
+        "crit": 6,
+        "stamina": 0.2
+      }
+    },
+    {
+      "id": "priest-shadow",
+      "classId": "priest",
+      "specId": "shadow",
+      "name": "Shadow",
+      "startingDefault": true,
+      "relevantSchool": "shadowDamage",
+      "weights": {
+        "spellDamage": 1,
+        "hit": 12,
+        "crit": 8,
+        "intellect": 0.35,
+        "stamina": 0.2,
+        "spirit": 0.15,
+        "shadowDamage": 1
+      }
+    },
+    {
+      "id": "shaman-elemental",
+      "classId": "shaman",
+      "specId": "elemental",
+      "name": "Elemental",
+      "startingDefault": true,
+      "relevantSchool": "natureDamage",
+      "weights": {
+        "spellDamage": 1,
+        "hit": 12,
+        "crit": 8,
+        "intellect": 0.35,
+        "stamina": 0.2,
+        "spirit": 0.15,
+        "natureDamage": 1,
+        "fireDamage": 1
+      }
+    },
+    {
+      "id": "shaman-enhancement",
+      "classId": "shaman",
+      "specId": "enhancement",
+      "name": "Enhancement",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "strength": 1,
+        "agility": 0.5,
+        "stamina": 0.3,
+        "attackPower": 0.5,
+        "hit": 10,
+        "crit": 10,
+        "weaponDps": 3
+      }
+    },
+    {
+      "id": "shaman-restoration",
+      "classId": "shaman",
+      "specId": "restoration",
+      "name": "Restoration",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "healing": 0.5,
+        "spellDamage": 0.2,
+        "intellect": 0.6,
+        "spirit": 0.35,
+        "manaPer5": 1.5,
+        "crit": 6,
+        "stamina": 0.2
+      }
+    },
+    {
+      "id": "mage-arcane",
+      "classId": "mage",
+      "specId": "arcane",
+      "name": "Arcane",
+      "startingDefault": true,
+      "relevantSchool": "arcaneDamage",
+      "weights": {
+        "spellDamage": 1,
+        "hit": 12,
+        "crit": 8,
+        "intellect": 0.35,
+        "stamina": 0.2,
+        "spirit": 0.15,
+        "arcaneDamage": 1
+      }
+    },
+    {
+      "id": "mage-fire",
+      "classId": "mage",
+      "specId": "fire",
+      "name": "Fire",
+      "startingDefault": true,
+      "relevantSchool": "fireDamage",
+      "weights": {
+        "spellDamage": 1,
+        "hit": 12,
+        "crit": 8,
+        "intellect": 0.35,
+        "stamina": 0.2,
+        "spirit": 0.15,
+        "fireDamage": 1
+      }
+    },
+    {
+      "id": "mage-frost",
+      "classId": "mage",
+      "specId": "frost",
+      "name": "Frost",
+      "startingDefault": true,
+      "relevantSchool": "frostDamage",
+      "weights": {
+        "spellDamage": 1,
+        "hit": 12,
+        "crit": 8,
+        "intellect": 0.35,
+        "stamina": 0.2,
+        "spirit": 0.15,
+        "frostDamage": 1
+      }
+    },
+    {
+      "id": "warlock-affliction",
+      "classId": "warlock",
+      "specId": "affliction",
+      "name": "Affliction",
+      "startingDefault": false,
+      "relevantSchool": "shadowDamage",
+      "weights": {
+        "spellDamage": 1,
+        "shadowDamage": 1,
+        "hit": 12,
+        "crit": 8,
+        "intellect": 0.3,
+        "stamina": 0.25,
+        "spirit": 0.15,
+        "spellPenetration": 0.2,
+        "armor": 0
+      }
+    },
+    {
+      "id": "warlock-demonology",
+      "classId": "warlock",
+      "specId": "demonology",
+      "name": "Demonology",
+      "startingDefault": true,
+      "relevantSchool": "shadowDamage",
+      "weights": {
+        "spellDamage": 1,
+        "hit": 12,
+        "crit": 8,
+        "intellect": 0.35,
+        "stamina": 0.2,
+        "spirit": 0.15,
+        "shadowDamage": 1
+      }
+    },
+    {
+      "id": "warlock-destruction",
+      "classId": "warlock",
+      "specId": "destruction",
+      "name": "Destruction",
+      "startingDefault": true,
+      "relevantSchool": "shadowDamage",
+      "weights": {
+        "spellDamage": 1,
+        "hit": 12,
+        "crit": 8,
+        "intellect": 0.35,
+        "stamina": 0.2,
+        "spirit": 0.15,
+        "shadowDamage": 1,
+        "fireDamage": 1
+      }
+    },
+    {
+      "id": "druid-balance",
+      "classId": "druid",
+      "specId": "balance",
+      "name": "Balance",
+      "startingDefault": true,
+      "relevantSchool": "natureDamage",
+      "weights": {
+        "spellDamage": 1,
+        "hit": 12,
+        "crit": 8,
+        "intellect": 0.35,
+        "stamina": 0.2,
+        "spirit": 0.15,
+        "natureDamage": 1,
+        "arcaneDamage": 1
+      }
+    },
+    {
+      "id": "druid-feral-cat",
+      "classId": "druid",
+      "specId": "feral-cat",
+      "name": "Feral Combat (Cat)",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "agility": 1,
+        "strength": 0.5,
+        "stamina": 0.3,
+        "attackPower": 0.5,
+        "hit": 10,
+        "crit": 10,
+        "weaponDps": 3
+      }
+    },
+    {
+      "id": "druid-feral-bear",
+      "classId": "druid",
+      "specId": "feral-bear",
+      "name": "Feral Combat (Bear)",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "stamina": 1,
+        "armor": 0.03,
+        "defense": 0.6,
+        "dodge": 8,
+        "parry": 8,
+        "blockValue": 0.1,
+        "strength": 0.3,
+        "agility": 0.4
+      }
+    },
+    {
+      "id": "druid-restoration",
+      "classId": "druid",
+      "specId": "restoration",
+      "name": "Restoration",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "healing": 0.5,
+        "spellDamage": 0.2,
+        "intellect": 0.6,
+        "spirit": 0.35,
+        "manaPer5": 1.5,
+        "crit": 6,
+        "stamina": 0.2
+      }
+    },
+    {
+      "id": "generic",
+      "classId": "generic",
+      "specId": "generic",
+      "name": "Generic",
+      "startingDefault": true,
+      "relevantSchool": null,
+      "weights": {
+        "spellDamage": 1,
+        "stamina": 0.2,
+        "intellect": 0.2
+      }
+    }
+  ]
+}

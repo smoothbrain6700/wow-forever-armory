@@ -1,0 +1,54 @@
+{
+  "id": 11822,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Omnicast Boots",
+  "quality": 3,
+  "icon": "inv_boots_05",
+  "itemLevel": 59,
+  "requiredLevel": 54,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "FEET",
+  "allowedSlots": [
+    "feet"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 58,
+  "stats": {
+    "stamina": 8,
+    "intellect": 12,
+    "spellDamage": 20
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 20 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 40,
+  "sellPriceCopper": 14211,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Golem Lord Argelmach",
+      "dropChance": 20.71
+    }
+  ],
+  "extraLines": [
+    "Cloth"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=11822",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

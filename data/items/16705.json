@@ -1,0 +1,55 @@
+{
+  "id": 16705,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Dreadmist Wraps",
+  "quality": 3,
+  "icon": "inv_gauntlets_32",
+  "itemLevel": 59,
+  "requiredLevel": 54,
+  "binding": "Binds when equipped",
+  "unique": null,
+  "inventoryType": "HAND",
+  "allowedSlots": [
+    "hands"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 52,
+  "stats": {
+    "stamina": 13,
+    "intellect": 9,
+    "spirit": 14,
+    "hit": 1
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Improves your chance to hit by 1.0%."
+    }
+  ],
+  "setId": 183,
+  "durabilityMax": 30,
+  "sellPriceCopper": 9474,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Lorekeeper Polkelt",
+      "dropChance": 18.47
+    }
+  ],
+  "extraLines": [
+    "Cloth"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=16705",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

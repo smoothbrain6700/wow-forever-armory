@@ -1,0 +1,79 @@
+{
+  "sets": [
+    {
+      "id": 183,
+      "name": "Dreadmist Raiment",
+      "items": [
+        {
+          "id": 16702,
+          "name": "Dreadmist Belt"
+        },
+        {
+          "id": 16703,
+          "name": "Dreadmist Bracers"
+        },
+        {
+          "id": 16699,
+          "name": "Dreadmist Leggings"
+        },
+        {
+          "id": 16701,
+          "name": "Dreadmist Mantle"
+        },
+        {
+          "id": 16700,
+          "name": "Dreadmist Robe"
+        },
+        {
+          "id": 16704,
+          "name": "Dreadmist Sandals"
+        },
+        {
+          "id": 16698,
+          "name": "Dreadmist Mask"
+        },
+        {
+          "id": 16705,
+          "name": "Dreadmist Wraps"
+        }
+      ],
+      "bonuses": [
+        {
+          "requiredCount": 2,
+          "text": "+8 All Resistances.",
+          "stats": {
+            "fireResist": 8,
+            "frostResist": 8,
+            "natureResist": 8,
+            "shadowResist": 8,
+            "arcaneResist": 8
+          }
+        },
+        {
+          "requiredCount": 3,
+          "text": "Increases damage and healing done by magical spells and effects by up to 18.",
+          "stats": {
+            "spellDamage": 18
+          }
+        },
+        {
+          "requiredCount": 4,
+          "text": "When struck in combat has a 2% chance of causing the attacker to flee in terror for 2 sec. Can only occur once every 60 sec.",
+          "stats": {}
+        },
+        {
+          "requiredCount": 5,
+          "text": "Your spellcasts have a 5% chance to heal you for 270 to 330.",
+          "stats": {}
+        },
+        {
+          "requiredCount": 6,
+          "text": "Restores 8 mana per 5 sec.",
+          "stats": {
+            "manaPer5": 8
+          }
+        }
+      ]
+    }
+  ]
+}

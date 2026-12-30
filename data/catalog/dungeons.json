@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "dungeons": [
+    {
+      "id": "lbrs",
+      "name": "Lower Blackrock Spire",
+      "playerCount": 5,
+      "minLevel": 55,
+      "maxLevel": 60,
+      "fiveManEligible": true
+    },
+    {
+      "id": "scholo",
+      "name": "Scholomance",
+      "playerCount": 5,
+      "minLevel": 58,
+      "maxLevel": 60,
+      "fiveManEligible": true
+    },
+    {
+      "id": "dm",
+      "name": "Dire Maul",
+      "playerCount": 5,
+      "minLevel": 56,
+      "maxLevel": 60,
+      "fiveManEligible": true
+    },
+    {
+      "id": "strat",
+      "name": "Stratholme",
+      "playerCount": 5,
+      "minLevel": 58,
+      "maxLevel": 60,
+      "fiveManEligible": true
+    },
+    {
+      "id": "brd",
+      "name": "Blackrock Depths",
+      "playerCount": 5,
+      "minLevel": 52,
+      "maxLevel": 60,
+      "fiveManEligible": true
+    },
+    {
+      "id": "ubrs",
+      "name": "Upper Blackrock Spire",
+      "playerCount": 10,
+      "minLevel": 58,
+      "maxLevel": 60,
+      "fiveManEligible": false
+    }
+  ]
+}

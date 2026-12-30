@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "drops": [
+    {
+      "id": "lbrs-13170",
+      "itemId": 13170,
+      "dungeonId": "lbrs",
+      "source": {
+        "type": "boss",
+        "name": "Highlord Omokk",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "lbrs-13253",
+      "itemId": 13253,
+      "dungeonId": "lbrs",
+      "source": {
+        "type": "boss",
+        "name": "Quartermaster Zigris",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "scholo-13937",
+      "itemId": 13937,
+      "dungeonId": "scholo",
+      "source": {
+        "type": "boss",
+        "name": "Darkmaster Gandling",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "scholo-13938",
+      "itemId": 13938,
+      "dungeonId": "scholo",
+      "source": {
+        "type": "boss",
+        "name": "Darkmaster Gandling",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "scholo-18691",
+      "itemId": 18691,
+      "dungeonId": "scholo",
+      "source": {
+        "type": "boss",
+        "name": "Vectus",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "scholo-276073",
+      "itemId": 276073,
+      "dungeonId": "scholo",
+      "source": {
+        "type": "boss",
+        "name": "Vectus",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "scholo-18681",
+      "itemId": 18681,
+      "dungeonId": "scholo",
+      "source": {
+        "type": "boss",
+        "name": "Side-room bosses",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "dm-18467",
+      "itemId": 18467,
+      "dungeonId": "dm",
+      "source": {
+        "type": "quest",
+        "name": "Warlock quest: Harnessing Shadows",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "dm-18372",
+      "itemId": 18372,
+      "dungeonId": "dm",
+      "source": {
+        "type": "boss",
+        "name": "Immol'thar",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "dm-18385",
+      "itemId": 18385,
+      "dungeonId": "dm",
+      "source": {
+        "type": "boss",
+        "name": "Immol'thar",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "dm-18497",
+      "itemId": 18497,
+      "dungeonId": "dm",
+      "source": {
+        "type": "zone",
+        "name": "Dire Maul North",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "dm-18346",
+      "itemId": 18346,
+      "dungeonId": "dm",
+      "source": {
+        "type": "boss",
+        "name": "Tsu'zee",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "strat-13396",
+      "itemId": 13396,
+      "dungeonId": "strat",
+      "source": {
+        "type": "boss",
+        "name": "Skul",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "strat-13353",
+      "itemId": 13353,
+      "dungeonId": "strat",
+      "source": {
+        "type": "boss",
+        "name": "Balnazzar",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "strat-22408",
+      "itemId": 22408,
+      "dungeonId": "strat",
+      "source": {
+        "type": "boss",
+        "name": "Baron Rivendare",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "strat-18730",
+      "itemId": 18730,
+      "dungeonId": "strat",
+      "source": {
+        "type": "boss",
+        "name": "Baroness Anastari",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "brd-11822",
+      "itemId": 11822,
+      "dungeonId": "brd",
+      "source": {
+        "type": "boss",
+        "name": "Golem Lord Argelmach",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    },
+    {
+      "id": "brd-22256",
+      "itemId": 22256,
+      "dungeonId": "brd",
+      "source": {
+        "type": "object",
+        "name": "Secret Safe",
+        "url": null
+      },
+      "dropChance": null,
+      "requiredClass": [],
+      "requiredFaction": [],
+      "variant": null
+    }
+  ]
+}

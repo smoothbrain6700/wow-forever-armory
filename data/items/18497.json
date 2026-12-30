@@ -1,0 +1,49 @@
+{
+  "id": 18497,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Sublime Wristguards",
+  "quality": 3,
+  "icon": "inv_bracer_13",
+  "itemLevel": 60,
+  "requiredLevel": 55,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "WRIST",
+  "allowedSlots": [
+    "wrist"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 37,
+  "stats": {
+    "stamina": 6,
+    "intellect": 10,
+    "spirit": 6,
+    "spellDamage": 12
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 12 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 30,
+  "sellPriceCopper": 9948,
+  "description": null,
+  "sources": [],
+  "extraLines": [
+    "Cloth"
+  ],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=18497",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}

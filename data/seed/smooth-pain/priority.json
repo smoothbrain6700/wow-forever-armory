@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "tiers": [
+    { "id": "tier-1", "label": "Tier 1", "order": 1 },
+    { "id": "tier-2", "label": "Tier 2", "order": 2 },
+    { "id": "tier-3", "label": "Tier 3", "order": 3 },
+    { "id": "tier-4", "label": "Tier 4", "order": 4 },
+    { "id": "bonus", "label": "Bonus", "order": 5 }
+  ],
+  "entries": [
+    { "id": "lbrs-13170", "itemId": 13170, "tierId": "tier-1", "rank": 1, "dungeonId": "lbrs", "source": { "type": "boss", "name": "Highlord Omokk", "url": null }, "slot": "legs", "note": "Biggest upgrade", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "lbrs-13253", "itemId": 13253, "tierId": "tier-1", "rank": 2, "dungeonId": "lbrs", "source": { "type": "boss", "name": "Quartermaster Zigris", "url": null }, "slot": "hands", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "scholo-13937", "itemId": 13937, "tierId": "tier-2", "rank": 1, "dungeonId": "scholo", "source": { "type": "boss", "name": "Darkmaster Gandling", "url": null }, "slot": "mainHand", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "scholo-13938", "itemId": 13938, "tierId": "tier-2", "rank": 2, "dungeonId": "scholo", "source": { "type": "boss", "name": "Darkmaster Gandling", "url": null }, "slot": "ranged", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "scholo-18691", "itemId": 18691, "tierId": "tier-2", "rank": 3, "dungeonId": "scholo", "source": { "type": "boss", "name": "Vectus", "url": null }, "slot": "neck", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "scholo-276073", "itemId": 276073, "tierId": "tier-2", "rank": 4, "dungeonId": "scholo", "source": { "type": "boss", "name": "Vectus", "url": null }, "slot": "finger", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "scholo-18681", "itemId": 18681, "tierId": "tier-2", "rank": 5, "dungeonId": "scholo", "source": { "type": "boss", "name": "Side-room bosses", "url": null }, "slot": "shoulder", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "dm-18467", "itemId": 18467, "tierId": "tier-3", "rank": 1, "dungeonId": "dm", "source": { "type": "quest", "name": "Warlock quest: Harnessing Shadows", "url": null }, "slot": "trinket", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "dm-18372", "itemId": 18372, "tierId": "tier-3", "rank": 2, "dungeonId": "dm", "source": { "type": "boss", "name": "Immol'thar", "url": null }, "slot": "mainHand", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "dm-18385", "itemId": 18385, "tierId": "tier-3", "rank": 3, "dungeonId": "dm", "source": { "type": "boss", "name": "Immol'thar", "url": null }, "slot": "chest", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "dm-18497", "itemId": 18497, "tierId": "tier-3", "rank": 4, "dungeonId": "dm", "source": { "type": "zone", "name": "Dire Maul North", "url": null }, "slot": "wrist", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "dm-18346", "itemId": 18346, "tierId": "tier-3", "rank": 5, "dungeonId": "dm", "source": { "type": "boss", "name": "Tsu'zee", "url": null }, "slot": "legs", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "strat-13396", "itemId": 13396, "tierId": "tier-4", "rank": 1, "dungeonId": "strat", "source": { "type": "boss", "name": "Skul", "url": null }, "slot": "ranged", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "strat-13353", "itemId": 13353, "tierId": "tier-4", "rank": 2, "dungeonId": "strat", "source": { "type": "boss", "name": "Balnazzar", "url": null }, "slot": "offHand", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "strat-22408", "itemId": 22408, "tierId": "tier-4", "rank": 3, "dungeonId": "strat", "source": { "type": "boss", "name": "Baron Rivendare", "url": null }, "slot": "ranged", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "strat-18730", "itemId": 18730, "tierId": "tier-4", "rank": 4, "dungeonId": "strat", "source": { "type": "boss", "name": "Baroness Anastari", "url": null }, "slot": "hands", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "brd-11822", "itemId": 11822, "tierId": "bonus", "rank": 1, "dungeonId": "brd", "source": { "type": "boss", "name": "Golem Lord Argelmach", "url": null }, "slot": "feet", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null },
+    { "id": "brd-22256", "itemId": 22256, "tierId": "bonus", "rank": 2, "dungeonId": "brd", "source": { "type": "object", "name": "Secret Safe", "url": null }, "slot": "hands", "note": "", "obtained": false, "hidden": false, "compareSlot": null, "variant": null }
+  ]
+}

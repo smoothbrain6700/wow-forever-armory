@@ -1,0 +1,46 @@
+{
+  "id": 19121,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Deep Woodlands Cloak",
+  "quality": 3,
+  "icon": "inv_misc_cape_17",
+  "itemLevel": 51,
+  "requiredLevel": null,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "CLOAK",
+  "allowedSlots": [
+    "back"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 37,
+  "stats": {
+    "stamina": 6,
+    "intellect": 9,
+    "spellDamage": 12
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 12 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": null,
+  "sellPriceCopper": 8585,
+  "description": null,
+  "sources": [],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=19121",
+    "fetchedAt": "2026-12-30T20:01:00.000Z"
+  },
+  "warnings": []
+}
