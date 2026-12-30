@@ -146,7 +146,8 @@ export function createArmorySource(options: { fixtureMode: boolean; timeoutMs: n
     async fetch(query) {
       let html: string;
       if (options.fixtureMode) {
-        if (query.slug !== "smooth-pain" || query.region !== "us") {
+        const e2eSecond = process.env.WFA_E2E === "1" && query.slug === "shield-wall";
+        if ((query.slug !== "smooth-pain" && !e2eSecond) || query.region !== "us") {
           throw new AppError(404, "not_found", "Character was not found");
         }
         html = await readFile(path.join(process.cwd(), "tests/fixtures/armory-smooth-pain.html"), "utf8");

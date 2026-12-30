@@ -9,6 +9,9 @@ import { AppError } from "../../src/server/http/errors";
 import type { NormalizedCharacter } from "../../src/shared/types";
 import { extractInitialState, normalizeArmoryState } from "../../src/server/sources/armory-page";
 import { readFileSync } from "node:fs";
+import { compare } from "../../src/shared/domain/compare";
+import { resolveProfile } from "../../src/shared/domain/stat-profiles";
+import type { CharacterDetail, ItemDef, ItemSet } from "../../src/shared/types";
 
 describe("characters, import, refresh, and isolation", () => {
   it("rejects protected routes without a session", async () => {
@@ -238,7 +241,34 @@ describe("characters, import, refresh, and isolation", () => {
       const body = await after.json() as { comparison: { scoreDelta: number }; profile: { id: string; weights: { stamina: number } } };
       expect(body.profile.id).toBe("warlock-affliction-probe");
       expect(body.profile.weights.stamina).toBe(50);
-      expect(body.comparison.scoreDelta).not.toBe(beforeScore);
+      const detailResponse = await composed.app.request(`/api/characters/${id}`, authed(admin.cookie));
+      const packed = await detailResponse.json() as { character: CharacterDetail; items: Record<string, ItemDef>; sets: ItemSet[] };
+      const itemResponse = await composed.app.request(`/api/items/${entry.itemId}`, authed(admin.cookie));
+      const candidate = ((await itemResponse.json()) as { item: ItemDef }).item;
+      const probe = resolveProfile(packed.character.classId, packed.character.specId, null, "warlock-affliction-probe", file.profiles as import("../../src/shared/types").StatProfile[]);
+      const expected = compare(candidate, {
+        gear: packed.character.gear,
+        items: { ...packed.items, [String(candidate.id)]: candidate },
+        sets: packed.sets,
+        weights: probe.weights,
+        classId: packed.character.classId,
+        level: packed.character.level,
+        faction: packed.character.character.faction,
+        options: { includeSets: true, includeEnchants: false },
+      }).scoreDelta;
+      const wrong = compare(candidate, {
+        gear: packed.character.gear,
+        items: { ...packed.items, [String(candidate.id)]: candidate },
+        sets: packed.sets,
+        weights: { ...probe.weights, stamina: 1 },
+        classId: packed.character.classId,
+        level: packed.character.level,
+        faction: packed.character.character.faction,
+        options: { includeSets: true, includeEnchants: false },
+      }).scoreDelta;
+      expect(expected).not.toBe(beforeScore);
+      expect(expected).not.toBe(wrong);
+      expect(body.comparison.scoreDelta).toBe(expected);
       await db.close();
     } finally {
       if (previousRoot === undefined) delete process.env.WFA_DATA_ROOT;

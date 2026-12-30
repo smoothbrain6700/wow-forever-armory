@@ -14,7 +14,8 @@ import { newAccessKey, randomToken, sha256 } from "./auth/crypto";
 import { AppError, errorBody } from "./http/errors";
 import { ItemCache } from "./items/cache";
 import { parseCharacterQuery } from "./names";
-import { assertRateLimit, clientIp, hitRateLimit } from "./rate-limit";
+import { redeemClientKey } from "./redeem-limit";
+import { assertRateLimit, hitRateLimit } from "./rate-limit";
 import type { CharacterSource } from "./sources/armory-page";
 import { blizzardConfigured } from "./sources/blizzard-api";
 import type { Database } from "./storage/db";
@@ -69,11 +70,16 @@ export function createApp(deps: AppDeps) {
       assertSameOrigin(c);
       const body = await readJson(c);
       const key = typeof body.key === "string" ? body.key.trim() : "";
-      const ip = clientIp(socketAddress(c), "local");
+      // Count only failed redemptions. A successful login never increments
+      // the per-client bucket or the global failure bucket. The per-client
+      // key is a verified platform identity when the gate supplied one,
+      // otherwise the socket address. See redeemClientKey.
+      const clientKey = await redeemClientKey(c.req.raw, socketAddress(c));
       const site = await siteSettings(deps.db);
-      await hitRateLimit(deps.db, `redeem-ip:${ip}`, Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
+      await assertRateLimit(deps.db, `redeem-client:${clientKey}`, Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
       await assertRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
       if (!key) {
+        await hitRateLimit(deps.db, `redeem-client:${clientKey}`, Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
         await hitRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
         throw new AppError(401, "unauthorized", "Invalid access key");
       }
@@ -86,6 +92,7 @@ export function createApp(deps: AppDeps) {
       const row = rows[0];
       const expired = row?.expires_at && new Date(row.expires_at).getTime() < Date.now();
       if (!row || row.status !== "active" || row.user_status !== "active" || expired) {
+        await hitRateLimit(deps.db, `redeem-client:${clientKey}`, Number(site.redeemPerIp), Number(site.redeemWindowMinutes));
         await hitRateLimit(deps.db, "redeem-global", Number(site.redeemGlobal), Number(site.redeemWindowMinutes));
         throw new AppError(401, "unauthorized", "Invalid access key");
       }

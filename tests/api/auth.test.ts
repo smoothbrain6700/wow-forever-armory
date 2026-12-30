@@ -152,7 +152,7 @@ describe("auth, isolation, and keys", () => {
   it("rejects a valid key after the global failed-attempt limit trips", async () => {
     const { app, db, adminKey } = await startApp();
     for (let i = 0; i < 100; i++) {
-      if (i % 10 === 0) await db.query("delete from rate_limits where bucket_key like 'redeem-ip:%'");
+      if (i % 10 === 0) await db.query("delete from rate_limits where bucket_key like 'redeem-client:%'");
       const response = await app.request("/api/auth/redeem", {
         method: "POST",
         headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-real-ip": `203.0.113.${(i % 200) + 1}` },
@@ -160,7 +160,7 @@ describe("auth, isolation, and keys", () => {
       });
       expect(response.status).toBe(401);
     }
-    await db.query("delete from rate_limits where bucket_key like 'redeem-ip:%'");
+    await db.query("delete from rate_limits where bucket_key like 'redeem-client:%'");
     const blocked = await app.request("/api/auth/redeem", {
       method: "POST",
       headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", "x-real-ip": "198.51.100.20" },
@@ -254,6 +254,32 @@ describe("auth, isolation, and keys", () => {
     } finally {
       await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     }
+  });
+
+  it("does not count successful logins toward the per-client limit", async () => {
+    const { app, adminKey } = await startApp();
+    for (let i = 0; i < 12; i++) {
+      const response = await app.request("/api/auth/redeem", {
+        method: "POST",
+        headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" },
+        body: JSON.stringify({ key: adminKey }),
+      });
+      expect(response.status).toBe(200);
+    }
+    for (let i = 0; i < 10; i++) {
+      const response = await app.request("/api/auth/redeem", {
+        method: "POST",
+        headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" },
+        body: JSON.stringify({ key: "wrong-key-wrong-key-wrong-key-wrong" }),
+      });
+      expect(response.status).toBe(401);
+    }
+    const locked = await app.request("/api/auth/redeem", {
+      method: "POST",
+      headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" },
+      body: JSON.stringify({ key: adminKey }),
+    });
+    expect(locked.status).toBe(429);
   });
 
   it("always sets Secure on a published app even when the proxy reports http", async () => {

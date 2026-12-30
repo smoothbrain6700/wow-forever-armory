@@ -36,6 +36,14 @@ The app declares Postgres in `cursor-app.json`. The host sets `DATABASE_URL`. `n
 
 Production refuses to start without `DATABASE_URL`.
 
+## Sign-in rate limit
+
+Failed access-key redemptions are limited to 10 per client and 100 globally in each 15-minute window. Successful logins do not count. A client that has reached either limit receives 429 and `Retry-After` before another key is accepted.
+
+The per-client bucket uses the verified platform identity when one is available. This private app sits behind Grok Bot sign-in. The auth gate injects a signed viewer token in `x-cursor-identity-v2` (or `x-cursor-identity`) and strips or overwrites a client-supplied copy. The server accepts that identity only after `getIdentity` verifies the signature, and only when the viewer is not the local simulated development viewer. The bucket key is the verified `sub`.
+
+When no verified identity is available, the bucket falls back to the socket address. Forwarding headers such as `X-Forwarded-For` and `x-real-ip` are ignored. One client's failures cannot block another client that presents a distinct verified identity, even when both requests share the proxy socket. The global failure limit still applies.
+
 ## Admin bootstrap and rotation
 
 1. The host stores `ADMIN_ACCESS_KEY`. The first start creates the admin user, the admin space, and seeds Smooth Pain once.

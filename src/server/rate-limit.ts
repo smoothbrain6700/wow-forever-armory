@@ -64,11 +64,10 @@ export function normalizeIp(value: string | undefined): string {
   return trimmed.startsWith("::ffff:") ? trimmed.slice(7) : trimmed;
 }
 
-// Grok Build's app docs do not name an inbound client-IP header that the proxy
-// overwrites, and a private published app does not deliver requests far enough
-// to observe one. Client-supplied X-Forwarded-For, x-real-ip, and similar
-// headers are ignored. The socket address is the client identity; when the
-// socket is unavailable, callers still pass a stable connection fallback.
+// Fallback client key when no verified platform identity is available.
+// Client-supplied X-Forwarded-For, x-real-ip, and similar headers are ignored.
+// The socket address is the connection identity; when the socket is
+// unavailable, callers still pass a stable connection fallback.
 export function clientIp(socketAddress: string | undefined, fallback = "local"): string {
   return normalizeIp(socketAddress) || fallback;
 }

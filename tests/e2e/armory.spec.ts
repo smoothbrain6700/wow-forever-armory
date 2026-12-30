@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { compare } from "../../src/shared/domain/compare";
+import type { CharacterDetail, ItemDef, ItemSet, StatProfile } from "../../src/shared/types";
 
 function adminKey() {
   return readFileSync("test-results/e2e-key", "utf8").trim();
@@ -9,6 +11,10 @@ async function signIn(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.getByLabel("Access key").fill(adminKey());
   await page.getByRole("button", { name: "Continue" }).click();
+  const switcher = page.getByLabel("Character switcher");
+  await expect(switcher).toBeVisible();
+  const smooth = await switcher.locator("option", { hasText: "Smooth Pain" }).getAttribute("value");
+  if (smooth) await switcher.selectOption(smooth);
   await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
 }
 
@@ -198,6 +204,10 @@ test("browser Back leaves Settings and Continue disables while redeeming", async
   await page.getByLabel("Access key").fill(adminKey());
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  const switcher = page.getByLabel("Character switcher");
+  await expect(switcher).toBeVisible();
+  const smooth = await switcher.locator("option", { hasText: "Smooth Pain" }).getAttribute("value");
+  if (smooth) await switcher.selectOption(smooth);
   await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
   await page.unroute("**/api/auth/redeem");
   await page.getByRole("button", { name: "Settings" }).click();
@@ -354,7 +364,162 @@ test("weight saves stay ordered when leaving settings immediately", async ({ pag
 test("a data-only stat profile appears in settings", async ({ page }) => {
   await signIn(page);
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByLabel("Stat profile")).toContainText("Affliction");
+  await expect(page.getByLabel("Stat profile")).toBeEnabled();
+  await expect(page.getByLabel("Stat profile")).toContainText("Affliction probe");
+  if (await page.getByLabel("Stat profile").inputValue()) {
+    const cleared = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
+    await page.getByLabel("Stat profile").selectOption("");
+    expect((await cleared).status()).toBe(200);
+  }
+  await page.getByRole("button", { name: "Reset settings" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("0.25");
+  const profileSaved = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
+  await page.getByLabel("Stat profile").selectOption("warlock-affliction-probe");
+  expect((await profileSaved).status()).toBe(200);
+  await expect(page.getByLabel("Stat profile")).toHaveValue("warlock-affliction-probe");
+  const id = await page.getByLabel("Character switcher").inputValue();
+  const packed = await (await page.request.get(`/api/characters/${id}`)).json() as { character: CharacterDetail; items: Record<string, ItemDef>; sets: ItemSet[] };
+  const candidate = ((await (await page.request.get("/api/items/13170")).json()) as { item: ItemDef }).item;
+  const profiles = ((await (await page.request.get("/api/profiles")).json()) as { profiles: StatProfile[] }).profiles;
+  const probe = profiles.find((profile) => profile.id === "warlock-affliction-probe");
+  expect(probe?.weights.stamina).toBe(50);
+  const expected = compare(candidate, {
+    gear: packed.character.gear,
+    items: { ...packed.items, "13170": candidate },
+    sets: packed.sets,
+    weights: probe!.weights,
+    classId: packed.character.classId,
+    level: packed.character.level,
+    faction: packed.character.character.faction,
+    options: { includeSets: true, includeEnchants: false },
+  }).scoreDelta;
+  const wrong = compare(candidate, {
+    gear: packed.character.gear,
+    items: { ...packed.items, "13170": candidate },
+    sets: packed.sets,
+    weights: { ...probe!.weights, stamina: 1 },
+    classId: packed.character.classId,
+    level: packed.character.level,
+    faction: packed.character.character.faction,
+    options: { includeSets: true, includeEnchants: false },
+  }).scoreDelta;
+  expect(expected).not.toBe(wrong);
+  await page.getByRole("button", { name: "Armory" }).click();
+  await openUpgrades(page);
+  const row = page.locator(".upgrade").filter({ hasText: "Skyshroud Leggings" });
+  const label = `Score ${expected > 0 ? "+" : "−"}${Math.abs(expected)}`;
+  await expect(row.getByText(label, { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByLabel("Stat profile")).toBeEnabled();
+  const profileCleared = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
+  await page.getByLabel("Stat profile").selectOption("");
+  expect((await profileCleared).status()).toBe(200);
+  await page.getByRole("button", { name: "Reset settings" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("0.25");
+});
+
+test("a stale settings reload does not overwrite a newer weight save", async ({ page }) => {
+  await signIn(page);
+  let release: (() => void) | undefined;
+  let held = false;
+  await page.route("**/api/characters/*/settings", async (route) => {
+    if (route.request().method() === "GET" && !held) {
+      held = true;
+      await new Promise<void>((resolve) => { release = resolve; });
+    }
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByLabel("Stamina")).toBeEnabled();
+  await page.getByLabel("Stamina").fill("71");
+  const saved = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
+  await page.getByRole("button", { name: "Save weights" }).click();
+  expect((await saved).status()).toBe(200);
+  release?.();
+  await expect(page.getByLabel("Stamina")).toHaveValue("71");
+  await page.getByLabel("Stamina").fill("72");
+  const again = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
+  await page.getByRole("button", { name: "Save weights" }).click();
+  expect((await again).status()).toBe(200);
+  await expect(page.getByLabel("Stamina")).toHaveValue("72");
+  await page.getByRole("button", { name: "Reset settings" }).click();
+  await expect(page.getByLabel("Stamina")).not.toHaveValue("72");
+});
+
+test("character settings stay disabled until the character loads", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByLabel("Stat profile")).toBeEnabled();
+  await page.route("**/api/characters/*", async (route) => {
+    if (route.request().method() === "GET") await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expect(page.getByLabel("Stat profile")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Save weights" })).toBeDisabled();
+  await expect(page.getByLabel("Stat profile")).toBeEnabled();
+  await page.getByLabel("Comparison preference").selectOption("score");
+  await expect(page.getByLabel("Comparison preference")).toHaveValue("score");
+  await page.getByLabel("Comparison preference").selectOption("auto");
+});
+
+test("reloading settings keeps the selected character", async ({ page }) => {
+  await signIn(page);
+  const created = await page.evaluate(async () => {
+    const listed = await fetch("/api/characters", { credentials: "same-origin" });
+    const existing = ((await listed.json()) as { characters: { id: string; displayName: string }[] }).characters.find((character) => character.displayName === "Shield Wall");
+    if (existing) return existing.id;
+    const response = await fetch("/api/characters", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "Shield Wall", region: "us" }),
+    });
+    const body = await response.json() as { character: { id: string; revision: number } };
+    await fetch(`/api/characters/${body.character.id}`, {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ revision: body.character.revision, displayName: "Shield Wall" }),
+    });
+    return body.character.id;
+  });
+  await page.reload();
+  await page.getByLabel("Character switcher").selectOption(created);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  expect(page.url()).toContain(`#/settings/${created}`);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expect(page.getByLabel("Character switcher")).toHaveValue(created);
+  const smooth = await page.getByLabel("Character switcher").locator("option", { hasText: "Smooth Pain" }).getAttribute("value");
+  const restored = page.waitForResponse((response) => response.url().includes("/api/settings") && response.request().method() === "PATCH");
+  await page.getByLabel("Character switcher").selectOption(smooth!);
+  expect((await restored).status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+});
+
+test("a bottom-edge tooltip stays next to the item", async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), "desktop tooltip placement");
+  await signIn(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const item = page.locator(".paperdoll button.slot").last();
+  await item.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    window.scrollBy(0, rect.bottom - (window.innerHeight - 2));
+  });
+  await page.mouse.move(0, 0);
+  await item.hover();
+  const tip = page.locator(".tooltip");
+  await expect(tip).toHaveCount(1);
+  const tipBox = await tip.boundingBox();
+  const itemBox = await item.boundingBox();
+  expect(tipBox && itemBox).toBeTruthy();
+  expect(tipBox!.y).toBeGreaterThan(40);
+  expect(tipBox!.y + tipBox!.height).toBeLessThanOrEqual(901);
+  const gap = Math.min(Math.abs(itemBox!.y - (tipBox!.y + tipBox!.height)), Math.abs(tipBox!.y - (itemBox!.y + itemBox!.height)));
+  expect(gap).toBeLessThan(24);
 });
 
 async function expectTooltipInViewport(page: import("@playwright/test").Page, label = "tooltip") {

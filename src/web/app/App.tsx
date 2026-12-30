@@ -55,6 +55,7 @@ export function App() {
   const viewRef = useRef(view);
   const charRevisionRef = useRef(1);
   const weightSaveSeq = useRef(0);
+  const charEditEpoch = useRef(0);
   const charWriteChain = useRef(Promise.resolve());
   const selectedRef = useRef(selected);
   viewRef.current = view;
@@ -124,7 +125,7 @@ export function App() {
 
   function go(next: "armory" | "settings" | "admin") {
     setView(next);
-    const hash = next === "armory" ? (selected ? `#/characters/${selected}` : "") : `#/${next}`;
+    const hash = next === "armory" ? (selected ? `#/characters/${selected}` : "") : next === "settings" ? (selected ? `#/settings/${selected}` : "#/settings") : `#/${next}`;
     const url = `${window.location.pathname}${window.location.search}${hash}`;
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (current !== url) history.pushState({ view: next }, "", url);
@@ -141,8 +142,10 @@ export function App() {
     setSettingsRevision(sett.revision);
     setSchema(sett.schema ?? []);
     setProfiles(prof.profiles);
-    const hash = window.location.hash.match(/characters\/([0-9a-f-]+)/);
-    const preferred = hash?.[1] || String(sett.settings.defaultCharacterId || "") || chars.characters[0]?.id || "";
+    const hash = window.location.hash.match(/(?:characters|settings)\/([0-9a-f-]+)/);
+    const stored = sessionStorage.getItem("wfa-character") || "";
+    const storedId = chars.characters.some((character) => character.id === stored) ? stored : "";
+    const preferred = hash?.[1] || storedId || String(sett.settings.defaultCharacterId || "") || chars.characters[0]?.id || "";
     if (preferred) await openCharacter(preferred, sett.settings, false);
     if (me?.user.role === "admin") {
       const site = await api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/admin/settings");
@@ -154,6 +157,7 @@ export function App() {
   async function openCharacter(id: string, sett = settings, allowAutoRefresh = true) {
     const data = await api<{ character: CharacterDetail; items: Record<string, ItemDef>; sets: ItemSet[] }>(`/api/characters/${id}`);
     const list = await api<{ list: UpgradeList }>(`/api/characters/${id}/upgrades`);
+    const settingsEpoch = charEditEpoch.current;
     const cset = await api<{ settings: { statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference?: string }; revision: number }>(`/api/characters/${id}/settings`);
     const loaded: Record<string, ItemDef> = {};
     for (const entry of list.list.entries) {
@@ -166,7 +170,8 @@ export function App() {
     setSets(data.sets);
     setUpgrades(list.list);
     setUpgradeItems(loaded);
-    if (cset.revision >= charRevisionRef.current || selectedRef.current !== id) {
+    const staleSettings = settingsEpoch !== charEditEpoch.current || (selectedRef.current === id && cset.revision < charRevisionRef.current);
+    if (!staleSettings && (cset.revision >= charRevisionRef.current || selectedRef.current !== id)) {
       setCharSettings({
         revision: cset.revision,
         statProfileId: cset.settings.statProfileId,
@@ -176,9 +181,14 @@ export function App() {
       charRevisionRef.current = cset.revision;
     }
     setReadOnly(false);
+    sessionStorage.setItem("wfa-character", id);
     const hash = window.location.hash;
-    const leftArmory = viewRef.current === "settings" || viewRef.current === "admin" || hash.startsWith("#/settings") || hash.startsWith("#/admin");
-    if (!leftArmory) {
+    const onSettings = viewRef.current === "settings" || hash.startsWith("#/settings");
+    const onAdmin = viewRef.current === "admin" || hash.startsWith("#/admin");
+    if (onSettings) {
+      const next = `#/settings/${id}`;
+      if (hash !== next) history.replaceState({ view: "settings" }, "", `${window.location.pathname}${window.location.search}${next}`);
+    } else if (!onAdmin) {
       const next = `#/characters/${id}`;
       if (hash !== next) history.replaceState({ view: "armory" }, "", `${window.location.pathname}${window.location.search}${next}`);
     }
@@ -232,11 +242,19 @@ export function App() {
     return run;
   }
 
+  function noteCharEdit() {
+    charEditEpoch.current += 1;
+  }
+
   async function reloadCharSettings(characterId: string) {
     await charWriteChain.current;
     if (selectedRef.current !== characterId) return;
+    // Ignore a reload that started before a newer local edit or save.
+    const epoch = charEditEpoch.current;
     const cset = await api<{ settings: { statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference?: string }; revision: number }>(`/api/characters/${characterId}/settings`);
     if (selectedRef.current !== characterId) return;
+    if (epoch !== charEditEpoch.current) return;
+    if (cset.revision < charRevisionRef.current) return;
     charRevisionRef.current = cset.revision;
     setCharSettings({
       revision: cset.revision,
@@ -250,6 +268,7 @@ export function App() {
     const characterId = selectedRef.current;
     if (!characterId) return;
     const seq = ++weightSaveSeq.current;
+    noteCharEdit();
     setCharSettings((current) => ({ ...current, weightOverrides }));
     await enqueueCharWrite(async () => {
       try {
@@ -257,6 +276,7 @@ export function App() {
           method: "PATCH",
           body: JSON.stringify({ revision: charRevisionRef.current, weightOverrides }),
         });
+        // Adopt the server revision so the next save does not 409.
         charRevisionRef.current = result.revision;
         if (seq !== weightSaveSeq.current) {
           setCharSettings((current) => ({ ...current, revision: result.revision }));
@@ -406,7 +426,7 @@ export function App() {
       </header>
       {message ? <p role="status">{message}</p> : null}
       {readOnly ? <p class="readonly-banner">Read-only view of a friend space.</p> : null}
-      {view === "settings" ? <SettingsPanel settings={settings} schema={schema} revision={settingsRevision} site={siteSettings} siteRevision={siteRevision} admin={me.user.role === "admin"} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next, rev) => { setSettings(next); setSettingsRevision(rev); }} onSite={(next, rev) => { setSiteSettings(next); setSiteRevision(rev); }} onChar={(next) => { charRevisionRef.current = next.revision; setCharSettings(next); }} onSaveWeights={(weights) => saveWeights(weights)} onReload={() => selected && void openCharacter(selected)} onRefresh={() => detail && void refresh()} onViewSpace={(spaceId) => void viewFriendSpace(spaceId)} /> : null}
+      {view === "settings" ? <SettingsPanel settings={settings} schema={schema} revision={settingsRevision} site={siteSettings} siteRevision={siteRevision} admin={me.user.role === "admin"} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next, rev) => { setSettings(next); setSettingsRevision(rev); }} onSite={(next, rev) => { setSiteSettings(next); setSiteRevision(rev); }} onChar={(next) => { noteCharEdit(); charRevisionRef.current = next.revision; setCharSettings(next); }} onCharEdit={noteCharEdit} onSaveWeights={(weights) => saveWeights(weights)} onReload={() => selected && void openCharacter(selected)} onRefresh={() => detail && void refresh()} onViewSpace={(spaceId) => void viewFriendSpace(spaceId)} /> : null}
       {view === "admin" && me.user.role === "admin" ? <AdminKeys /> : null}
       {view === "armory" ? (
         <div class={`app-shell ${tab === "character" ? "show-character" : "show-upgrades"}`}>
@@ -784,6 +804,7 @@ function SettingsPanel(props: {
   onSaved: (settings: Record<string, string | number | boolean>, revision: number) => void;
   onSite: (settings: Record<string, string | number | boolean>, revision: number) => void;
   onChar: (value: { revision: number; statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference: string }) => void;
+  onCharEdit: () => void;
   onSaveWeights: (weights: Record<string, number>) => Promise<void>;
   onReload: () => void;
   onRefresh: () => void;
@@ -794,6 +815,7 @@ function SettingsPanel(props: {
   const [spaces, setSpaces] = useState<{ id: string; name: string; characterCount: number }[]>([]);
   const [refreshIds, setRefreshIds] = useState("");
   const [catalogText, setCatalogText] = useState("");
+  const characterReady = Boolean(props.characterId && props.detail && props.detail.id === props.characterId);
   const savedWeights = useMemo(() => ({
     ...resolveProfile(props.detail?.classId ?? "generic", props.detail?.specId ?? "generic", props.charSettings.weightOverrides, props.charSettings.statProfileId, props.profiles.length ? props.profiles : listProfiles()).weights,
     ...props.charSettings.weightOverrides,
@@ -829,8 +851,10 @@ function SettingsPanel(props: {
         </fieldset>
       ))}
       <label>Stat profile
-        <select value={props.charSettings.statProfileId ?? ""} onChange={(event) => {
+        <select disabled={!characterReady} value={props.charSettings.statProfileId ?? ""} onChange={(event) => {
+          if (!characterReady) return;
           const statProfileId = (event.target as HTMLSelectElement).value || null;
+          props.onCharEdit();
           void api<{ revision: number }>(`/api/characters/${props.characterId}/settings`, { method: "PATCH", body: JSON.stringify({ revision: props.charSettings.revision, statProfileId }) }).then((result) => props.onChar({ ...props.charSettings, revision: result.revision, statProfileId }));
         }}>
           <option value="">Spec default</option>
@@ -838,23 +862,25 @@ function SettingsPanel(props: {
         </select>
       </label>
       {props.schema.filter((entry) => entry.scope === "character").map((entry) => (
-        <SettingControl key={entry.key} entry={entry} value={props.charSettings.comparisonPreference} onChange={(value) => {
+        <SettingControl key={entry.key} entry={entry} value={props.charSettings.comparisonPreference} disabled={!characterReady} onChange={(value) => {
+          if (!characterReady) return;
+          props.onCharEdit();
           void api<{ revision: number }>(`/api/characters/${props.characterId}/settings`, { method: "PATCH", body: JSON.stringify({ revision: props.charSettings.revision, settings: { comparisonPreference: value } }) }).then((result) => props.onChar({ ...props.charSettings, revision: result.revision, comparisonPreference: String(value) }));
         }} />
       ))}
-      <WeightEditor weights={savedWeights} syncKey={`${props.characterId}:${props.charSettings.revision}`} onSave={(weightOverrides) => props.onSaveWeights(weightOverrides)} />
+      <WeightEditor weights={savedWeights} syncKey={`${props.characterId}:${props.charSettings.revision}`} disabled={!characterReady} onEdit={props.onCharEdit} onSave={(weightOverrides) => props.onSaveWeights(weightOverrides)} />
       <label>Copy weights to
-        <select onChange={(event) => {
+        <select disabled={!characterReady} onChange={(event) => {
           const target = (event.target as HTMLSelectElement).value;
-          if (!target) return;
+          if (!target || !characterReady) return;
           void api<{ revision: number }>(`/api/characters/${target}/settings`).then((current) => api(`/api/characters/${target}/settings`, { method: "PATCH", body: JSON.stringify({ revision: current.revision, weightOverrides: props.charSettings.weightOverrides, statProfileId: props.charSettings.statProfileId }) }));
         }}>
           <option value="">Choose a character</option>
           {props.characters.filter((character) => character.id !== props.characterId).map((character) => <option key={character.id} value={character.id}>{character.displayName}</option>)}
         </select>
       </label>
-      <button type="button" onClick={props.onRefresh}>Refresh now</button>
-      <button type="button" onClick={() => void api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/settings/reset", { method: "POST", body: JSON.stringify({ revision: props.revision, scope: "user" }) }).then(async (result) => {
+      <button type="button" disabled={!characterReady} onClick={props.onRefresh}>Refresh now</button>
+      <button type="button" disabled={!characterReady} onClick={() => void api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/settings/reset", { method: "POST", body: JSON.stringify({ revision: props.revision, scope: "user" }) }).then(async (result) => {
         props.onSaved(result.settings, result.revision);
         const cset = await api<{ settings: { statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference?: string }; revision: number }>(`/api/characters/${props.characterId}/settings`);
         props.onChar({
@@ -864,9 +890,9 @@ function SettingsPanel(props: {
           comparisonPreference: cset.settings.comparisonPreference ?? "auto",
         });
       })}>Reset settings</button>
-      <button type="button" onClick={() => void fetch(`/api/characters/${props.characterId}/export`, { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("character-export.json", data))}>Export character</button>
+      <button type="button" disabled={!characterReady} onClick={() => void fetch(`/api/characters/${props.characterId}/export`, { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("character-export.json", data))}>Export character</button>
       <button type="button" onClick={() => void fetch("/api/export", { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("space-export.json", data))}>Export space</button>
-      <ImportBox characterId={props.characterId} revision={props.detail?.revision ?? 1} onDone={props.onReload} />
+      {characterReady ? <ImportBox characterId={props.characterId} revision={props.detail?.revision ?? 1} onDone={props.onReload} /> : <p>Character settings load after the character is ready.</p>}
       <section>
         <h2>Snapshots</h2>
         <ul>
@@ -908,23 +934,23 @@ function download(filename: string, data: unknown) {
   link.click();
 }
 
-function SettingControl(props: { entry: { key: string; type: string; label: string; options?: { value: string; label: string }[]; min?: number; max?: number }; value: string | number | boolean | undefined; onChange: (value: string | number | boolean) => void }) {
+function SettingControl(props: { entry: { key: string; type: string; label: string; options?: { value: string; label: string }[]; min?: number; max?: number }; value: string | number | boolean | undefined; disabled?: boolean; onChange: (value: string | number | boolean) => void }) {
   if (props.entry.type === "boolean") {
-    return <label><input type="checkbox" checked={Boolean(props.value)} onChange={(event) => props.onChange((event.target as HTMLInputElement).checked)} /> {props.entry.label}</label>;
+    return <label><input type="checkbox" disabled={props.disabled} checked={Boolean(props.value)} onChange={(event) => props.onChange((event.target as HTMLInputElement).checked)} /> {props.entry.label}</label>;
   }
   if (props.entry.type === "enum") {
-    return <label>{props.entry.label}<select value={String(props.value ?? "")} onChange={(event) => props.onChange((event.target as HTMLSelectElement).value)}>{props.entry.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>;
+    return <label>{props.entry.label}<select disabled={props.disabled} value={String(props.value ?? "")} onChange={(event) => props.onChange((event.target as HTMLSelectElement).value)}>{props.entry.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>;
   }
   if (props.entry.type === "number") {
-    return <label>{props.entry.label}<input type="number" min={props.entry.min} max={props.entry.max} value={String(props.value ?? "")} onChange={(event) => props.onChange(Number((event.target as HTMLInputElement).value))} /></label>;
+    return <label>{props.entry.label}<input type="number" disabled={props.disabled} min={props.entry.min} max={props.entry.max} value={String(props.value ?? "")} onChange={(event) => props.onChange(Number((event.target as HTMLInputElement).value))} /></label>;
   }
   if (props.entry.type === "color") {
-    return <label>{props.entry.label}<input type="color" value={String(props.value ?? "#c8a24a")} onChange={(event) => props.onChange((event.target as HTMLInputElement).value)} /></label>;
+    return <label>{props.entry.label}<input type="color" disabled={props.disabled} value={String(props.value ?? "#c8a24a")} onChange={(event) => props.onChange((event.target as HTMLInputElement).value)} /></label>;
   }
-  return <label>{props.entry.label}<input type="text" value={String(props.value ?? "")} onChange={(event) => props.onChange((event.target as HTMLInputElement).value)} /></label>;
+  return <label>{props.entry.label}<input type="text" disabled={props.disabled} value={String(props.value ?? "")} onChange={(event) => props.onChange((event.target as HTMLInputElement).value)} /></label>;
 }
 
-function WeightEditor(props: { weights: Record<string, number>; syncKey: string; onSave: (weights: Record<string, number>) => Promise<void> }) {
+function WeightEditor(props: { weights: Record<string, number>; syncKey: string; disabled?: boolean; onEdit?: () => void; onSave: (weights: Record<string, number>) => Promise<void> }) {
   const [weights, setWeights] = useState(props.weights);
   const dirty = useRef(false);
   useEffect(() => {
@@ -932,17 +958,18 @@ function WeightEditor(props: { weights: Record<string, number>; syncKey: string;
     setWeights(props.weights);
   }, [props.syncKey, props.weights]);
   return (
-    <fieldset>
+    <fieldset disabled={props.disabled}>
       <legend>Stat weights</legend>
       {statsConfig.stats.map((stat) => (
         <label key={stat.id}>{stat.label}
-          <input type="number" step="0.01" value={String(weights[stat.id] ?? 0)} onInput={(event) => {
+          <input type="number" step="0.01" disabled={props.disabled} value={String(weights[stat.id] ?? 0)} onInput={(event) => {
             dirty.current = true;
+            props.onEdit?.();
             setWeights({ ...weights, [stat.id]: Number((event.target as HTMLInputElement).value) });
           }} />
         </label>
       ))}
-      <button type="button" onClick={() => {
+      <button type="button" disabled={props.disabled} onClick={() => {
         dirty.current = false;
         void props.onSave(weights);
       }}>Save weights</button>
