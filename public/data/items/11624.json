@@ -1,0 +1,53 @@
+{
+  "id": 11624,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Kentic Amice",
+  "quality": 3,
+  "icon": "inv_shoulder_25",
+  "itemLevel": 52,
+  "requiredLevel": 47,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "SHOULDER",
+  "allowedSlots": [
+    "shoulder"
+  ],
+  "itemClass": "Armor",
+  "subclass": "Cloth",
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 56,
+  "stats": {
+    "stamina": 6,
+    "intellect": 13,
+    "spirit": 6,
+    "spellDamage": 14
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 14 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 50,
+  "sellPriceCopper": 9541,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "High Interrogator Gerstahn",
+      "dropChance": 23.18
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=11624",
+    "fetchedAt": "2026-12-31T00:58:57.321Z"
+  },
+  "warnings": []
+}

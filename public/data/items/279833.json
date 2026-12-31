@@ -1,0 +1,51 @@
+{
+  "id": 279833,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Courier's Clasp",
+  "quality": 3,
+  "icon": "inv_jewelry_necklace_15",
+  "itemLevel": 55,
+  "requiredLevel": null,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "NECK",
+  "allowedSlots": [
+    "neck"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "intellect": 10,
+    "spirit": 7,
+    "spellDamage": 8,
+    "damageVsHumanoid": 10
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 8 ."
+    },
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage done to Humanoids by magical spells and effects by up to 10."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": null,
+  "sellPriceCopper": 14869,
+  "description": null,
+  "sources": [],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=279833",
+    "fetchedAt": "2026-12-31T00:58:57.162Z"
+  },
+  "warnings": []
+}

@@ -1,0 +1,47 @@
+{
+  "id": 275043,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Bloodmaster's Ring",
+  "quality": 3,
+  "icon": "inv_jewelry_ring_25",
+  "itemLevel": 45,
+  "requiredLevel": null,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "FINGER",
+  "allowedSlots": [
+    "finger1",
+    "finger2"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "stamina": 7,
+    "intellect": 6,
+    "spellDamage": 9
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 9 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": null,
+  "sellPriceCopper": 7886,
+  "description": null,
+  "sources": [],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=275043",
+    "fetchedAt": "2026-12-31T00:58:58.762Z"
+  },
+  "warnings": []
+}

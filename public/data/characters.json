@@ -1,0 +1,16 @@
+{
+  "characters": [
+    {
+      "id": "us-smooth-pain",
+      "displayName": "Smooth Pain",
+      "region": "us",
+      "realm": "pvp",
+      "ruleset": "pvp",
+      "level": 60,
+      "classId": "warlock",
+      "specId": "affliction",
+      "avatarUrl": "https://render.worldofwarcraft.com/forever-us/character/6924/176/637616-avatar.jpg",
+      "updatedAt": "2026-12-31T00:58:56.965Z"
+    }
+  ]
+}

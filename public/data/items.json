@@ -1,0 +1,1755 @@
+{
+  "10455": {
+    "id": 10455,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Chained Essence of Eranikus",
+    "quality": 2,
+    "icon": "inv_stone_03",
+    "itemLevel": 60,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": "Unique",
+    "inventoryType": "TRINKET",
+    "allowedSlots": [
+      "trinket1",
+      "trinket2"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {},
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "use",
+        "text": "Use: Creates a cloud of poison in a 0 yard radius around the caster. Enemies inside the cloud suffer 140 Nature damage every 2 sec. Deals 2 times as much damage to Trolls. Lasts for 20 sec. (10 Min Cooldown)"
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": 16580,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=10455",
+      "fetchedAt": "2026-12-31T00:58:59.079Z"
+    },
+    "warnings": []
+  },
+  "11624": {
+    "id": 11624,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Kentic Amice",
+    "quality": 3,
+    "icon": "inv_shoulder_25",
+    "itemLevel": 52,
+    "requiredLevel": 47,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "SHOULDER",
+    "allowedSlots": [
+      "shoulder"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 56,
+    "stats": {
+      "stamina": 6,
+      "intellect": 13,
+      "spirit": 6,
+      "spellDamage": 14
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 14 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 50,
+    "sellPriceCopper": 9541,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "High Interrogator Gerstahn",
+        "dropChance": 23.18
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=11624",
+      "fetchedAt": "2026-12-31T00:58:57.321Z"
+    },
+    "warnings": []
+  },
+  "11822": {
+    "id": 11822,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Omnicast Boots",
+    "quality": 3,
+    "icon": "inv_boots_05",
+    "itemLevel": 59,
+    "requiredLevel": 54,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "FEET",
+    "allowedSlots": [
+      "feet"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 58,
+    "stats": {
+      "stamina": 8,
+      "intellect": 12,
+      "spellDamage": 20
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 20 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 40,
+    "sellPriceCopper": 14211,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Golem Lord Argelmach",
+        "dropChance": 20.71
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=11822",
+      "fetchedAt": "2026-12-31T00:59:02.113Z"
+    },
+    "warnings": []
+  },
+  "12545": {
+    "id": 12545,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Eye of Orgrimmar",
+    "quality": 3,
+    "icon": "inv_jewelry_ring_05",
+    "itemLevel": 60,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "FINGER",
+    "allowedSlots": [
+      "finger1",
+      "finger2"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "intellect": 7,
+      "spellDamage": 18,
+      "spellPenetration": 2
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 18 ."
+      },
+      {
+        "kind": "equip",
+        "text": "Equip: Your spells pierce 2 Magical Resistance."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": 19896,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=12545",
+      "fetchedAt": "2026-12-31T00:58:58.604Z"
+    },
+    "warnings": []
+  },
+  "12846": {
+    "id": 12846,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Argent Dawn Commission",
+    "quality": 1,
+    "icon": "inv_jewelry_talisman_07",
+    "itemLevel": 1,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": "Unique",
+    "inventoryType": "TRINKET",
+    "allowedSlots": [
+      "trinket1",
+      "trinket2"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {},
+    "weapon": null,
+    "effects": [],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": null,
+    "description": "Equipping this badge is an indication of service to the Argent Dawn.",
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=12846",
+      "fetchedAt": "2026-12-31T00:58:58.921Z"
+    },
+    "warnings": []
+  },
+  "13170": {
+    "id": 13170,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Skyshroud Leggings",
+    "quality": 3,
+    "icon": "inv_pants_13",
+    "itemLevel": 60,
+    "requiredLevel": 55,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "LEGS",
+    "allowedSlots": [
+      "legs"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 75,
+    "stats": {
+      "stamina": 11,
+      "intellect": 12,
+      "spellDamage": 30
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 30 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 65,
+    "sellPriceCopper": 19896,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Highlord Omokk",
+        "dropChance": 14
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=13170",
+      "fetchedAt": "2026-12-31T00:58:59.560Z"
+    },
+    "warnings": []
+  },
+  "13253": {
+    "id": 13253,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Hands of Power",
+    "quality": 3,
+    "icon": "inv_gauntlets_14",
+    "itemLevel": 60,
+    "requiredLevel": 55,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "HAND",
+    "allowedSlots": [
+      "hands"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 53,
+    "stats": {
+      "intellect": 9,
+      "spirit": 8,
+      "spellDamage": 23
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 23 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 30,
+    "sellPriceCopper": 9948,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Quartermaster Zigris",
+        "dropChance": 10.06
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=13253",
+      "fetchedAt": "2026-12-31T00:58:59.721Z"
+    },
+    "warnings": []
+  },
+  "13353": {
+    "id": 13353,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Book of the Dead",
+    "quality": 4,
+    "icon": "inv_misc_book_06",
+    "itemLevel": 63,
+    "requiredLevel": 58,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "HOLDABLE",
+    "allowedSlots": [
+      "offHand"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "stamina": 8,
+      "intellect": 15,
+      "spirit": 10,
+      "shadowDamage": 16
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage done by Shadow spells and effects by up to 16."
+      },
+      {
+        "kind": "use",
+        "text": "Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)"
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": 30710,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Grand Crusader Dathrohan",
+        "dropChance": 1.68
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=13353",
+      "fetchedAt": "2026-12-31T00:59:01.633Z"
+    },
+    "warnings": []
+  },
+  "13396": {
+    "id": 13396,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Skul's Ghastly Touch",
+    "quality": 3,
+    "icon": "inv_misc_bone_elfskull_01",
+    "itemLevel": 60,
+    "requiredLevel": 55,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "RANGEDRIGHT",
+    "allowedSlots": [
+      "ranged"
+    ],
+    "itemClass": "Weapon",
+    "subclass": "Wand",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "shadowResist": 3,
+      "shadowDamage": 14
+    },
+    "weapon": {
+      "minDamage": 75,
+      "maxDamage": 140,
+      "school": "Shadow",
+      "speed": 1.8,
+      "dps": 59.72
+    },
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage done by Shadow spells and effects by up to 14."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 65,
+    "sellPriceCopper": 37306,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Skul",
+        "dropChance": 27.71
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=13396",
+      "fetchedAt": "2026-12-31T00:59:01.470Z"
+    },
+    "warnings": []
+  },
+  "13937": {
+    "id": 13937,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Headmaster's Charge",
+    "quality": 4,
+    "icon": "inv_jewelry_talisman_12",
+    "itemLevel": 62,
+    "requiredLevel": 57,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "TWOHWEAPON",
+    "allowedSlots": [
+      "mainHand"
+    ],
+    "itemClass": "Weapon",
+    "subclass": "Staff",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "stamina": 30,
+      "spirit": 20,
+      "spellDamage": 90
+    },
+    "weapon": {
+      "minDamage": 100,
+      "maxDamage": 151,
+      "school": "Physical",
+      "speed": 2.9,
+      "dps": 43.28
+    },
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 90 ."
+      },
+      {
+        "kind": "use",
+        "text": "Use: Gives 20 additional intellect to party members within 30 yards. (10 Min Cooldown)"
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 120,
+    "sellPriceCopper": 91401,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Darkmaster Gandling",
+        "dropChance": 1.85
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=13937",
+      "fetchedAt": "2026-12-31T00:58:59.879Z"
+    },
+    "warnings": []
+  },
+  "13938": {
+    "id": 13938,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Bonecreeper Stylus",
+    "quality": 3,
+    "icon": "inv_misc_bone_taurenskull_01",
+    "itemLevel": 62,
+    "requiredLevel": 57,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "RANGEDRIGHT",
+    "allowedSlots": [
+      "ranged"
+    ],
+    "itemClass": "Weapon",
+    "subclass": "Wand",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "intellect": 5,
+      "spellDamage": 11
+    },
+    "weapon": {
+      "minDamage": 83,
+      "maxDamage": 155,
+      "school": "Arcane",
+      "speed": 1.9,
+      "dps": 62.63
+    },
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 11 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 65,
+    "sellPriceCopper": 41130,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Darkmaster Gandling",
+        "dropChance": 12.41
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=13938",
+      "fetchedAt": "2026-12-31T00:59:00.041Z"
+    },
+    "warnings": []
+  },
+  "16703": {
+    "id": 16703,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Dreadmist Bracers",
+    "quality": 3,
+    "icon": "inv_bracer_13",
+    "itemLevel": 57,
+    "requiredLevel": 52,
+    "binding": "Binds when equipped",
+    "unique": null,
+    "inventoryType": "WRIST",
+    "allowedSlots": [
+      "wrist"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 35,
+    "stats": {
+      "stamina": 10,
+      "intellect": 11,
+      "spirit": 5,
+      "spellDamage": 5
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 5 ."
+      }
+    ],
+    "setId": 183,
+    "durabilityMax": 30,
+    "sellPriceCopper": 8512,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=16703",
+      "fetchedAt": "2026-12-31T00:58:57.802Z"
+    },
+    "warnings": []
+  },
+  "16704": {
+    "id": 16704,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Dreadmist Sandals",
+    "quality": 3,
+    "icon": "inv_boots_05",
+    "itemLevel": 59,
+    "requiredLevel": 54,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "FEET",
+    "allowedSlots": [
+      "feet"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 58,
+    "stats": {
+      "stamina": 17,
+      "intellect": 7,
+      "spirit": 10,
+      "spellDamage": 9
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 9 ."
+      }
+    ],
+    "setId": 183,
+    "durabilityMax": 40,
+    "sellPriceCopper": 14211,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Baroness Anastari",
+        "dropChance": 15.75
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=16704",
+      "fetchedAt": "2026-12-31T00:58:58.445Z"
+    },
+    "warnings": []
+  },
+  "16705": {
+    "id": 16705,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Dreadmist Wraps",
+    "quality": 3,
+    "icon": "inv_gauntlets_32",
+    "itemLevel": 59,
+    "requiredLevel": 54,
+    "binding": "Binds when equipped",
+    "unique": null,
+    "inventoryType": "HAND",
+    "allowedSlots": [
+      "hands"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 52,
+    "stats": {
+      "stamina": 13,
+      "intellect": 9,
+      "spirit": 14,
+      "hit": 1
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Improves your chance to hit by 1.0%."
+      }
+    ],
+    "setId": 183,
+    "durabilityMax": 30,
+    "sellPriceCopper": 9474,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Lorekeeper Polkelt",
+        "dropChance": 18.47
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=16705",
+      "fetchedAt": "2026-12-31T00:58:57.962Z"
+    },
+    "warnings": []
+  },
+  "18346": {
+    "id": 18346,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Threadbare Trousers",
+    "quality": 3,
+    "icon": "inv_pants_09",
+    "itemLevel": 60,
+    "requiredLevel": 55,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "LEGS",
+    "allowedSlots": [
+      "legs"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 75,
+    "stats": {
+      "stamina": 18,
+      "spellDamage": 23,
+      "damageVsUndead": 23
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 23 ."
+      },
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage done to Undead by magical spells and effects by up to 23."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 65,
+    "sellPriceCopper": 19896,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Tsu'zee",
+        "dropChance": 36.1
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18346",
+      "fetchedAt": "2026-12-31T00:59:01.312Z"
+    },
+    "warnings": []
+  },
+  "18372": {
+    "id": 18372,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Blade of the New Moon",
+    "quality": 3,
+    "icon": "inv_weapon_shortblade_18",
+    "itemLevel": 62,
+    "requiredLevel": 57,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "WEAPONMAINHAND",
+    "allowedSlots": [
+      "mainHand"
+    ],
+    "itemClass": "Weapon",
+    "subclass": "Dagger",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "stamina": 15,
+      "shadowDamage": 88
+    },
+    "weapon": {
+      "minDamage": 26,
+      "maxDamage": 50,
+      "school": "Physical",
+      "speed": 1.4,
+      "dps": 27.14
+    },
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage done by Shadow spells and effects by up to 88."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 65,
+    "sellPriceCopper": 54840,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Immol'thar",
+        "dropChance": 17.4
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18372",
+      "fetchedAt": "2026-12-31T00:59:00.837Z"
+    },
+    "warnings": []
+  },
+  "18385": {
+    "id": 18385,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Robe of Everlasting Night",
+    "quality": 3,
+    "icon": "inv_chest_cloth_51",
+    "itemLevel": 62,
+    "requiredLevel": 57,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "CHEST",
+    "allowedSlots": [
+      "chest"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 88,
+    "stats": {
+      "stamina": 11,
+      "intellect": 13,
+      "spirit": 5,
+      "shadowResist": 7,
+      "spellDamage": 27
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 27 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 80,
+    "sellPriceCopper": 21936,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Immol'thar",
+        "dropChance": 17.3
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18385",
+      "fetchedAt": "2026-12-31T00:59:00.995Z"
+    },
+    "warnings": []
+  },
+  "18467": {
+    "id": 18467,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Royal Seal of Eldre'Thalas",
+    "quality": 3,
+    "icon": "inv_jewelry_talisman_10",
+    "itemLevel": 62,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": "Unique",
+    "inventoryType": "TRINKET",
+    "allowedSlots": [
+      "trinket1",
+      "trinket2"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [
+      "Warlock"
+    ],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "natureResist": 15,
+      "damageVsDemon": 18,
+      "spellDamage": 18
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases spell damage and healing by up to 18. Grants an additional 18 spell damage against Demons."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": null,
+    "description": "Blessed by the Shen'dralar Ancients.",
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18467",
+      "fetchedAt": "2026-12-31T00:59:00.679Z"
+    },
+    "warnings": []
+  },
+  "18497": {
+    "id": 18497,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Sublime Wristguards",
+    "quality": 3,
+    "icon": "inv_bracer_13",
+    "itemLevel": 60,
+    "requiredLevel": 55,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "WRIST",
+    "allowedSlots": [
+      "wrist"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 37,
+    "stats": {
+      "stamina": 6,
+      "intellect": 10,
+      "spirit": 6,
+      "spellDamage": 12
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 12 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 30,
+    "sellPriceCopper": 9948,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18497",
+      "fetchedAt": "2026-12-31T00:59:01.153Z"
+    },
+    "warnings": []
+  },
+  "18681": {
+    "id": 18681,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Burial Shawl",
+    "quality": 3,
+    "icon": "inv_shoulder_05",
+    "itemLevel": 61,
+    "requiredLevel": 56,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "SHOULDER",
+    "allowedSlots": [
+      "shoulder"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 65,
+    "stats": {
+      "stamina": 4,
+      "intellect": 16,
+      "spellDamage": 20
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 20 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 50,
+    "sellPriceCopper": 15668,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18681",
+      "fetchedAt": "2026-12-31T00:59:00.518Z"
+    },
+    "warnings": []
+  },
+  "18691": {
+    "id": 18691,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Dark Advisor's Pendant",
+    "quality": 3,
+    "icon": "inv_jewelry_necklace_06",
+    "itemLevel": 61,
+    "requiredLevel": 56,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "NECK",
+    "allowedSlots": [
+      "neck"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "stamina": 9,
+      "intellect": 8,
+      "shadowDamage": 20
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage done by Shadow spells and effects by up to 20."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": 20891,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Vectus",
+        "dropChance": 3.5
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18691",
+      "fetchedAt": "2026-12-31T00:59:00.201Z"
+    },
+    "warnings": []
+  },
+  "18727": {
+    "id": 18727,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Crimson Felt Hat",
+    "quality": 3,
+    "icon": "inv_helmet_51",
+    "itemLevel": 59,
+    "requiredLevel": 54,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "HEAD",
+    "allowedSlots": [
+      "head"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 68,
+    "stats": {
+      "stamina": 8,
+      "intellect": 10,
+      "spirit": 10,
+      "spellDamage": 30
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 30 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 50,
+    "sellPriceCopper": 14211,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Magistrate Barthilas",
+        "dropChance": 14.54
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18727",
+      "fetchedAt": "2026-12-31T00:58:57.000Z"
+    },
+    "warnings": []
+  },
+  "18730": {
+    "id": 18730,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Shadowy Laced Handwraps",
+    "quality": 3,
+    "icon": "inv_gauntlets_16",
+    "itemLevel": 60,
+    "requiredLevel": 55,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "HAND",
+    "allowedSlots": [
+      "hands"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 53,
+    "stats": {
+      "intellect": 15,
+      "manaPer5": 3,
+      "shadowResist": 12,
+      "spellDamage": 11
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 11 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 30,
+    "sellPriceCopper": 9948,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Baroness Anastari",
+        "dropChance": 16.8
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18730",
+      "fetchedAt": "2026-12-31T00:59:01.955Z"
+    },
+    "warnings": []
+  },
+  "18740": {
+    "id": 18740,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Thuzadin Sash",
+    "quality": 3,
+    "icon": "inv_belt_13",
+    "itemLevel": 61,
+    "requiredLevel": 56,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "WAIST",
+    "allowedSlots": [
+      "waist"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 49,
+    "stats": {
+      "stamina": 11,
+      "intellect": 12,
+      "spirit": 11,
+      "spellDamage": 12
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 12 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 30,
+    "sellPriceCopper": 10445,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Nerub'enkan",
+        "dropChance": 17.24
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=18740",
+      "fetchedAt": "2026-12-31T00:58:58.122Z"
+    },
+    "warnings": []
+  },
+  "19121": {
+    "id": 19121,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Deep Woodlands Cloak",
+    "quality": 3,
+    "icon": "inv_misc_cape_17",
+    "itemLevel": 51,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "CLOAK",
+    "allowedSlots": [
+      "back"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 37,
+    "stats": {
+      "stamina": 6,
+      "intellect": 9,
+      "spellDamage": 12
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 12 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": 8585,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=19121",
+      "fetchedAt": "2026-12-31T00:58:57.481Z"
+    },
+    "warnings": []
+  },
+  "20530": {
+    "id": 20530,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Robes of Servitude",
+    "quality": 3,
+    "icon": "inv_chest_cloth_10",
+    "itemLevel": 52,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "CHEST",
+    "allowedSlots": [
+      "chest"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 75,
+    "stats": {
+      "stamina": 15,
+      "intellect": 10,
+      "fireDamage": 23,
+      "shadowDamage": 23
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage done by Fire spells and effects by up to 23."
+      },
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage done by Shadow spells and effects by up to 23."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 80,
+    "sellPriceCopper": 12722,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=20530",
+      "fetchedAt": "2026-12-31T00:58:57.642Z"
+    },
+    "warnings": []
+  },
+  "20536": {
+    "id": 20536,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Soul Harvester",
+    "quality": 3,
+    "icon": "inv_sword_48",
+    "itemLevel": 52,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "TWOHWEAPON",
+    "allowedSlots": [
+      "mainHand"
+    ],
+    "itemClass": "Weapon",
+    "subclass": "Staff",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "stamina": 19,
+      "intellect": 16,
+      "hit": 1,
+      "shadowDamage": 73
+    },
+    "weapon": {
+      "minDamage": 88,
+      "maxDamage": 133,
+      "school": "Physical",
+      "speed": 3.3,
+      "dps": 33.48
+    },
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Improves your chance to hit by 1.0%."
+      },
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage done by Shadow spells and effects by up to 73."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 100,
+    "sellPriceCopper": 39757,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=20536",
+      "fetchedAt": "2026-12-31T00:58:59.241Z"
+    },
+    "warnings": []
+  },
+  "22256": {
+    "id": 22256,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Mana Shaping Handwraps",
+    "quality": 3,
+    "icon": "inv_gauntlets_17",
+    "itemLevel": 57,
+    "requiredLevel": 52,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "HAND",
+    "allowedSlots": [
+      "hands"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 51,
+    "stats": {
+      "stamina": 9,
+      "intellect": 11,
+      "spirit": 7,
+      "spellDamage": 16
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 16 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 30,
+    "sellPriceCopper": 8512,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=22256",
+      "fetchedAt": "2026-12-31T00:59:02.272Z"
+    },
+    "warnings": []
+  },
+  "22408": {
+    "id": 22408,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Ritssyn's Wand of Bad Mojo",
+    "quality": 3,
+    "icon": "inv_wand_07",
+    "itemLevel": 63,
+    "requiredLevel": 58,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "RANGEDRIGHT",
+    "allowedSlots": [
+      "ranged"
+    ],
+    "itemClass": "Weapon",
+    "subclass": "Wand",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "stamina": 5,
+      "spellDamage": 11
+    },
+    "weapon": {
+      "minDamage": 58,
+      "maxDamage": 108,
+      "school": "Shadow",
+      "speed": 1.3,
+      "dps": 63.85
+    },
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 11 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 65,
+    "sellPriceCopper": 43186,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Baron Rivendare",
+        "dropChance": 16.78
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=22408",
+      "fetchedAt": "2026-12-31T00:59:01.794Z"
+    },
+    "warnings": []
+  },
+  "275043": {
+    "id": 275043,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Bloodmaster's Ring",
+    "quality": 3,
+    "icon": "inv_jewelry_ring_25",
+    "itemLevel": 45,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "FINGER",
+    "allowedSlots": [
+      "finger1",
+      "finger2"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "stamina": 7,
+      "intellect": 6,
+      "spellDamage": 9
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 9 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": 7886,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=275043",
+      "fetchedAt": "2026-12-31T00:58:58.762Z"
+    },
+    "warnings": []
+  },
+  "276073": {
+    "id": 276073,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Band of the Damned",
+    "quality": 3,
+    "icon": "inv_jewelry_ring_17",
+    "itemLevel": 61,
+    "requiredLevel": 56,
+    "binding": "Binds when picked up",
+    "unique": "Unique-Equipped",
+    "inventoryType": "FINGER",
+    "allowedSlots": [
+      "finger1",
+      "finger2"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "intellect": 11,
+      "spirit": 6,
+      "spellDamage": 15
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 15 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": 20645,
+    "description": null,
+    "sources": [
+      {
+        "type": "drop",
+        "name": "Vectus",
+        "dropChance": 3.94
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=276073",
+      "fetchedAt": "2026-12-31T00:59:00.359Z"
+    },
+    "warnings": []
+  },
+  "279833": {
+    "id": 279833,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Courier's Clasp",
+    "quality": 3,
+    "icon": "inv_jewelry_necklace_15",
+    "itemLevel": 55,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "NECK",
+    "allowedSlots": [
+      "neck"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "intellect": 10,
+      "spirit": 7,
+      "spellDamage": 8,
+      "damageVsHumanoid": 10
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 8 ."
+      },
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage done to Humanoids by magical spells and effects by up to 10."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": 14869,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=279833",
+      "fetchedAt": "2026-12-31T00:58:57.162Z"
+    },
+    "warnings": []
+  },
+  "287036": {
+    "id": 287036,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Satyr's Touch",
+    "quality": 3,
+    "icon": "inv_wand_07",
+    "itemLevel": 59,
+    "requiredLevel": 54,
+    "binding": "Binds when equipped",
+    "unique": null,
+    "inventoryType": "RANGEDRIGHT",
+    "allowedSlots": [
+      "ranged"
+    ],
+    "itemClass": "Weapon",
+    "subclass": "Wand",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {
+      "stamina": 9,
+      "hit": 0.5
+    },
+    "weapon": {
+      "minDamage": 77,
+      "maxDamage": 145,
+      "school": "Physical",
+      "speed": 1.9,
+      "dps": 58.42
+    },
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Improves your chance to hit by 0.5%."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 65,
+    "sellPriceCopper": 34634,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=287036",
+      "fetchedAt": "2026-12-31T00:58:59.400Z"
+    },
+    "warnings": []
+  },
+  "10177-b12745": {
+    "id": 10177,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Mystical Leggings of the Sorcerer",
+    "quality": 2,
+    "icon": "inv_pants_06",
+    "itemLevel": 56,
+    "requiredLevel": 51,
+    "binding": "Binds when equipped",
+    "unique": null,
+    "inventoryType": "LEGS",
+    "allowedSlots": [
+      "legs"
+    ],
+    "itemClass": "Armor",
+    "subclass": "Cloth",
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": 63,
+    "stats": {
+      "stamina": 10,
+      "intellect": 17,
+      "spellDamage": 9
+    },
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "equip",
+        "text": "Equip: Increases damage and healing done by magical spells and effects by up to 9 ."
+      }
+    ],
+    "setId": null,
+    "durabilityMax": 55,
+    "sellPriceCopper": 12833,
+    "description": null,
+    "sources": [],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=10177",
+      "fetchedAt": "2026-12-31T00:58:58.285Z"
+    },
+    "warnings": []
+  }
+}

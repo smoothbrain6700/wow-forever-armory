@@ -1,0 +1,57 @@
+{
+  "id": 13353,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Book of the Dead",
+  "quality": 4,
+  "icon": "inv_misc_book_06",
+  "itemLevel": 63,
+  "requiredLevel": 58,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "HOLDABLE",
+  "allowedSlots": [
+    "offHand"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "stamina": 8,
+    "intellect": 15,
+    "spirit": 10,
+    "shadowDamage": 16
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage done by Shadow spells and effects by up to 16."
+    },
+    {
+      "kind": "use",
+      "text": "Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)"
+    }
+  ],
+  "setId": null,
+  "durabilityMax": null,
+  "sellPriceCopper": 30710,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Grand Crusader Dathrohan",
+      "dropChance": 1.68
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=13353",
+    "fetchedAt": "2026-12-31T00:59:01.633Z"
+  },
+  "warnings": []
+}

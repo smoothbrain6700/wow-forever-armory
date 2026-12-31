@@ -4,22 +4,40 @@ import statsConfig from "../../../data/config/stats.json" with { type: "json" };
 import { computeTotals, resolvePieceItem } from "../../shared/domain/stats";
 import { compare } from "../../shared/domain/compare";
 import { listProfiles, resolveProfile } from "../../shared/domain/stat-profiles";
+import { SETTINGS_SCHEMA } from "../../shared/settings/schema";
+import { addCharacterIssueUrl, isCharacterId, parseArmoryUrl } from "../../shared/armory-url";
 import { placeTooltip } from "../tooltip-place";
 import { buildTooltip, statLabel, type TooltipModel } from "../../shared/domain/tooltip-model";
 import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type SlotId, type StatProfile, type UpgradeList } from "../../shared/types";
-import { api, ApiError } from "../api-client";
+import { assetUrl } from "../asset";
+import { loadCharacterFile, loadCharacterIndex, loadItems, loadSets, toDetail, type CharacterFile } from "../static-data";
+import {
+  defaultSettings,
+  exportLocalData,
+  importLocalData,
+  loadCharacterLocal,
+  loadLastCharacterId,
+  loadSettings,
+  resetLocalData,
+  saveCharacterLocal,
+  saveLastCharacterId,
+  saveSettings,
+  type CharacterLocal,
+} from "../local-store";
 import { Paperdoll } from "../views/Paperdoll";
 import { TooltipView } from "../views/Tooltip";
 
 interface SchemaEntry { key: string; type: string; label: string; section: string; scope?: string; options?: { value: string; label: string }[]; min?: number; max?: number }
 
-const LAST_CHARACTER_KEY = "wfa-character";
-
-const CHARACTER_ID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const SCHEMA: SchemaEntry[] = SETTINGS_SCHEMA
+  .filter((entry) => entry.scope === "user" || entry.scope === "character")
+  .filter((entry) => !["defaultCharacterId", "dataSourceMode", "autoRefreshOnOpen"].includes(entry.key))
+  .map((entry) => ({ key: entry.key, type: entry.type, label: entry.label, section: entry.section, scope: entry.scope, options: entry.options, min: entry.min, max: entry.max }));
 
 function characterIdFromHash(hash: string): string {
-  const match = hash.match(new RegExp(`^#\\/(?:c|characters|settings)\\/(${CHARACTER_ID})$`, "i"));
-  return match?.[1] ?? "";
+  const match = hash.match(/^#\/(?:c|characters|settings)\/([^/?#]+)$/i);
+  const id = match?.[1] ?? "";
+  return isCharacterId(id) ? id : "";
 }
 
 function invalidCharacterHash(hash: string): boolean {
@@ -27,6 +45,17 @@ function invalidCharacterHash(hash: string): boolean {
 }
 
 const SWATCHES = ["#c8a24a", "#4aa3ff", "#c77dff", "#1eff00", "#ff8000", "#f3ead7"];
+
+function findCachedItem(query: string, items: Record<string, ItemDef>): ItemDef | null {
+  const trimmed = query.trim();
+  const idMatch = trimmed.match(/(?:item[=/]|items\/)(\d+)/i) ?? trimmed.match(/^(\d+)$/);
+  if (idMatch) return items[idMatch[1]!] ?? Object.values(items).find((item) => item.id === Number(idMatch[1])) ?? null;
+  const needle = trimmed.toLowerCase();
+  if (!needle) return null;
+  return Object.values(items).find((item) => item.name.toLowerCase() === needle)
+    ?? Object.values(items).find((item) => item.name.toLowerCase().includes(needle))
+    ?? null;
+}
 
 export function App() {
   const [booting, setBooting] = useState(true);
@@ -37,11 +66,9 @@ export function App() {
   const [sets, setSets] = useState<ItemSet[]>([]);
   const [upgrades, setUpgrades] = useState<UpgradeList | null>(null);
   const [upgradeItems, setUpgradeItems] = useState<Record<string, ItemDef>>({});
-  const [settings, setSettings] = useState<Record<string, string | number | boolean>>({});
-  const [settingsRevision, setSettingsRevision] = useState(1);
-  const [schema, setSchema] = useState<SchemaEntry[]>([]);
+  const [settings, setSettings] = useState<Record<string, string | number | boolean>>(defaultSettings());
   const [charSettings, setCharSettings] = useState<{ revision: number; statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference: string }>({ revision: 1, statProfileId: null, weightOverrides: {}, comparisonPreference: "auto" });
-  const [profiles, setProfiles] = useState<StatProfile[]>([]);
+  const [profiles] = useState<StatProfile[]>(() => listProfiles());
   const [tab, setTab] = useState<"character" | "upgrades">("character");
   const [view, setView] = useState<"armory" | "settings">("armory");
   const [tooltip, setTooltip] = useState<TooltipModel | null>(null);
@@ -60,15 +87,15 @@ export function App() {
   const anchorRect = useRef<DOMRect | null>(null);
   const viewRef = useRef(view);
   const charRevisionRef = useRef(1);
-  const weightSaveSeq = useRef(0);
-  const charEditEpoch = useRef(0);
-  const charWriteChain = useRef(Promise.resolve());
   const selectedRef = useRef(selected);
   const loadedCharacterRef = useRef("");
   const charactersRef = useRef(characters);
+  const filesRef = useRef<Record<string, CharacterFile>>({});
+  const itemsRef = useRef(items);
   const openSeq = useRef(0);
   viewRef.current = view;
   charactersRef.current = characters;
+  itemsRef.current = items;
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 860px)");
@@ -118,7 +145,7 @@ export function App() {
         return;
       }
       if (id && id !== selectedRef.current) {
-        void openCharacter(id, undefined, false, "replace").catch(() => {
+        void openCharacter(id, "replace").catch(() => {
           void fallbackCharacter();
         });
       }
@@ -131,11 +158,6 @@ export function App() {
       window.removeEventListener("hashchange", syncViewFromHash);
     };
   }, []);
-
-  useEffect(() => {
-    if (view !== "settings" || !selected) return;
-    void reloadCharSettings(selected);
-  }, [view, selected]);
 
   function go(next: "armory" | "settings") {
     setView(next);
@@ -155,32 +177,42 @@ export function App() {
     else history.replaceState({ view: onSettings ? "settings" : "armory" }, "", url);
   }
 
+  function applyLocalNames(list: CharacterSummary[]): CharacterSummary[] {
+    return list.map((character) => {
+      const local = loadCharacterLocal(character.id);
+      return local.displayName ? { ...character, displayName: local.displayName } : character;
+    });
+  }
+
+  function publishedName(id: string): string {
+    return filesRef.current[id]?.displayName ?? charactersRef.current.find((character) => character.id === id)?.displayName ?? id;
+  }
+
   async function loadHome(selectId?: string) {
-    const [chars, sett, prof] = await Promise.all([
-      api<{ characters: CharacterSummary[] }>("/api/characters"),
-      api<{ settings: Record<string, string | number | boolean>; revision: number; schema: SchemaEntry[] }>("/api/settings"),
-      api<{ profiles: StatProfile[] }>("/api/profiles"),
-    ]);
-    setCharacters(chars.characters);
-    setSettings(sett.settings);
-    setSettingsRevision(sett.revision);
-    setSchema(sett.schema ?? []);
-    setProfiles(prof.profiles);
+    const [index, itemMap] = await Promise.all([loadCharacterIndex(), loadItems()]);
+    filesRef.current = {};
+    setItems(itemMap);
+    setUpgradeItems(itemMap);
+    setSets(loadSets());
+    setSettings(loadSettings());
+    const named = applyLocalNames(index);
+    setCharacters(named);
+    charactersRef.current = named;
     const hashId = characterIdFromHash(window.location.hash);
-    const stored = localStorage.getItem(LAST_CHARACTER_KEY) || "";
-    const known = (id: string) => chars.characters.some((character) => character.id === id);
-    const smooth = chars.characters.find((character) => character.displayName === "Smooth Pain")?.id ?? "";
-    const preferred = (selectId && known(selectId) ? selectId : "") || (known(hashId) ? hashId : "") || (known(stored) ? stored : "") || smooth || chars.characters[0]?.id || "";
+    const stored = loadLastCharacterId();
+    const known = (id: string) => named.some((character) => character.id === id);
+    const smooth = named.find((character) => character.id === "us-smooth-pain" || character.displayName === "Smooth Pain")?.id ?? "";
+    const preferred = (selectId && known(selectId) ? selectId : "") || (known(hashId) ? hashId : "") || (known(stored) ? stored : "") || smooth || named[0]?.id || "";
     if (preferred) {
       writeCharacterHash(preferred, "replace");
-      await openCharacter(preferred, sett.settings, false, "replace");
+      await openCharacter(preferred, "replace");
     }
   }
 
   async function fallbackCharacter() {
     const known = charactersRef.current;
-    const stored = localStorage.getItem(LAST_CHARACTER_KEY) || "";
-    const smooth = known.find((character) => character.displayName === "Smooth Pain")?.id ?? "";
+    const stored = loadLastCharacterId();
+    const smooth = known.find((character) => character.id === "us-smooth-pain" || character.displayName === "Smooth Pain")?.id ?? "";
     const preferred = (known.some((character) => character.id === selectedRef.current) ? selectedRef.current : "")
       || (known.some((character) => character.id === stored) ? stored : "")
       || smooth
@@ -189,74 +221,44 @@ export function App() {
     setMessage(null);
     if (preferred) {
       writeCharacterHash(preferred, "replace");
-      await openCharacter(preferred, settings, false, "replace");
+      await openCharacter(preferred, "replace");
     }
   }
 
-  async function openCharacter(id: string, sett = settings, allowAutoRefresh = true, historyMode: "replace" | "push" = "replace") {
+  function applyCharacterSettings(id: string) {
+    const local = loadCharacterLocal(id);
+    const revision = charRevisionRef.current + 1;
+    charRevisionRef.current = revision;
+    setCharSettings({
+      revision,
+      statProfileId: local.statProfileId,
+      weightOverrides: local.weightOverrides ?? {},
+      comparisonPreference: local.comparisonPreference ?? "auto",
+    });
+    loadedCharacterRef.current = id;
+  }
+
+  async function openCharacter(id: string, historyMode: "replace" | "push" = "replace") {
     const seq = ++openSeq.current;
     selectedRef.current = id;
     writeCharacterHash(id, historyMode);
-    const data = await api<{ character: CharacterDetail; items: Record<string, ItemDef>; sets: ItemSet[] }>(`/api/characters/${id}`);
-    const list = await api<{ list: UpgradeList }>(`/api/characters/${id}/upgrades`);
-    const settingsEpoch = charEditEpoch.current;
-    const cset = await api<{ settings: { statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference?: string }; revision: number }>(`/api/characters/${id}/settings`);
-    const loaded: Record<string, ItemDef> = {};
-    for (const entry of list.list.entries) {
-      const item = await api<{ item: ItemDef }>(`/api/items/${entry.itemId}`);
-      loaded[String(entry.itemId)] = item.item;
-    }
+    if (loadedCharacterRef.current !== id) applyCharacterSettings(id);
+    const file = filesRef.current[id] ?? await loadCharacterFile(id);
+    filesRef.current[id] = file;
     if (seq !== openSeq.current) return;
     const hashId = characterIdFromHash(window.location.hash);
     if (hashId && hashId !== id) return;
+    const local = loadCharacterLocal(id);
+    const displayName = local.displayName || file.displayName;
+    const gear = local.gear ?? file.gear;
+    const list = local.upgrades ?? file.upgrades;
     setSelected(id);
-    setDetail(data.character);
-    setItems(data.items);
-    setSets(data.sets);
-    setUpgrades(list.list);
-    setUpgradeItems(loaded);
-    const switching = loadedCharacterRef.current !== id;
-    const staleSettings = !switching && (settingsEpoch !== charEditEpoch.current || cset.revision < charRevisionRef.current);
-    if (switching || (!staleSettings && cset.revision >= charRevisionRef.current)) {
-      setCharSettings({
-        revision: cset.revision,
-        statProfileId: cset.settings.statProfileId,
-        weightOverrides: cset.settings.weightOverrides ?? {},
-        comparisonPreference: cset.settings.comparisonPreference ?? "auto",
-      });
-      charRevisionRef.current = cset.revision;
-      loadedCharacterRef.current = id;
-    }
-    localStorage.setItem(LAST_CHARACTER_KEY, id);
+    setDetail(toDetail(file, displayName, gear));
+    setUpgrades(list);
+    setCharacters((current) => current.map((character) => character.id === id ? { ...character, displayName } : character));
+    saveLastCharacterId(id);
     writeCharacterHash(id, "replace");
-    if (allowAutoRefresh && sett.autoRefreshOnOpen) {
-      const captured = new Date(data.character.snapshot.capturedAt).getTime();
-      if (Date.now() - captured > 6 * 60 * 60 * 1000) {
-        const startedRevision = list.list.revision;
-        void api<{ character: CharacterDetail; refreshed: boolean }>(`/api/characters/${id}/refresh`, { method: "POST", body: JSON.stringify({ revision: data.character.revision, auto: true }) })
-          .then(async (result) => {
-            if (!result.refreshed || selectedRef.current !== id) return;
-            const latest = await api<{ list: UpgradeList }>(`/api/characters/${id}/upgrades`);
-            if (selectedRef.current !== id) return;
-            if (latest.list.revision === startedRevision) await openCharacter(id, sett, false);
-          })
-          .catch(() => undefined);
-      }
-    }
   }
-
-  useEffect(() => {
-    if (!upgrades) return;
-    const missing = upgrades.entries.filter((entry) => !upgradeItems[String(entry.itemId)]);
-    if (!missing.length) return;
-    void Promise.all(missing.map((entry) => api<{ item: ItemDef }>(`/api/items/${entry.itemId}`))).then((rows) => {
-      setUpgradeItems((current) => {
-        const next = { ...current };
-        for (const row of rows) next[String(row.item.id)] = row.item;
-        return next;
-      });
-    });
-  }, [upgrades]);
 
   const profile = useMemo(() => {
     const source = profiles.length ? profiles : listProfiles();
@@ -264,56 +266,18 @@ export function App() {
     return resolveProfile(detail.classId, detail.specId, charSettings.weightOverrides, charSettings.statProfileId, source);
   }, [detail, charSettings, profiles]);
 
-  function enqueueCharWrite(task: () => Promise<void>) {
-    const run = charWriteChain.current.then(task, task);
-    charWriteChain.current = run.then(() => undefined, () => undefined);
-    return run;
+  function persistCharacter(id: string, patch: Partial<CharacterLocal>) {
+    const next = { ...loadCharacterLocal(id), ...patch };
+    saveCharacterLocal(id, next);
+    return next;
   }
 
-  function noteCharEdit() {
-    charEditEpoch.current += 1;
-  }
-
-  async function reloadCharSettings(characterId: string) {
-    await charWriteChain.current;
-    if (selectedRef.current !== characterId) return;
-    // Ignore a reload that started before a newer local edit or save.
-    const epoch = charEditEpoch.current;
-    const cset = await api<{ settings: { statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference?: string }; revision: number }>(`/api/characters/${characterId}/settings`);
-    if (selectedRef.current !== characterId) return;
-    if (epoch !== charEditEpoch.current) return;
-    if (cset.revision < charRevisionRef.current) return;
-    charRevisionRef.current = cset.revision;
-    setCharSettings({
-      revision: cset.revision,
-      statProfileId: cset.settings.statProfileId,
-      weightOverrides: cset.settings.weightOverrides ?? {},
-      comparisonPreference: cset.settings.comparisonPreference ?? "auto",
-    });
-  }
-
-  async function saveWeights(characterId: string, weightOverrides: Record<string, number>) {
+  function saveWeights(characterId: string, weightOverrides: Record<string, number>) {
     if (!characterId || characterId !== selectedRef.current) return;
-    const seq = ++weightSaveSeq.current;
-    noteCharEdit();
-    setCharSettings((current) => ({ ...current, weightOverrides }));
-    await enqueueCharWrite(async () => {
-      try {
-        const result = await api<{ revision: number }>(`/api/characters/${characterId}/settings`, {
-          method: "PATCH",
-          body: JSON.stringify({ revision: charRevisionRef.current, weightOverrides }),
-        });
-        // Adopt the server revision so the next save does not 409.
-        charRevisionRef.current = result.revision;
-        if (seq !== weightSaveSeq.current) {
-          setCharSettings((current) => ({ ...current, revision: result.revision }));
-          return;
-        }
-        setCharSettings((current) => ({ ...current, revision: result.revision, weightOverrides }));
-      } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Weights could not be saved.");
-      }
-    });
+    persistCharacter(characterId, { weightOverrides });
+    const revision = charRevisionRef.current + 1;
+    charRevisionRef.current = revision;
+    setCharSettings((current) => ({ ...current, revision, weightOverrides }));
   }
 
   const totals = useMemo(() => {
@@ -377,14 +341,15 @@ export function App() {
     hoverTimer.current = window.setTimeout(() => openSlot(slot, anchor), 180);
   }
 
-  async function openUpgrade(itemId: number, entryId: string, anchor: HTMLElement) {
+  function openUpgrade(itemId: number, entryId: string, anchor: HTMLElement) {
     if (restoringFocus.current === anchor) {
       restoringFocus.current = null;
       return;
     }
     restoringFocus.current = null;
     if (!detail || !upgrades) return;
-    const item = upgradeItems[String(itemId)] ?? (await api<{ item: ItemDef }>(`/api/items/${itemId}`)).item;
+    const item = upgradeItems[String(itemId)] ?? items[String(itemId)];
+    if (!item) return;
     const entry = upgrades.entries.find((row) => row.id === entryId);
     const comparison = settings.showStatDeltas === false ? null : compare(item, {
       gear: detail.gear,
@@ -425,6 +390,12 @@ export function App() {
     return () => window.removeEventListener("resize", onResize);
   }, [tooltip, mobile]);
 
+  function saveUpgradeList(list: UpgradeList) {
+    if (!detail) return;
+    persistCharacter(detail.id, { upgrades: list });
+    setUpgrades(list);
+  }
+
   if (booting) return <main class="login"><p>Loading…</p></main>;
 
   const twoHand = detail ? resolvePieceItem(detail.gear.mainHand ?? { itemId: 0, displayName: "", variant: null, enchantments: [], durability: null, instanceOverrides: null }, items)?.inventoryType === "TWOHWEAPON" : false;
@@ -441,7 +412,8 @@ export function App() {
             const id = (event.target as HTMLSelectElement).value;
             selectedRef.current = id;
             setSelected(id);
-            void openCharacter(id, settings, true, "push");
+            applyCharacterSettings(id);
+            void openCharacter(id, "push");
           }}>
             {characters.map((character) => <option key={character.id} value={character.id}>{character.displayName}</option>)}
           </select>
@@ -450,24 +422,45 @@ export function App() {
         <button type="button" onClick={() => go("settings")}>Settings</button>
       </header>
       {message ? <p role="status">{message}</p> : null}
-      {view === "settings" ? <SettingsPanel settings={settings} schema={schema} revision={settingsRevision} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next, rev) => { setSettings(next); setSettingsRevision(rev); }} onChar={(next) => { noteCharEdit(); charRevisionRef.current = next.revision; setCharSettings(next); }} onCharEdit={noteCharEdit} onSaveWeights={(characterId, weights) => saveWeights(characterId, weights)} onReload={() => selected && void openCharacter(selected)} onRefresh={() => detail && void refresh()} /> : null}
+      {view === "settings" ? <SettingsPanel settings={settings} schema={SCHEMA} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next) => { saveSettings(next); setSettings(next); }} onChar={(next) => { setCharSettings(next); }} onSaveWeights={(characterId, weights) => saveWeights(characterId, weights)} onRefresh={() => void refresh()} onReset={() => {
+        resetLocalData(characters.map((character) => character.id));
+        setSettings(loadSettings());
+        if (selected) {
+          loadedCharacterRef.current = "";
+          void loadHome(selected);
+        }
+      }} onImport={(data) => {
+        importLocalData(data);
+        setSettings(loadSettings());
+        loadedCharacterRef.current = "";
+        void loadHome(selected);
+      }} /> : null}
       {view === "armory" ? (
         <div class={`app-shell ${tab === "character" ? "show-character" : "show-upgrades"}`}>
           <section class="panel-character">
             {characters.length === 0 ? <p>Add a character to start.</p> : null}
             {detail ? (
               <>
-                <CharacterHeader key={detail.id} detail={detail} onRefresh={() => void refresh()} onRenamed={() => void loadHome()} onDeleted={() => void loadHome()} />
+                <CharacterHeader key={detail.id} detail={detail} publishedName={publishedName(detail.id)} onRefresh={() => void refresh()} onRenamed={(name) => {
+                  persistCharacter(detail.id, { displayName: name });
+                  void openCharacter(detail.id);
+                }} />
                 <Paperdoll gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
                 {totals ? <StatsPanel totals={totals.stats} enchant={totals.enchantStats} shadow={totals.effectiveShadowDamage} classId={detail.classId} /> : null}
-                <SuffixEditor detail={detail} onSaved={() => void openCharacter(detail.id)} />
-                <AddCharacter onAdded={(id) => void loadHome(id)} />
+                <SuffixEditor detail={detail} onSaved={(gear) => {
+                  persistCharacter(detail.id, { gear });
+                  void openCharacter(detail.id);
+                }} />
+                <AddCharacter />
               </>
-            ) : <AddCharacter onAdded={(id) => void loadHome(id)} />}
+            ) : <AddCharacter />}
           </section>
           <aside class="panel panel-upgrades">
             <h2>Upgrades</h2>
-            {detail && upgrades ? <UpgradePanel detail={detail} list={upgrades} items={upgradeItems} gearItems={items} sets={sets} settings={settings} profile={profile} readOnly={false} mobile={mobile} onOpen={openUpgrade} onCloseSoon={scheduleClose} onCloseTooltip={closeTooltip} onChange={setUpgrades} onEquip={() => void openCharacter(detail.id)} /> : <p>Add a character to start an upgrade list.</p>}
+            {detail && upgrades ? <UpgradePanel detail={detail} list={upgrades} items={upgradeItems} gearItems={items} sets={sets} settings={settings} profile={profile} mobile={mobile} onOpen={openUpgrade} onCloseSoon={scheduleClose} onCloseTooltip={closeTooltip} onChange={saveUpgradeList} onEquip={(gear) => {
+              persistCharacter(detail.id, { gear });
+              void openCharacter(detail.id);
+            }} /> : <p>Add a character to start an upgrade list.</p>}
           </aside>
         </div>
       ) : null}
@@ -489,14 +482,16 @@ export function App() {
 
   async function refresh() {
     if (!detail) return;
-    const result = await api<{ character: CharacterDetail; refreshed: boolean; warnings: string[] }>(`/api/characters/${detail.id}/refresh`, { method: "POST", body: JSON.stringify({ revision: detail.revision }) });
-    setMessage(result.refreshed ? "Character refreshed." : result.warnings.join(" "));
-    await openCharacter(detail.id, { ...settings, autoRefreshOnOpen: false });
+    filesRef.current = {};
+    const itemMap = await loadItems();
+    setItems(itemMap);
+    setUpgradeItems(itemMap);
+    setMessage("Character data reloaded. A full scrape runs from the GitHub Action.");
+    await openCharacter(detail.id);
   }
-
 }
 
-function CharacterHeader(props: { detail: CharacterDetail; onRefresh: () => void; onRenamed: () => void; onDeleted: () => void }) {
+function CharacterHeader(props: { detail: CharacterDetail; publishedName: string; onRefresh: () => void; onRenamed: (name: string) => void }) {
   const c = props.detail.character;
   const split = c.talents.map((talent) => talent.points).join("/");
   const specName = c.talents.find((talent) => talent.specId === props.detail.specId)?.name ?? props.detail.specId;
@@ -522,11 +517,11 @@ function CharacterHeader(props: { detail: CharacterDetail; onRefresh: () => void
           nameRef.current = next;
           setName(next);
         }} /></label>
-        <button type="button" onClick={() => void api(`/api/characters/${props.detail.id}`, { method: "PATCH", body: JSON.stringify({ revision: props.detail.revision, displayName: nameRef.current }) }).then(() => {
+        <button type="button" onClick={() => {
+          const next = nameRef.current.trim() || props.publishedName;
           edited.current = false;
-          props.onRenamed();
-        })}>Save name</button>
-        <button type="button" onClick={() => { if (confirm("Delete this character?")) void api(`/api/characters/${props.detail.id}`, { method: "DELETE", body: JSON.stringify({ revision: props.detail.revision }) }).then(props.onDeleted); }}>Delete character</button>
+          props.onRenamed(next);
+        }}>Save name</button>
       </div>
     </section>
   );
@@ -572,13 +567,12 @@ function UpgradePanel(props: {
   sets: ItemSet[];
   settings: Record<string, string | number | boolean>;
   profile: StatProfile;
-  readOnly: boolean;
   mobile: boolean;
   onOpen: (itemId: number, entryId: string, anchor: HTMLElement) => void;
   onCloseSoon: () => void;
   onCloseTooltip: () => void;
   onChange: (list: UpgradeList) => void;
-  onEquip: () => void;
+  onEquip: (gear: GearMap) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState("");
@@ -588,43 +582,60 @@ function UpgradePanel(props: {
   const [sortScore, setSortScore] = useState(false);
   const [tierName, setTierName] = useState("");
   const tiers = [...props.list.tiers].sort((a, b) => a.order - b.order);
-  async function patch(entryId: string, body: Record<string, unknown>) {
-    const previous = props.list;
-    try {
-      const result = await api<{ list: UpgradeList }>(`/api/characters/${props.detail.id}/upgrades/entries/${entryId}`, { method: "PATCH", body: JSON.stringify({ revision: props.list.revision, patch: body }) });
-      props.onChange(result.list);
-    } catch (error) {
-      props.onChange(previous);
-      alert(error instanceof ApiError ? error.message : "Save failed");
-      if (error instanceof ApiError && error.status === 409) location.reload();
-    }
+  function patch(entryId: string, body: Record<string, unknown>) {
+    props.onChange({
+      ...props.list,
+      revision: props.list.revision + 1,
+      entries: props.list.entries.map((entry) => entry.id === entryId ? { ...entry, ...body } as typeof entry : entry),
+    });
   }
-  async function move(entryId: string, direction: -1 | 1) {
+  function move(entryId: string, direction: -1 | 1) {
     const entry = props.list.entries.find((row) => row.id === entryId);
     if (!entry) return;
     const siblings = props.list.entries.filter((row) => row.tierId === entry.tierId).sort((a, b) => a.rank - b.rank);
     const index = siblings.findIndex((row) => row.id === entryId);
     const swap = siblings[index + direction];
     if (!swap) return;
-    const entries = props.list.entries.map((row) => {
-      if (row.id === entry.id) return { id: row.id, tierId: row.tierId, rank: swap.rank };
-      if (row.id === swap.id) return { id: row.id, tierId: row.tierId, rank: entry.rank };
-      return { id: row.id, tierId: row.tierId, rank: row.rank };
+    props.onChange({
+      ...props.list,
+      revision: props.list.revision + 1,
+      entries: props.list.entries.map((row) => {
+        if (row.id === entry.id) return { ...row, rank: swap.rank };
+        if (row.id === swap.id) return { ...row, rank: entry.rank };
+        return row;
+      }),
     });
-    const result = await api<{ list: UpgradeList }>(`/api/characters/${props.detail.id}/upgrades/order`, { method: "PUT", body: JSON.stringify({ revision: props.list.revision, tiers: props.list.tiers, entries }) });
-    props.onChange(result.list);
   }
-  async function addItem(raw: string) {
-    const found = await api<{ items: { id: number; allowedSlots: string[] }[] }>(`/api/items/search?q=${encodeURIComponent(raw)}`);
-    const item = found.items[0];
+  function addItem(raw: string) {
+    const item = findCachedItem(raw, { ...props.gearItems, ...props.items });
     if (!item) return;
-    const added = await api<{ list: UpgradeList }>(`/api/characters/${props.detail.id}/upgrades/entries`, { method: "POST", body: JSON.stringify({ revision: props.list.revision, entry: { itemId: item.id, tierId: props.list.tiers[0]?.id, slot: item.allowedSlots[0] ?? "head", source: { type: "manual", name: "Manual", url: null } } }) });
-    props.onChange(added.list);
+    const tierId = props.list.tiers[0]?.id ?? "tier-1";
+    const rank = Math.max(0, ...props.list.entries.filter((entry) => entry.tierId === tierId).map((entry) => entry.rank)) + 1;
+    props.onChange({
+      ...props.list,
+      revision: props.list.revision + 1,
+      entries: [...props.list.entries, {
+        id: `local-${Date.now()}`,
+        itemId: item.id,
+        variant: null,
+        tierId,
+        rank,
+        dungeonId: null,
+        dungeonName: null,
+        source: { type: "manual", name: "Manual", url: null },
+        slot: item.allowedSlots[0] ?? "head",
+        note: "",
+        obtained: false,
+        hidden: false,
+        compareSlot: null,
+        pairedItemId: null,
+      }],
+    });
     setQuery("");
   }
   return (
     <div>
-      {!props.readOnly ? <button type="button" onClick={() => { props.onCloseTooltip(); setEditing((value) => !value); }}>{editing ? "Done editing" : "Edit list"}</button> : null}
+      <button type="button" onClick={() => { props.onCloseTooltip(); setEditing((value) => !value); }}>{editing ? "Done editing" : "Edit list"}</button>
       <div class="filters">
         <label>Slot<select value={slotFilter} onChange={(event) => setSlotFilter((event.target as HTMLSelectElement).value)}><option value="">All</option>{CANONICAL_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select></label>
         <label>Dungeon<input value={dungeonFilter} onInput={(event) => setDungeonFilter((event.target as HTMLInputElement).value)} /></label>
@@ -657,9 +668,7 @@ function UpgradePanel(props: {
             {editing ? <button type="button" onClick={() => {
               const label = prompt("Tier name", tier.label);
               if (!label) return;
-              const next = props.list.tiers.map((item) => item.id === tier.id ? { ...item, label } : item);
-              const entriesOrder = props.list.entries.map((entry) => ({ id: entry.id, tierId: entry.tierId, rank: entry.rank }));
-              void api<{ list: UpgradeList }>(`/api/characters/${props.detail.id}/upgrades/order`, { method: "PUT", body: JSON.stringify({ revision: props.list.revision, tiers: next, entries: entriesOrder }) }).then((result) => props.onChange(result.list));
+              props.onChange({ ...props.list, revision: props.list.revision + 1, tiers: props.list.tiers.map((item) => item.id === tier.id ? { ...item, label } : item) });
             }}>Rename tier</button> : null}
             {ordered.map(([dungeon, rows]) => (
               <div key={dungeon}>
@@ -672,11 +681,11 @@ function UpgradePanel(props: {
                       event.preventDefault();
                       const dragged = event.dataTransfer?.getData("text/plain");
                       if (!dragged || dragged === entry.id) return;
-                      void move(dragged, entry.rank < (props.list.entries.find((row) => row.id === dragged)?.rank ?? 0) ? -1 : 1);
+                      move(dragged, entry.rank < (props.list.entries.find((row) => row.id === dragged)?.rank ?? 0) ? -1 : 1);
                     }}>
                       <span>{entry.rank}</span>
                       <button type="button" class="slot" aria-label={`${item?.name ?? entry.itemId}`} onMouseEnter={(event) => props.onOpen(entry.itemId, entry.id, event.currentTarget)} onMouseLeave={props.onCloseSoon} onFocus={(event) => { if (!props.mobile) props.onOpen(entry.itemId, entry.id, event.currentTarget); }} onClick={(event) => props.onOpen(entry.itemId, entry.id, event.currentTarget)}>
-                        <img src={item ? `/icons/${item.icon}.jpg` : "/icons/placeholder.svg"} alt="" style={{ borderColor: qualityBorder(item?.quality) }} onError={(event) => { (event.currentTarget as HTMLImageElement).src = "/icons/placeholder.svg"; }} />
+                        <img src={item ? assetUrl(`icons/${item.icon}.jpg`) : assetUrl("icons/placeholder.svg")} alt="" style={{ borderColor: qualityBorder(item?.quality) }} onError={(event) => { (event.currentTarget as HTMLImageElement).src = assetUrl("icons/placeholder.svg"); }} />
                       </button>
                       <div>
                         <strong style={{ color: qualityText(item?.quality) }}>{item?.name ?? entry.itemId}</strong>
@@ -687,7 +696,7 @@ function UpgradePanel(props: {
                         {comparison?.setDelta && Object.keys(comparison.setDelta).length ? <div>Set bonus change: {Object.entries(comparison.setDelta).map(([key, value]) => `${value > 0 ? "+" : "−"}${Math.abs(value)} ${statLabel(key)}`).join(", ")}</div> : null}
                         {entry.slot === "finger" || entry.slot === "finger1" || entry.slot === "finger2" ? (
                           <label>Compare slot
-                            <select value={entry.compareSlot ?? comparison?.compareSlot ?? ""} onChange={(event) => void patch(entry.id, { compareSlot: (event.target as HTMLSelectElement).value })}>
+                            <select value={entry.compareSlot ?? comparison?.compareSlot ?? ""} onChange={(event) => patch(entry.id, { compareSlot: (event.target as HTMLSelectElement).value })}>
                               <option value="finger1">Finger 1</option>
                               <option value="finger2">Finger 2</option>
                             </select>
@@ -695,14 +704,14 @@ function UpgradePanel(props: {
                         ) : null}
                         {editing ? (
                           <div>
-                            <button type="button" onClick={() => void move(entry.id, -1)}>Move up</button>
-                            <button type="button" onClick={() => void move(entry.id, 1)}>Move down</button>
-                            <label>Tier<select value={entry.tierId} onChange={(event) => void patch(entry.id, { tierId: (event.target as HTMLSelectElement).value })}>{tiers.map((itemTier) => <option key={itemTier.id} value={itemTier.id}>{itemTier.label}</option>)}</select></label>
-                            <label>Source<input defaultValue={entry.source.name} onBlur={(event) => void patch(entry.id, { source: { ...entry.source, name: (event.target as HTMLInputElement).value } })} /></label>
-                            <label>Note<input defaultValue={entry.note} onBlur={(event) => void patch(entry.id, { note: (event.target as HTMLInputElement).value })} /></label>
-                            <label>Paired item ID<input defaultValue={entry.pairedItemId ?? ""} onBlur={(event) => void patch(entry.id, { pairedItemId: Number((event.target as HTMLInputElement).value) || null })} /></label>
-                            <label><input type="checkbox" checked={entry.obtained} onChange={(event) => void patch(entry.id, { obtained: (event.target as HTMLInputElement).checked })} /> Obtained</label>
-                            <label><input type="checkbox" checked={entry.hidden} onChange={(event) => void patch(entry.id, { hidden: (event.target as HTMLInputElement).checked })} /> Hidden</label>
+                            <button type="button" onClick={() => move(entry.id, -1)}>Move up</button>
+                            <button type="button" onClick={() => move(entry.id, 1)}>Move down</button>
+                            <label>Tier<select value={entry.tierId} onChange={(event) => patch(entry.id, { tierId: (event.target as HTMLSelectElement).value })}>{tiers.map((itemTier) => <option key={itemTier.id} value={itemTier.id}>{itemTier.label}</option>)}</select></label>
+                            <label>Source<input defaultValue={entry.source.name} onBlur={(event) => patch(entry.id, { source: { ...entry.source, name: (event.target as HTMLInputElement).value } })} /></label>
+                            <label>Note<input defaultValue={entry.note} onBlur={(event) => patch(entry.id, { note: (event.target as HTMLInputElement).value })} /></label>
+                            <label>Paired item ID<input defaultValue={entry.pairedItemId ?? ""} onBlur={(event) => patch(entry.id, { pairedItemId: Number((event.target as HTMLInputElement).value) || null })} /></label>
+                            <label><input type="checkbox" checked={entry.obtained} onChange={(event) => patch(entry.id, { obtained: (event.target as HTMLInputElement).checked })} /> Obtained</label>
+                            <label><input type="checkbox" checked={entry.hidden} onChange={(event) => patch(entry.id, { hidden: (event.target as HTMLInputElement).checked })} /> Hidden</label>
                             <button type="button" onClick={() => {
                               if (!item || !comparison) return;
                               if (!confirm(`Equip ${item.name}? ${comparison.notes.join(" ")}`)) return;
@@ -710,9 +719,9 @@ function UpgradePanel(props: {
                               for (const slot of comparison.replacedSlots) gear[slot] = null;
                               const place = comparison.candidateSlots[0];
                               if (place) gear[place] = { itemId: item.id, displayName: item.name, variant: entry.variant, enchantments: [], durability: null, instanceOverrides: null };
-                              void api(`/api/characters/${props.detail.id}/gear`, { method: "PUT", body: JSON.stringify({ revision: props.detail.revision, gear }) }).then(props.onEquip);
+                              props.onEquip(gear);
                             }}>Equip</button>
-                            <button type="button" onClick={() => void api<{ list: UpgradeList }>(`/api/characters/${props.detail.id}/upgrades/entries/${entry.id}`, { method: "DELETE", body: JSON.stringify({ revision: props.list.revision }) }).then((result) => props.onChange(result.list))}>Delete</button>
+                            <button type="button" onClick={() => props.onChange({ ...props.list, revision: props.list.revision + 1, entries: props.list.entries.filter((row) => row.id !== entry.id) })}>Delete</button>
                           </div>
                         ) : null}
                       </div>
@@ -725,15 +734,14 @@ function UpgradePanel(props: {
         );
       })}
       {editing ? (
-        <form class="upgrade-editor" onSubmit={(event) => { event.preventDefault(); props.onCloseTooltip(); void addItem(query); }}>
+        <form class="upgrade-editor" onSubmit={(event) => { event.preventDefault(); props.onCloseTooltip(); addItem(query); }}>
           <label>Add item by ID, URL, or name<input value={query} onInput={(event) => setQuery((event.target as HTMLInputElement).value)} /></label>
           <button type="submit">Add item</button>
           <label>New tier<input value={tierName} onInput={(event) => setTierName((event.target as HTMLInputElement).value)} /></label>
           <button type="button" onClick={() => {
             if (!tierName.trim()) return;
-            const tiersNext = [...props.list.tiers, { id: `tier-${Date.now()}`, label: tierName.trim(), order: props.list.tiers.length + 1 }];
-            const entriesOrder = props.list.entries.map((entry) => ({ id: entry.id, tierId: entry.tierId, rank: entry.rank }));
-            void api<{ list: UpgradeList }>(`/api/characters/${props.detail.id}/upgrades/order`, { method: "PUT", body: JSON.stringify({ revision: props.list.revision, tiers: tiersNext, entries: entriesOrder }) }).then((result) => { props.onChange(result.list); setTierName(""); });
+            props.onChange({ ...props.list, revision: props.list.revision + 1, tiers: [...props.list.tiers, { id: `tier-${Date.now()}`, label: tierName.trim(), order: props.list.tiers.length + 1 }] });
+            setTierName("");
           }}>Create tier</button>
         </form>
       ) : null}
@@ -741,47 +749,34 @@ function UpgradePanel(props: {
   );
 }
 
-function AddCharacter(props: { onAdded: (id: string) => void }) {
-  const [name, setName] = useState("");
-  const [region, setRegion] = useState("us");
-  const [ruleset, setRuleset] = useState("");
-  const [preview, setPreview] = useState<{ displayName: string; ruleset: string | null; level: number; className: string } | null>(null);
+function AddCharacter() {
+  const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const payload = () => name.includes("worldofwarcraft.blizzard.com") ? { url: name, name, region, ruleset: ruleset || undefined } : { name, region, ruleset: ruleset || undefined };
-  const invalidUrl = () => /^https?:\/\//i.test(name.trim()) && !name.includes("worldofwarcraft.blizzard.com");
+  const [issueUrl, setIssueUrl] = useState("");
   return (
     <form class="stack" onSubmit={(event) => {
       event.preventDefault();
       setError(null);
-      if (invalidUrl()) {
+      setIssueUrl("");
+      const parsed = parseArmoryUrl(url);
+      if (!parsed) {
         setError("Invalid armory URL");
         return;
       }
-      void api<{ character: { displayName: string; ruleset: string | null; level: number; className: string }; warnings: string[] }>("/api/characters/lookup", { method: "POST", body: JSON.stringify(payload()) })
-        .then((result) => setPreview(result.character))
-        .catch((err) => setError(err instanceof Error ? err.message : "Lookup failed"));
+      const next = addCharacterIssueUrl(parsed);
+      setIssueUrl(next);
+      window.open(next, "_blank", "noopener,noreferrer");
     }}>
       <h2>Add character</h2>
-      <label>Name or armory URL<input value={name} onInput={(event) => setName((event.target as HTMLInputElement).value)} /></label>
-      <label>Region<select value={region} onChange={(event) => setRegion((event.target as HTMLSelectElement).value)}><option value="us">US</option><option value="eu">EU</option><option value="kr">KR</option><option value="tw">TW</option></select></label>
-      <label>Ruleset<input value={ruleset} onInput={(event) => setRuleset((event.target as HTMLInputElement).value)} /></label>
-      <button type="submit">Preview</button>
+      <label>Armory URL<input value={url} onInput={(event) => setUrl((event.target as HTMLInputElement).value)} /></label>
+      <button type="submit">Add character</button>
       {error ? <p role="alert">{error}</p> : null}
-      {preview ? <p>{preview.displayName} · level {preview.level} {preview.className} · {preview.ruleset ?? "ruleset unknown"}</p> : null}
-      {preview ? <button type="button" onClick={() => {
-        const mismatch = Boolean(ruleset && preview.ruleset && ruleset.toLowerCase() !== preview.ruleset);
-        if (mismatch && !confirm("Ruleset does not match. Save anyway?")) return;
-        if (invalidUrl()) {
-          setError("Invalid armory URL");
-          return;
-        }
-        void api<{ character: { id: string } }>("/api/characters", { method: "POST", body: JSON.stringify({ ...payload(), confirmRuleset: mismatch }) }).then((result) => props.onAdded(result.character.id)).catch((err) => setError(err instanceof Error ? err.message : "Save failed"));
-      }}>Save character</button> : null}
+      {issueUrl ? <p><a href={issueUrl} target="_blank" rel="noreferrer">Open GitHub issue to add this character</a></p> : null}
     </form>
   );
 }
 
-function SuffixEditor(props: { detail: CharacterDetail; onSaved: () => void }) {
+function SuffixEditor(props: { detail: CharacterDetail; onSaved: (gear: GearMap) => void }) {
   const unresolved = CANONICAL_SLOTS.filter((slot) => {
     const piece = props.detail.gear[slot];
     return piece?.variant && !piece.variant.resolvedItemKey;
@@ -800,7 +795,7 @@ function SuffixEditor(props: { detail: CharacterDetail; onSaved: () => void }) {
         return [key!.trim(), Number(value)];
       }));
       const gear = { ...props.detail.gear, [slot]: { ...piece, variant: { suffixName: suffix, rand: piece.variant?.rand ?? null, bonusIds: piece.variant?.bonusIds ?? [], resolvedItemKey: null, manualAddedStats } } };
-      void api(`/api/characters/${props.detail.id}/gear`, { method: "PUT", body: JSON.stringify({ revision: props.detail.revision, gear }) }).then(props.onSaved);
+      props.onSaved(gear);
     }}>
       <h2>Manual suffix</h2>
       <label>Slot<select value={slot} onChange={(event) => setSlot((event.target as HTMLSelectElement).value)}>{unresolved.map((entry) => <option key={entry} value={entry}>{entry}</option>)}</select></label>
@@ -814,34 +809,39 @@ function SuffixEditor(props: { detail: CharacterDetail; onSaved: () => void }) {
 function SettingsPanel(props: {
   settings: Record<string, string | number | boolean>;
   schema: SchemaEntry[];
-  revision: number;
   profiles: StatProfile[];
   characters: CharacterSummary[];
   charSettings: { revision: number; statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference: string };
   characterId: string;
   detail: CharacterDetail | null;
-  onSaved: (settings: Record<string, string | number | boolean>, revision: number) => void;
+  onSaved: (settings: Record<string, string | number | boolean>) => void;
   onChar: (value: { revision: number; statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference: string }) => void;
-  onCharEdit: () => void;
-  onSaveWeights: (characterId: string, weights: Record<string, number>) => Promise<void>;
-  onReload: () => void;
+  onSaveWeights: (characterId: string, weights: Record<string, number>) => void;
   onRefresh: () => void;
+  onReset: () => void;
+  onImport: (data: unknown) => void;
 }) {
   const sections = ["basic", "advanced"] as const;
-  const [snapshots, setSnapshots] = useState<{ id: string; source: string; capturedAt: string }[]>([]);
-  const [refreshIds, setRefreshIds] = useState("");
-  const [catalogText, setCatalogText] = useState("");
+  const [importText, setImportText] = useState("");
+  const [importError, setImportError] = useState<string | null>(null);
   const characterReady = Boolean(props.characterId && props.detail && props.detail.id === props.characterId);
   const savedWeights = useMemo(() => ({
     ...resolveProfile(props.detail?.classId ?? "generic", props.detail?.specId ?? "generic", props.charSettings.weightOverrides, props.charSettings.statProfileId, props.profiles.length ? props.profiles : listProfiles()).weights,
     ...props.charSettings.weightOverrides,
   }), [props.detail?.classId, props.detail?.specId, props.charSettings.statProfileId, props.charSettings.weightOverrides, props.charSettings.revision]);
-  useEffect(() => {
-    if (!props.characterId) return;
-    void api<{ snapshots: { id: string; source: string; capturedAt: string }[] }>(`/api/characters/${props.characterId}/snapshots`).then((result) => setSnapshots(result.snapshots)).catch(() => undefined);
-  }, [props.characterId]);
   function saveUser(key: string, value: string | number | boolean) {
-    void api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/settings", { method: "PATCH", body: JSON.stringify({ revision: props.revision, patch: { [key]: value } }) }).then((result) => props.onSaved(result.settings, result.revision));
+    props.onSaved({ ...props.settings, [key]: value });
+  }
+  function saveChar(patch: Partial<CharacterLocal>) {
+    if (!characterReady) return;
+    const next = { ...loadCharacterLocal(props.characterId), ...patch };
+    saveCharacterLocal(props.characterId, next);
+    props.onChar({
+      revision: props.charSettings.revision + 1,
+      statProfileId: next.statProfileId,
+      weightOverrides: next.weightOverrides,
+      comparisonPreference: next.comparisonPreference,
+    });
   }
   return (
     <section class="settings stack">
@@ -849,7 +849,7 @@ function SettingsPanel(props: {
       {sections.map((section) => (
         <fieldset key={section}>
           <legend>{section === "basic" ? "Basic" : "Advanced"}</legend>
-          {props.schema.filter((entry) => entry.section === section && entry.scope !== "character" && entry.key !== "defaultCharacterId").map((entry) => (
+          {props.schema.filter((entry) => entry.section === section && entry.scope !== "character").map((entry) => (
             <SettingControl key={entry.key} entry={entry} value={props.settings[entry.key]} onChange={(value) => saveUser(entry.key, value)} />
           ))}
           {section === "basic" ? (
@@ -861,66 +861,45 @@ function SettingsPanel(props: {
       ))}
       <label>Stat profile
         <select disabled={!characterReady} value={props.charSettings.statProfileId ?? ""} onChange={(event) => {
-          if (!characterReady) return;
-          const statProfileId = (event.target as HTMLSelectElement).value || null;
-          props.onCharEdit();
-          void api<{ revision: number }>(`/api/characters/${props.characterId}/settings`, { method: "PATCH", body: JSON.stringify({ revision: props.charSettings.revision, statProfileId }) }).then((result) => props.onChar({ ...props.charSettings, revision: result.revision, statProfileId }));
+          saveChar({ statProfileId: (event.target as HTMLSelectElement).value || null });
         }}>
           <option value="">Spec default</option>
           {props.profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}{profile.startingDefault ? " (starting default)" : ""}</option>)}
         </select>
       </label>
       {props.schema.filter((entry) => entry.scope === "character").map((entry) => (
-        <SettingControl key={entry.key} entry={entry} value={props.charSettings.comparisonPreference} disabled={!characterReady} onChange={(value) => {
-          if (!characterReady) return;
-          props.onCharEdit();
-          void api<{ revision: number }>(`/api/characters/${props.characterId}/settings`, { method: "PATCH", body: JSON.stringify({ revision: props.charSettings.revision, settings: { comparisonPreference: value } }) }).then((result) => props.onChar({ ...props.charSettings, revision: result.revision, comparisonPreference: String(value) }));
-        }} />
+        <SettingControl key={entry.key} entry={entry} value={props.charSettings.comparisonPreference} disabled={!characterReady} onChange={(value) => saveChar({ comparisonPreference: String(value) })} />
       ))}
-      <WeightEditor key={props.characterId} weights={savedWeights} syncKey={`${props.characterId}:${props.charSettings.revision}`} disabled={!characterReady} onEdit={props.onCharEdit} onSave={(weightOverrides) => props.onSaveWeights(props.characterId, weightOverrides)} />
+      <WeightEditor key={props.characterId} weights={savedWeights} syncKey={`${props.characterId}:${props.charSettings.revision}`} disabled={!characterReady} onSave={(weightOverrides) => props.onSaveWeights(props.characterId, weightOverrides)} />
       <label>Copy weights to
         <select disabled={!characterReady} onChange={(event) => {
           const target = (event.target as HTMLSelectElement).value;
           if (!target || !characterReady) return;
-          void api<{ revision: number }>(`/api/characters/${target}/settings`).then((current) => api(`/api/characters/${target}/settings`, { method: "PATCH", body: JSON.stringify({ revision: current.revision, weightOverrides: props.charSettings.weightOverrides, statProfileId: props.charSettings.statProfileId }) }));
+          const current = loadCharacterLocal(target);
+          saveCharacterLocal(target, { ...current, weightOverrides: props.charSettings.weightOverrides, statProfileId: props.charSettings.statProfileId });
         }}>
           <option value="">Choose a character</option>
           {props.characters.filter((character) => character.id !== props.characterId).map((character) => <option key={character.id} value={character.id}>{character.displayName}</option>)}
         </select>
       </label>
       <button type="button" disabled={!characterReady} onClick={props.onRefresh}>Refresh now</button>
-      <button type="button" disabled={!characterReady} onClick={() => void api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/settings/reset", { method: "POST", body: JSON.stringify({ revision: props.revision, scope: "user" }) }).then(async (result) => {
-        props.onSaved(result.settings, result.revision);
-        const cset = await api<{ settings: { statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference?: string }; revision: number }>(`/api/characters/${props.characterId}/settings`);
-        props.onChar({
-          revision: cset.revision,
-          statProfileId: cset.settings.statProfileId,
-          weightOverrides: cset.settings.weightOverrides ?? {},
-          comparisonPreference: cset.settings.comparisonPreference ?? "auto",
-        });
-      })}>Reset settings</button>
-      <button type="button" disabled={!characterReady} onClick={() => void fetch(`/api/characters/${props.characterId}/export`, { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("character-export.json", data))}>Export character</button>
-      <button type="button" onClick={() => void fetch("/api/export", { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("armory-export.json", data))}>Export all</button>
-      {characterReady ? <ImportBox characterId={props.characterId} revision={props.detail?.revision ?? 1} onDone={props.onReload} /> : <p>Character settings load after the character is ready.</p>}
-      <section>
-        <h2>Snapshots</h2>
-        <ul>
-          {snapshots.map((snapshot) => (
-            <li key={snapshot.id}>{snapshot.source} · {new Date(snapshot.capturedAt).toLocaleString()} <button type="button" onClick={() => props.detail && void api(`/api/characters/${props.detail.id}/snapshots/${snapshot.id}/restore`, { method: "POST", body: JSON.stringify({ revision: props.detail.revision }) }).then(props.onReload)}>Restore</button></li>
-          ))}
-        </ul>
-      </section>
+      <button type="button" onClick={props.onReset}>Reset settings</button>
       <fieldset>
-        <legend>Shared catalog</legend>
-        <label>Refresh item IDs<input value={refreshIds} onInput={(event) => setRefreshIds((event.target as HTMLInputElement).value)} /></label>
-        <button type="button" onClick={() => void api("/api/admin/items/refresh", { method: "POST", body: JSON.stringify({ itemIds: refreshIds.split(/[,\s]+/).map(Number).filter(Boolean) }) })}>Refresh shared items</button>
-        <label>Catalog JSON<textarea value={catalogText} onInput={(event) => setCatalogText((event.target as HTMLTextAreaElement).value)} /></label>
+        <legend>Advanced</legend>
+        <button type="button" onClick={() => download("armory-local.json", exportLocalData(props.characters.map((character) => character.id)))}>Export local data</button>
+        <label>Import local data<textarea value={importText} onInput={(event) => setImportText((event.target as HTMLTextAreaElement).value)} /></label>
         <button type="button" onClick={() => {
-          const parsed = JSON.parse(catalogText || "{}") as { dungeons?: unknown[]; drops?: unknown[] };
-          if (!confirm(`Save catalog with ${parsed.dungeons?.length ?? 0} dungeons and ${parsed.drops?.length ?? 0} drops?`)) return;
-          void api("/api/admin/catalog", { method: "PUT", body: JSON.stringify(parsed) });
-        }}>Save catalog</button>
+          try {
+            props.onImport(JSON.parse(importText));
+            setImportError(null);
+            setImportText("");
+          } catch (error) {
+            setImportError(error instanceof Error ? error.message : "Import failed");
+          }
+        }}>Import local data</button>
+        {importError ? <p role="alert">{importError}</p> : null}
       </fieldset>
+      {characterReady ? null : <p>Character settings load after the character is ready.</p>}
     </section>
   );
 }
@@ -950,7 +929,7 @@ function SettingControl(props: { entry: { key: string; type: string; label: stri
   return <label>{props.entry.label}<input type="text" disabled={props.disabled} value={String(props.value ?? "")} onChange={(event) => props.onChange((event.target as HTMLInputElement).value)} /></label>;
 }
 
-function WeightEditor(props: { weights: Record<string, number>; syncKey: string; disabled?: boolean; onEdit?: () => void; onSave: (weights: Record<string, number>) => Promise<void> }) {
+function WeightEditor(props: { weights: Record<string, number>; syncKey: string; disabled?: boolean; onSave: (weights: Record<string, number>) => void }) {
   const [weights, setWeights] = useState(props.weights);
   const dirty = useRef(false);
   const characterKey = props.syncKey.split(":")[0];
@@ -972,33 +951,14 @@ function WeightEditor(props: { weights: Record<string, number>; syncKey: string;
         <label key={stat.id}>{stat.label}
           <input type="number" step="0.01" disabled={props.disabled} value={String(weights[stat.id] ?? 0)} onInput={(event) => {
             dirty.current = true;
-            props.onEdit?.();
             setWeights({ ...weights, [stat.id]: Number((event.target as HTMLInputElement).value) });
           }} />
         </label>
       ))}
       <button type="button" disabled={props.disabled} onClick={() => {
         dirty.current = false;
-        void props.onSave(weights);
+        props.onSave(weights);
       }}>Save weights</button>
     </fieldset>
-  );
-}
-
-function ImportBox(props: { characterId: string; revision: number; onDone: () => void }) {
-  const [content, setContent] = useState("");
-  const [preview, setPreview] = useState<string>("");
-  const [ready, setReady] = useState(false);
-  const format = content.trim().startsWith("{") ? "json" : "ids";
-  return (
-    <div>
-      <label>Import JSON or item IDs<textarea value={content} onInput={(event) => { setContent((event.target as HTMLTextAreaElement).value); setReady(false); }} /></label>
-      <button type="button" onClick={() => void api<{ warnings: string[]; errors: { message: string }[]; detectedSlots: string[] }>("/api/import/preview", { method: "POST", body: JSON.stringify({ characterId: props.characterId, format, content }) }).then((result) => { setPreview(`${result.detectedSlots.join(", ")} ${result.warnings.join("; ")} ${result.errors.map((error) => error.message).join("; ")}`); setReady(result.errors.length === 0); })}>Preview import</button>
-      <button type="button" disabled={!ready} onClick={() => {
-        if (!confirm("Replace this character's gear with the preview?")) return;
-        void api("/api/import/commit", { method: "POST", body: JSON.stringify({ characterId: props.characterId, revision: props.revision, format, content, confirmIncompatible: true }) }).then(props.onDone);
-      }}>Save import</button>
-      {preview ? <p>{preview}</p> : null}
-    </div>
   );
 }

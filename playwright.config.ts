@@ -7,12 +7,12 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   use: {
-    baseURL: "http://127.0.0.1:8791",
+    baseURL: "http://127.0.0.1:8791/wow-forever-armory/",
     trace: "off",
   },
   webServer: {
     command: "node scripts/e2e-server.mjs",
-    url: "http://127.0.0.1:8791/api/health",
+    url: "http://127.0.0.1:8791/wow-forever-armory/",
     reuseExistingServer: false,
     timeout: 120000,
   },

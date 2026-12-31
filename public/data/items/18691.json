@@ -1,0 +1,52 @@
+{
+  "id": 18691,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Dark Advisor's Pendant",
+  "quality": 3,
+  "icon": "inv_jewelry_necklace_06",
+  "itemLevel": 61,
+  "requiredLevel": 56,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "NECK",
+  "allowedSlots": [
+    "neck"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "stamina": 9,
+    "intellect": 8,
+    "shadowDamage": 20
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage done by Shadow spells and effects by up to 20."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": null,
+  "sellPriceCopper": 20891,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Vectus",
+      "dropChance": 3.5
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=18691",
+    "fetchedAt": "2026-12-31T00:59:00.201Z"
+  },
+  "warnings": []
+}

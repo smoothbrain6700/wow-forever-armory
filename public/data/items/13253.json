@@ -1,0 +1,52 @@
+{
+  "id": 13253,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Hands of Power",
+  "quality": 3,
+  "icon": "inv_gauntlets_14",
+  "itemLevel": 60,
+  "requiredLevel": 55,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "HAND",
+  "allowedSlots": [
+    "hands"
+  ],
+  "itemClass": "Armor",
+  "subclass": "Cloth",
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 53,
+  "stats": {
+    "intellect": 9,
+    "spirit": 8,
+    "spellDamage": 23
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 23 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 30,
+  "sellPriceCopper": 9948,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Quartermaster Zigris",
+      "dropChance": 10.06
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=13253",
+    "fetchedAt": "2026-12-31T00:58:59.721Z"
+  },
+  "warnings": []
+}

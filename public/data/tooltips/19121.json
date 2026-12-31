@@ -1,0 +1,7 @@
+{
+  "name": "Deep Woodlands Cloak",
+  "quality": 3,
+  "icon": "inv_misc_cape_17",
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Deep Woodlands Cloak</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Item Level <!--ilvl-->51</span><!--bo--><br>Binds when picked up<!--ue--><!--ue--><table width=\"100%\"><tr><td>Back</td></tr></table><!--rf--><span><!--amr-->37 Armor</span><br><span><!--stat7-->+6 Stamina</span><br><span><!--stat5-->+9 Intellect</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><span class=\"q2\">Equip: Increases damage and healing done by magical spells and effects by up to <span><!--rtg41-->12</span>.</span><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Sell Price: <span class=\"moneysilver\">85</span> <span class=\"moneycopper\">85</span></div></td></tr></table><!--i?19121:1:60:46-->",
+  "spells": []
+}

@@ -1,0 +1,53 @@
+{
+  "id": 16704,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Dreadmist Sandals",
+  "quality": 3,
+  "icon": "inv_boots_05",
+  "itemLevel": 59,
+  "requiredLevel": 54,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "FEET",
+  "allowedSlots": [
+    "feet"
+  ],
+  "itemClass": "Armor",
+  "subclass": "Cloth",
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 58,
+  "stats": {
+    "stamina": 17,
+    "intellect": 7,
+    "spirit": 10,
+    "spellDamage": 9
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 9 ."
+    }
+  ],
+  "setId": 183,
+  "durabilityMax": 40,
+  "sellPriceCopper": 14211,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Baroness Anastari",
+      "dropChance": 15.75
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=16704",
+    "fetchedAt": "2026-12-31T00:58:58.445Z"
+  },
+  "warnings": []
+}

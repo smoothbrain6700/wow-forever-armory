@@ -1,0 +1,51 @@
+{
+  "id": 287036,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Satyr's Touch",
+  "quality": 3,
+  "icon": "inv_wand_07",
+  "itemLevel": 59,
+  "requiredLevel": 54,
+  "binding": "Binds when equipped",
+  "unique": null,
+  "inventoryType": "RANGEDRIGHT",
+  "allowedSlots": [
+    "ranged"
+  ],
+  "itemClass": "Weapon",
+  "subclass": "Wand",
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "stamina": 9,
+    "hit": 0.5
+  },
+  "weapon": {
+    "minDamage": 77,
+    "maxDamage": 145,
+    "school": "Physical",
+    "speed": 1.9,
+    "dps": 58.42
+  },
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Improves your chance to hit by 0.5%."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 65,
+  "sellPriceCopper": 34634,
+  "description": null,
+  "sources": [],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=287036",
+    "fetchedAt": "2026-12-31T00:58:59.400Z"
+  },
+  "warnings": []
+}

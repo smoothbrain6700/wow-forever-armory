@@ -1,0 +1,57 @@
+{
+  "id": 22408,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Ritssyn's Wand of Bad Mojo",
+  "quality": 3,
+  "icon": "inv_wand_07",
+  "itemLevel": 63,
+  "requiredLevel": 58,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "RANGEDRIGHT",
+  "allowedSlots": [
+    "ranged"
+  ],
+  "itemClass": "Weapon",
+  "subclass": "Wand",
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "stamina": 5,
+    "spellDamage": 11
+  },
+  "weapon": {
+    "minDamage": 58,
+    "maxDamage": 108,
+    "school": "Shadow",
+    "speed": 1.3,
+    "dps": 63.85
+  },
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 11 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 65,
+  "sellPriceCopper": 43186,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Baron Rivendare",
+      "dropChance": 16.78
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=22408",
+    "fetchedAt": "2026-12-31T00:59:01.794Z"
+  },
+  "warnings": []
+}

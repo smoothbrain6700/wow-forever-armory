@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { compare } from "../../src/shared/domain/compare";
-import type { CharacterDetail, ItemDef, ItemSet, StatProfile } from "../../src/shared/types";
+import type { ItemDef, ItemSet, StatProfile } from "../../src/shared/types";
+import setsFile from "../../data/sets.json" with { type: "json" };
+import profilesFile from "../../data/stat-profiles.json" with { type: "json" };
 
 async function openArmory(page: import("@playwright/test").Page) {
-  await page.goto("/");
+  await page.goto("./");
   const switcher = page.getByLabel("Character switcher");
   await expect(switcher).toBeVisible();
   await expect(switcher.locator("option").first()).toHaveText("Smooth Pain");
@@ -19,7 +22,7 @@ async function openUpgrades(page: import("@playwright/test").Page) {
 }
 
 test("opens straight to Smooth Pain with no access key screen", async ({ page, isMobile }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByLabel("Access key")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Admin keys" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
@@ -27,8 +30,10 @@ test("opens straight to Smooth Pain with no access key screen", async ({ page, i
   await expect(switcher).toBeVisible();
   await expect(switcher.locator("option").first()).toHaveText("Smooth Pain");
   await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
-  expect(page.url()).toContain("#/c/");
+  expect(page.url()).toContain("/wow-forever-armory/");
+  expect(page.url()).toContain("#/c/us-smooth-pain");
   if (isMobile) {
+    expect(page.viewportSize()).toEqual({ width: 390, height: 844 });
     const box = await switcher.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     expect(box?.width ?? 0).toBeGreaterThan(300);
@@ -37,61 +42,38 @@ test("opens straight to Smooth Pain with no access key screen", async ({ page, i
   }
 });
 
-test("adding a character puts it in the dropdown", async ({ page }) => {
+test("the character dropdown lists published characters", async ({ page }) => {
   await openArmory(page);
-  await page.evaluate(async () => {
-    const listed = await fetch("/api/characters", { credentials: "same-origin" });
-    const characters = ((await listed.json()) as { characters: { id: string }[] }).characters;
-    for (const character of characters.slice(1)) {
-      const detail = await fetch(`/api/characters/${character.id}`, { credentials: "same-origin" });
-      const revision = ((await detail.json()) as { character: { revision: number } }).character.revision;
-      await fetch(`/api/characters/${character.id}`, {
-        method: "DELETE",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ revision }),
-      });
-    }
-  });
-  await page.reload();
-  await openArmory(page);
-  await page.getByLabel("Name or armory URL").fill("Shield Wall");
-  await page.getByRole("button", { name: "Preview" }).click();
-  await expect(page.getByRole("button", { name: "Save character" })).toBeVisible();
-  await page.getByRole("button", { name: "Save character" }).click();
   const switcher = page.getByLabel("Character switcher");
   await expect(switcher.locator("option")).toHaveCount(2);
-  const smooth = await switcher.locator("option").first().getAttribute("value");
-  await expect(switcher).not.toHaveValue(smooth!);
-  const selected = await switcher.inputValue();
-  expect(selected).toBeTruthy();
-  expect(selected).not.toBe(smooth);
-  await page.getByLabel("Rename").fill("Shield Wall");
-  await page.getByRole("button", { name: "Save name" }).click();
   await expect(switcher.locator("option", { hasText: "Shield Wall" })).toHaveCount(1);
-  await switcher.selectOption({ label: "Smooth Pain" });
-  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
   await switcher.selectOption({ label: "Shield Wall" });
   await expect(page.getByRole("heading", { name: "Shield Wall" })).toBeVisible();
-  await expect(page.getByLabel("Rename")).toHaveValue("Shield Wall");
+  await expect(page).toHaveURL(/#\/c\/us-shield-wall$/);
+  await page.getByLabel("Rename").fill("Shield Wall Local");
+  await page.getByRole("button", { name: "Save name" }).click();
+  await expect(page.getByRole("heading", { name: "Shield Wall Local" })).toBeVisible();
+  await expect(switcher.locator("option", { hasText: "Shield Wall Local" })).toHaveCount(1);
+  await switcher.selectOption({ label: "Smooth Pain" });
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await switcher.selectOption({ label: "Shield Wall Local" });
+  await expect(page.getByRole("heading", { name: "Shield Wall Local" })).toBeVisible();
+  await expect(page.getByLabel("Rename")).toHaveValue("Shield Wall Local");
 });
 
 test("a character link opens that character and the last pick is remembered", async ({ page }) => {
   await openArmory(page);
-  const created = await page.getByLabel("Character switcher").locator("option", { hasText: "Shield Wall" }).getAttribute("value");
-  expect(created).toBeTruthy();
-  await page.goto(`/#/c/${created}`);
+  await page.goto("./#/c/us-shield-wall");
   await expect(page.getByRole("heading", { name: "Shield Wall" })).toBeVisible();
-  await expect(page.getByLabel("Character switcher")).toHaveValue(created!);
-  await page.goto("/");
+  await expect(page.getByLabel("Character switcher")).toHaveValue("us-shield-wall");
+  await page.goto("./");
   await expect(page.getByRole("heading", { name: "Shield Wall" })).toBeVisible();
-  await expect(page.getByLabel("Character switcher")).toHaveValue(created!);
-  const smooth = await page.getByLabel("Character switcher").locator("option").first().getAttribute("value");
-  await page.getByLabel("Character switcher").selectOption(smooth!);
+  await expect(page.getByLabel("Character switcher")).toHaveValue("us-shield-wall");
+  await page.getByLabel("Character switcher").selectOption("us-smooth-pain");
   await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
 });
 
-test("admin sees Smooth Pain paperdoll, header, and upgrades", async ({ page }) => {
+test("Smooth Pain paperdoll, header, and upgrades", async ({ page }) => {
   await openArmory(page);
   await expect(page.getByText("Level 60 Female Troll")).toBeVisible();
   await expect(page.getByText("Warlock", { exact: true })).toBeVisible();
@@ -107,7 +89,6 @@ test("admin sees Smooth Pain paperdoll, header, and upgrades", async ({ page }) 
   await expect(page.getByText("Skyshroud Leggings")).toBeVisible();
   await expect(page.getByText("Balnazzar")).toBeVisible();
   await expect(page.getByText("Book of the Dead")).toBeVisible();
-  await expect(page.getByText("Skyshroud Leggings")).toBeVisible();
   expect(await page.locator(".upgrade").count()).toBeGreaterThanOrEqual(18);
 });
 
@@ -222,7 +203,7 @@ test("stat weights persist, survive another setting, and reset", async ({ page }
 test("a malformed hash does not break the armory", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/#invite=%E0%A4%A");
+  await page.goto("./#invite=%E0%A4%A");
   await expect(page.getByLabel("Character switcher")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
   expect(errors).toEqual([]);
@@ -285,9 +266,9 @@ async function expectTooltipBeside(page: import("@playwright/test").Page, item: 
 
 test("every equipped and upgrade tooltip stays inside the viewport", async ({ page, isMobile }) => {
   test.skip(Boolean(isMobile), "desktop tooltip placement");
-  test.setTimeout(180000);
+  test.setTimeout(300000);
   await openArmory(page);
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 861, height: 700 }]) {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 861, height: 700 }, { width: 1280, height: 720 }, { width: 1440, height: 600 }]) {
     await page.setViewportSize(viewport);
     await page.getByRole("button", { name: "Armory" }).click();
     const equipped = page.locator(".paperdoll button.slot");
@@ -329,127 +310,49 @@ test("settings checkboxes stay beside their labels", async ({ page }) => {
   expect(Math.abs((box!.y + box!.height / 2) - (labelBox!.y + labelBox!.height / 2))).toBeLessThan(8);
 });
 
-test("weight saves stay ordered when leaving settings immediately", async ({ page }) => {
+test("saved weights stay after leaving settings immediately", async ({ page }) => {
   await openArmory(page);
-  let release: (() => void) | undefined;
-  let held = false;
-  await page.route("**/api/characters/*/settings", async (route) => {
-    if (route.request().method() === "PATCH" && !held) {
-      held = true;
-      await new Promise<void>((resolve) => { release = resolve; });
-    }
-    await route.continue();
-  });
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByLabel("Stamina").fill("9");
   await page.getByRole("button", { name: "Save weights" }).click();
   await page.getByRole("button", { name: "Armory" }).click();
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByLabel("Stamina")).toHaveValue("9");
-  await page.getByLabel("Stamina").fill("8");
-  release?.();
-  await page.waitForTimeout(300);
-  await expect(page.getByLabel("Stamina")).toHaveValue("8");
-  await page.getByRole("button", { name: "Save weights" }).click();
-  await expect(page.getByLabel("Stamina")).toHaveValue("8");
-  await page.getByRole("button", { name: "Armory" }).click();
-  await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByLabel("Stamina")).toHaveValue("8");
 });
 
-test("a data-only stat profile appears in settings", async ({ page }) => {
+test("the selected stat profile changes upgrade scores", async ({ page }) => {
   await openArmory(page);
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByLabel("Stat profile")).toBeEnabled();
-  await expect(page.getByLabel("Stat profile")).toContainText("Affliction probe");
-  if (await page.getByLabel("Stat profile").inputValue()) {
-    const cleared = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
-    await page.getByLabel("Stat profile").selectOption("");
-    expect((await cleared).status()).toBe(200);
-  }
-  await page.getByRole("button", { name: "Reset settings" }).click();
-  await expect(page.getByLabel("Stamina")).toHaveValue("0.25");
-  const profileSaved = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
-  await page.getByLabel("Stat profile").selectOption("warlock-affliction-probe");
-  expect((await profileSaved).status()).toBe(200);
-  await expect(page.getByLabel("Stat profile")).toHaveValue("warlock-affliction-probe");
-  const id = await page.getByLabel("Character switcher").inputValue();
-  const packed = await (await page.request.get(`/api/characters/${id}`)).json() as { character: CharacterDetail; items: Record<string, ItemDef>; sets: ItemSet[] };
-  const candidate = ((await (await page.request.get("/api/items/13170")).json()) as { item: ItemDef }).item;
-  const profiles = ((await (await page.request.get("/api/profiles")).json()) as { profiles: StatProfile[] }).profiles;
-  const probe = profiles.find((profile) => profile.id === "warlock-affliction-probe");
-  expect(probe?.weights.stamina).toBe(50);
+  await page.getByLabel("Stat profile").selectOption("warlock-affliction");
+  const packed = await (await page.request.get("./data/characters/us-smooth-pain.json")).json() as { character: { gear: Record<string, unknown>; classId: string; level: number; faction: string }; gear: Record<string, unknown> };
+  const items = await (await page.request.get("./data/items.json")).json() as Record<string, ItemDef>;
+  const candidate = items["13170"]!;
+  const profile = (profilesFile.profiles as unknown as StatProfile[]).find((entry) => entry.id === "warlock-affliction");
   const expected = compare(candidate, {
-    gear: packed.character.gear,
-    items: { ...packed.items, "13170": candidate },
-    sets: packed.sets,
-    weights: probe!.weights,
+    gear: packed.gear as never,
+    items,
+    sets: setsFile.sets as unknown as ItemSet[],
+    weights: profile!.weights,
     classId: packed.character.classId,
     level: packed.character.level,
-    faction: packed.character.character.faction,
+    faction: packed.character.faction,
     options: { includeSets: true, includeEnchants: false },
   }).scoreDelta;
-  const wrong = compare(candidate, {
-    gear: packed.character.gear,
-    items: { ...packed.items, "13170": candidate },
-    sets: packed.sets,
-    weights: { ...probe!.weights, stamina: 1 },
-    classId: packed.character.classId,
-    level: packed.character.level,
-    faction: packed.character.character.faction,
-    options: { includeSets: true, includeEnchants: false },
-  }).scoreDelta;
-  expect(expected).not.toBe(wrong);
   await page.getByRole("button", { name: "Armory" }).click();
   await openUpgrades(page);
   const row = page.locator(".upgrade").filter({ hasText: "Skyshroud Leggings" });
   const label = `Score ${expected > 0 ? "+" : "−"}${Math.abs(expected)}`;
   await expect(row.getByText(label, { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByLabel("Stat profile")).toBeEnabled();
-  const profileCleared = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
-  await page.getByLabel("Stat profile").selectOption("");
-  expect((await profileCleared).status()).toBe(200);
-  await page.getByRole("button", { name: "Reset settings" }).click();
-  await expect(page.getByLabel("Stamina")).toHaveValue("0.25");
-});
-
-test("a stale settings reload does not overwrite a newer weight save", async ({ page }) => {
-  await openArmory(page);
-  let release: (() => void) | undefined;
-  let held = false;
-  await page.route("**/api/characters/*/settings", async (route) => {
-    if (route.request().method() === "GET" && !held) {
-      held = true;
-      await new Promise<void>((resolve) => { release = resolve; });
-    }
-    await route.continue();
-  });
-  await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByLabel("Stamina")).toBeEnabled();
-  await page.getByLabel("Stamina").fill("71");
-  const saved = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
-  await page.getByRole("button", { name: "Save weights" }).click();
-  expect((await saved).status()).toBe(200);
-  release?.();
-  await expect(page.getByLabel("Stamina")).toHaveValue("71");
-  await page.getByLabel("Stamina").fill("72");
-  const again = page.waitForResponse((response) => response.url().includes("/settings") && response.request().method() === "PATCH");
-  await page.getByRole("button", { name: "Save weights" }).click();
-  expect((await again).status()).toBe(200);
-  await expect(page.getByLabel("Stamina")).toHaveValue("72");
-  await page.getByRole("button", { name: "Reset settings" }).click();
-  await expect(page.getByLabel("Stamina")).not.toHaveValue("72");
 });
 
 test("character settings stay disabled until the character loads", async ({ page }) => {
   await openArmory(page);
-  await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByLabel("Stat profile")).toBeEnabled();
-  await page.route("**/api/characters/*", async (route) => {
-    if (route.request().method() === "GET") await new Promise((resolve) => setTimeout(resolve, 1200));
+  await page.route("**/data/characters/us-*.json", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
     await route.continue();
   });
+  await page.goto("./#/settings/us-smooth-pain");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expect(page.getByLabel("Stat profile")).toBeDisabled();
@@ -462,39 +365,17 @@ test("character settings stay disabled until the character loads", async ({ page
 
 test("reloading settings keeps the selected character", async ({ page }) => {
   await openArmory(page);
-  const created = await page.evaluate(async () => {
-    const listed = await fetch("/api/characters", { credentials: "same-origin" });
-    const existing = ((await listed.json()) as { characters: { id: string; displayName: string }[] }).characters.find((character) => character.displayName === "Shield Wall");
-    if (existing) return existing.id;
-    const response = await fetch("/api/characters", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: "Shield Wall", region: "us" }),
-    });
-    const body = await response.json() as { character: { id: string; revision: number } };
-    await fetch(`/api/characters/${body.character.id}`, {
-      method: "PATCH",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ revision: body.character.revision, displayName: "Shield Wall" }),
-    });
-    return body.character.id;
-  });
-  await page.reload();
-  await page.getByLabel("Character switcher").selectOption(created);
-  await expect(page.getByLabel("Character switcher")).toHaveValue(created);
+  await page.getByLabel("Character switcher").selectOption("us-shield-wall");
   await expect(page.getByRole("heading", { name: "Shield Wall" })).toBeVisible();
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-  expect(page.url()).toContain(`#/settings/${created}`);
+  expect(page.url()).toContain("#/settings/us-shield-wall");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-  await expect(page.getByLabel("Character switcher")).toHaveValue(created);
-  const smooth = await page.getByLabel("Character switcher").locator("option").first().getAttribute("value");
-  await page.getByLabel("Character switcher").selectOption(smooth!);
+  await expect(page.getByLabel("Character switcher")).toHaveValue("us-shield-wall");
+  await page.getByLabel("Character switcher").selectOption("us-smooth-pain");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-  await expect(page.getByLabel("Character switcher")).toHaveValue(smooth!);
+  await expect(page.getByLabel("Character switcher")).toHaveValue("us-smooth-pain");
 });
 
 test("a bottom-edge tooltip stays next to the item", async ({ page, isMobile }) => {
@@ -533,87 +414,71 @@ async function expectTooltipInViewport(page: import("@playwright/test").Page, la
 test("unsaved weights do not carry over to another character", async ({ page }) => {
   await openArmory(page);
   const switcher = page.getByLabel("Character switcher");
-  if (await switcher.locator("option").count() < 2) {
-    await page.getByLabel("Name or armory URL").fill("Shield Wall");
-    await page.getByRole("button", { name: "Preview" }).click();
-    await page.getByRole("button", { name: "Save character" }).click();
-    await expect(switcher.locator("option")).toHaveCount(2);
-  }
-  const smooth = await switcher.locator("option").first().getAttribute("value");
-  const other = await switcher.locator("option").nth(1).getAttribute("value");
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.evaluate(async (id) => {
-    const current = await fetch(`/api/characters/${id}/settings`, { credentials: "same-origin" });
-    const revision = ((await current.json()) as { revision: number }).revision;
-    const saved = await fetch(`/api/characters/${id}/settings`, {
-      method: "PATCH",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ revision, weightOverrides: { stamina: 5 } }),
-    });
-    if (!saved.ok) throw new Error(`Could not seed weights: ${saved.status}`);
-  }, other!);
-  await switcher.selectOption(smooth!);
+  await page.evaluate(() => {
+    localStorage.setItem("wfa:character:us-shield-wall", JSON.stringify({ statProfileId: null, weightOverrides: { stamina: 5 }, comparisonPreference: "auto" }));
+  });
+  await switcher.selectOption("us-smooth-pain");
   await expect(page.getByLabel("Stamina")).toBeVisible();
   await page.getByLabel("Stamina").fill("99");
-  await switcher.selectOption(other!);
-  await expect(page).toHaveURL(new RegExp(`#/settings/${other}$`));
+  await switcher.selectOption("us-shield-wall");
+  await expect(page).toHaveURL(/#\/settings\/us-shield-wall$/);
   await expect(page.getByLabel("Stamina")).toHaveValue("5");
   await page.getByRole("button", { name: "Save weights" }).click();
-  const saved = await page.evaluate(async (id) => {
-    const response = await fetch(`/api/characters/${id}/settings`, { credentials: "same-origin" });
-    return ((await response.json()) as { settings: { weightOverrides: Record<string, number> } }).settings.weightOverrides;
-  }, other!);
-  expect(saved.stamina).toBe(5);
-  const smoothSaved = await page.evaluate(async (id) => {
-    const response = await fetch(`/api/characters/${id}/settings`, { credentials: "same-origin" });
-    return ((await response.json()) as { settings: { weightOverrides: Record<string, number> } }).settings.weightOverrides;
-  }, smooth!);
-  expect(smoothSaved.stamina).not.toBe(99);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("wfa:character:us-shield-wall") || "{}") as { weightOverrides: Record<string, number> });
+  expect(saved.weightOverrides.stamina).toBe(5);
+  const smoothSaved = await page.evaluate(() => JSON.parse(localStorage.getItem("wfa:character:us-smooth-pain") || "{}") as { weightOverrides?: Record<string, number> });
+  expect(smoothSaved.weightOverrides?.stamina).not.toBe(99);
 });
 
 test("an invalid character link falls back quietly", async ({ page }) => {
-  await page.goto("/#/c/-");
+  await page.goto("./#/c/-");
   await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   await expect(page.getByText("Character not found")).toHaveCount(0);
-  await expect(page.getByText("The server could not complete the request")).toHaveCount(0);
-  const smooth = await page.getByLabel("Character switcher").locator("option").first().getAttribute("value");
-  await expect(page).toHaveURL(new RegExp(`#/c/${smooth}$`));
-  await page.goto(`/#/c/${smooth}ffff`);
+  await expect(page).toHaveURL(/#\/c\/us-smooth-pain$/);
+  await page.goto("./#/c/us-smooth-painffff");
   await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
-  await expect(page).not.toHaveURL(new RegExp(`${smooth}ffff`));
-  await expect(page).toHaveURL(/#\/c\/[0-9a-f-]{36}$/);
+  await expect(page).not.toHaveURL(/us-smooth-painffff/);
+  await expect(page).toHaveURL(/#\/c\/us-smooth-pain$/);
 });
 
 test("Back returns to the previous dropdown character", async ({ page }) => {
   await openArmory(page);
   const switcher = page.getByLabel("Character switcher");
-  if (await switcher.locator("option").count() < 2) {
-    await page.getByLabel("Name or armory URL").fill("Shield Wall");
-    await page.getByRole("button", { name: "Preview" }).click();
-    await page.getByRole("button", { name: "Save character" }).click();
-    await expect(switcher.locator("option")).toHaveCount(2);
-  }
-  const smooth = await switcher.locator("option").first().getAttribute("value");
-  await switcher.selectOption(smooth!);
-  await expect(page).toHaveURL(new RegExp(`#/c/${smooth}$`));
+  await switcher.selectOption("us-smooth-pain");
+  await expect(page).toHaveURL(/#\/c\/us-smooth-pain$/);
   await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
-  const other = await switcher.locator("option").nth(1).getAttribute("value");
-  await switcher.selectOption(other!);
-  await expect(page).toHaveURL(new RegExp(`#/c/${other}$`));
-  await expect(switcher).toHaveValue(other!);
+  await switcher.selectOption("us-shield-wall");
+  await expect(page).toHaveURL(/#\/c\/us-shield-wall$/);
+  await expect(switcher).toHaveValue("us-shield-wall");
   await page.goBack();
-  await expect(page).toHaveURL(new RegExp(`#/c/${smooth}$`));
-  await expect(switcher).toHaveValue(smooth!);
+  await expect(page).toHaveURL(/#\/c\/us-smooth-pain$/);
+  await expect(switcher).toHaveValue("us-smooth-pain");
   await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
 });
 
 test("a non-Blizzard URL shows Invalid armory URL", async ({ page }) => {
   await openArmory(page);
-  await page.getByLabel("Name or armory URL").fill("https://example.com/not-an-armory");
-  await page.getByRole("button", { name: "Preview" }).click();
+  await page.getByLabel("Armory URL").fill("https://example.com/not-an-armory");
+  await page.getByRole("button", { name: "Add character" }).click();
   await expect(page.getByRole("alert")).toHaveText("Invalid armory URL");
+});
+
+test("a valid armory URL opens a prefilled GitHub issue link", async ({ page }) => {
+  await openArmory(page);
+  await page.evaluate(() => {
+    window.open = () => null;
+  });
+  await page.getByLabel("Armory URL").fill("https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/shield-wall");
+  await page.getByRole("button", { name: "Add character" }).click();
+  const link = page.getByRole("link", { name: "Open GitHub issue to add this character" });
+  await expect(link).toBeVisible();
+  const href = await link.getAttribute("href");
+  expect(href).toContain("https://github.com/smoothbrain6700/wow-forever-armory/issues/new?");
+  expect(href).toContain("title=Add+character%3A+Shield+Wall");
+  expect(href).toContain("labels=add-character");
+  expect(decodeURIComponent(href || "")).toContain("https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/shield-wall");
 });
 
 test("an open item sheet does not block adding an upgrade", async ({ page, isMobile }) => {
@@ -629,7 +494,7 @@ test("an open item sheet does not block adding an upgrade", async ({ page, isMob
   await expect(page.getByRole("button", { name: "Crimson Felt Hat" })).toBeVisible();
 });
 
-test("upgrade edits persist across a fresh session", async ({ page, browser }) => {
+test("upgrade edits persist in this browser", async ({ page }) => {
   await openArmory(page);
   await openUpgrades(page);
   await page.getByRole("button", { name: "Edit list" }).click();
@@ -638,12 +503,28 @@ test("upgrade edits persist across a fresh session", async ({ page, browser }) =
   await page.getByLabel("Add item by ID, URL, or name").fill("18727");
   await page.getByRole("button", { name: "Add item" }).click();
   await expect(hats).toHaveCount(before + 1);
-  const context = await browser.newContext();
-  const fresh = await context.newPage();
-  await fresh.goto("/");
-  await expect(fresh.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
-  const tab = fresh.getByRole("button", { name: "Upgrades" });
-  if (await tab.isVisible()) await tab.click();
-  await expect(fresh.getByRole("button", { name: "Crimson Felt Hat" }).first()).toBeVisible();
-  await context.close();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await openUpgrades(page);
+  await expect(page.getByRole("button", { name: "Crimson Felt Hat" })).toHaveCount(before + 1);
+});
+
+test("local data can be exported and imported", async ({ page }) => {
+  await openArmory(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByLabel("Stamina").fill("9");
+  await page.getByRole("button", { name: "Save weights" }).click();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export local data" }).click();
+  const download = await downloadPromise;
+  const file = await download.path();
+  expect(file).toBeTruthy();
+  const exported = readFileSync(file!, "utf8");
+  expect(exported).toContain("\"stamina\": 9");
+  await page.getByRole("button", { name: "Reset settings" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("0.25");
+  await page.getByLabel("Import local data").fill(exported);
+  await page.getByRole("button", { name: "Import local data" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expect(page.getByLabel("Stamina")).toHaveValue("9");
 });

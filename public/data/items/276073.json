@@ -1,0 +1,53 @@
+{
+  "id": 276073,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Band of the Damned",
+  "quality": 3,
+  "icon": "inv_jewelry_ring_17",
+  "itemLevel": 61,
+  "requiredLevel": 56,
+  "binding": "Binds when picked up",
+  "unique": "Unique-Equipped",
+  "inventoryType": "FINGER",
+  "allowedSlots": [
+    "finger1",
+    "finger2"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "intellect": 11,
+    "spirit": 6,
+    "spellDamage": 15
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 15 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": null,
+  "sellPriceCopper": 20645,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Vectus",
+      "dropChance": 3.94
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=276073",
+    "fetchedAt": "2026-12-31T00:59:00.359Z"
+  },
+  "warnings": []
+}

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { compare } from "../../src/shared/domain/compare";
 import { computeTotals, score } from "../../src/shared/domain/stats";
 import { resolveProfile, listProfiles } from "../../src/shared/domain/stat-profiles";
-import { extractInitialState, normalizeArmoryState } from "../../src/server/sources/armory-page";
+import { extractInitialState, normalizeArmoryState } from "../../src/shared/armory-page";
 import { parseWowheadTooltip } from "../../src/shared/tooltip-parser";
 import { buildTooltip } from "../../src/shared/domain/tooltip-model";
 import type { GearMap, ItemDef, ItemSet } from "../../src/shared/types";

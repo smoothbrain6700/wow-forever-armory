@@ -1,0 +1,53 @@
+{
+  "id": 18727,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Crimson Felt Hat",
+  "quality": 3,
+  "icon": "inv_helmet_51",
+  "itemLevel": 59,
+  "requiredLevel": 54,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "HEAD",
+  "allowedSlots": [
+    "head"
+  ],
+  "itemClass": "Armor",
+  "subclass": "Cloth",
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": 68,
+  "stats": {
+    "stamina": 8,
+    "intellect": 10,
+    "spirit": 10,
+    "spellDamage": 30
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 30 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 50,
+  "sellPriceCopper": 14211,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Magistrate Barthilas",
+      "dropChance": 14.54
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=18727",
+    "fetchedAt": "2026-12-31T00:58:57.000Z"
+  },
+  "warnings": []
+}

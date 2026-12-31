@@ -1,0 +1,57 @@
+{
+  "id": 13938,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Bonecreeper Stylus",
+  "quality": 3,
+  "icon": "inv_misc_bone_taurenskull_01",
+  "itemLevel": 62,
+  "requiredLevel": 57,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "RANGEDRIGHT",
+  "allowedSlots": [
+    "ranged"
+  ],
+  "itemClass": "Weapon",
+  "subclass": "Wand",
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "intellect": 5,
+    "spellDamage": 11
+  },
+  "weapon": {
+    "minDamage": 83,
+    "maxDamage": 155,
+    "school": "Arcane",
+    "speed": 1.9,
+    "dps": 62.63
+  },
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage and healing done by magical spells and effects by up to 11 ."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 65,
+  "sellPriceCopper": 41130,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Darkmaster Gandling",
+      "dropChance": 12.41
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=13938",
+    "fetchedAt": "2026-12-31T00:59:00.041Z"
+  },
+  "warnings": []
+}

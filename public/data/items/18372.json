@@ -1,0 +1,57 @@
+{
+  "id": 18372,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Blade of the New Moon",
+  "quality": 3,
+  "icon": "inv_weapon_shortblade_18",
+  "itemLevel": 62,
+  "requiredLevel": 57,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "WEAPONMAINHAND",
+  "allowedSlots": [
+    "mainHand"
+  ],
+  "itemClass": "Weapon",
+  "subclass": "Dagger",
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "stamina": 15,
+    "shadowDamage": 88
+  },
+  "weapon": {
+    "minDamage": 26,
+    "maxDamage": 50,
+    "school": "Physical",
+    "speed": 1.4,
+    "dps": 27.14
+  },
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases damage done by Shadow spells and effects by up to 88."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": 65,
+  "sellPriceCopper": 54840,
+  "description": null,
+  "sources": [
+    {
+      "type": "drop",
+      "name": "Immol'thar",
+      "dropChance": 17.4
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=18372",
+    "fetchedAt": "2026-12-31T00:59:00.837Z"
+  },
+  "warnings": []
+}

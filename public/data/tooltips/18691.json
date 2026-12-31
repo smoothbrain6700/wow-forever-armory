@@ -1,0 +1,7 @@
+{
+  "name": "Dark Advisor's Pendant",
+  "quality": 3,
+  "icon": "inv_jewelry_necklace_06",
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Dark Advisor's Pendant</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Item Level <!--ilvl-->61</span><!--bo--><br>Binds when picked up<!--ue--><!--ue--><table width=\"100%\"><tr><td>Neck</td><th><!--scstart4:-3--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><span><!--stat7-->+9 Stamina</span><br><span><!--stat5-->+8 Intellect</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td>Requires Level <!--rlvl-->56<br><!--rr--><span class=\"q2\">Equip: Increases damage done by Shadow spells and effects by up to <!--rtg88-->20.</span><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Sell Price: <span class=\"moneygold\">2</span> <span class=\"moneysilver\">8</span> <span class=\"moneycopper\">91</span></div><div class=\"whtt-extra whtt-droppedby\">Dropped by: Vectus</div><div class=\"whtt-extra whtt-dropchance\">Drop Chance: 3.50%</div></td></tr></table><!--i?18691:1:60:56-->",
+  "spells": []
+}

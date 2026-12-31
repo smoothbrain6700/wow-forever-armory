@@ -1,0 +1,43 @@
+{
+  "id": 10455,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Chained Essence of Eranikus",
+  "quality": 2,
+  "icon": "inv_stone_03",
+  "itemLevel": 60,
+  "requiredLevel": null,
+  "binding": "Binds when picked up",
+  "unique": "Unique",
+  "inventoryType": "TRINKET",
+  "allowedSlots": [
+    "trinket1",
+    "trinket2"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {},
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "use",
+      "text": "Use: Creates a cloud of poison in a 0 yard radius around the caster. Enemies inside the cloud suffer 140 Nature damage every 2 sec. Deals 2 times as much damage to Trolls. Lasts for 20 sec. (10 Min Cooldown)"
+    }
+  ],
+  "setId": null,
+  "durabilityMax": null,
+  "sellPriceCopper": 16580,
+  "description": null,
+  "sources": [],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=10455",
+    "fetchedAt": "2026-12-31T00:58:59.079Z"
+  },
+  "warnings": []
+}

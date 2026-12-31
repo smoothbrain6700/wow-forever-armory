@@ -1,0 +1,49 @@
+{
+  "id": 18467,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Royal Seal of Eldre'Thalas",
+  "quality": 3,
+  "icon": "inv_jewelry_talisman_10",
+  "itemLevel": 62,
+  "requiredLevel": null,
+  "binding": "Binds when picked up",
+  "unique": "Unique",
+  "inventoryType": "TRINKET",
+  "allowedSlots": [
+    "trinket1",
+    "trinket2"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [
+    "Warlock"
+  ],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {
+    "natureResist": 15,
+    "damageVsDemon": 18,
+    "spellDamage": 18
+  },
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "equip",
+      "text": "Equip: Increases spell damage and healing by up to 18. Grants an additional 18 spell damage against Demons."
+    }
+  ],
+  "setId": null,
+  "durabilityMax": null,
+  "sellPriceCopper": null,
+  "description": "Blessed by the Shen'dralar Ancients.",
+  "sources": [],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=18467",
+    "fetchedAt": "2026-12-31T00:59:00.679Z"
+  },
+  "warnings": []
+}
