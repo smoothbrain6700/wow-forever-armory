@@ -1,0 +1,9 @@
+{
+  "source": "Existing armory correction kept for Book of the Dead: the published source is Balnazzar, even though Wowhead Forever lists Grand Crusader Dathrohan.",
+  "items": {
+    "13353": {
+      "npcId": 10813,
+      "name": "Balnazzar"
+    }
+  }
+}

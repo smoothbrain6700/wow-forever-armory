@@ -41,9 +41,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Darkmaster Gandling",
-      "dropChance": 12.41
+      "dropChance": 12.41,
+      "url": "https://www.wowhead.com/forever/npc=1853",
+      "npcId": 1853,
+      "questId": null,
+      "objectId": null,
+      "wing": "Scholomance",
+      "zoneId": 2057,
+      "zoneName": "Scholomance",
+      "bossOrder": 15
     }
   ],
   "extraLines": [],

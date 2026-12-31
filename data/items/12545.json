@@ -39,7 +39,21 @@
   "durabilityMax": null,
   "sellPriceCopper": 19896,
   "description": null,
-  "sources": [],
+  "sources": [
+    {
+      "type": "quest",
+      "name": "The Princess Saved?",
+      "dropChance": null,
+      "url": "https://www.wowhead.com/forever/quest=4004",
+      "npcId": null,
+      "questId": 4004,
+      "objectId": null,
+      "wing": null,
+      "zoneId": 1584,
+      "zoneName": "Blackrock Depths",
+      "bossOrder": null
+    }
+  ],
   "extraLines": [],
   "randomEnchantment": false,
   "provenance": {

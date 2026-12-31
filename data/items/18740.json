@@ -37,9 +37,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Nerub'enkan",
-      "dropChance": 17.24
+      "dropChance": 17.24,
+      "url": "https://www.wowhead.com/forever/npc=10437",
+      "npcId": 10437,
+      "questId": null,
+      "objectId": null,
+      "wing": "Stratholme Undead",
+      "zoneId": 2017,
+      "zoneName": "Stratholme",
+      "bossOrder": 2
     }
   ],
   "extraLines": [],

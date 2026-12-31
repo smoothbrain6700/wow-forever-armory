@@ -1,0 +1,696 @@
+{
+  "source": "Standard clear order is the boss list on each Wowhead Forever Dungeon Journal page. A boss is included only when that NPC id also appears on the Wowhead Forever zone NPC list for the dungeon. Dire Maul, Stratholme, and Blackrock Spire zone pages are not split by wing, so wing membership comes from the journal page. Journal encounters that are not zone NPCs (Blackrock Depths: Ring of the Law, Chest of the Seven) are omitted and later journal positions are kept. Rare is set when the journal marks the boss Rare or the zone NPC classification is 2.",
+  "wings": {
+    "Dire Maul East": {
+      "journal": "https://www.wowhead.com/forever/dungeon-journal/dire-maul-east",
+      "zonePage": "https://www.wowhead.com/forever/zone=2557",
+      "bosses": [
+        {
+          "order": 1,
+          "npcId": 14354,
+          "name": "Pusillin",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 2,
+          "npcId": 14327,
+          "name": "Lethtendris",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 3,
+          "npcId": 13280,
+          "name": "Hydrospawn",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 4,
+          "npcId": 11490,
+          "name": "Zevrim Thornhoof",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 5,
+          "npcId": 11492,
+          "name": "Alzzin the Wildshaper",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 6,
+          "npcId": 16097,
+          "name": "Isalien",
+          "rare": false,
+          "classification": 1
+        }
+      ]
+    },
+    "Dire Maul West": {
+      "journal": "https://www.wowhead.com/forever/dungeon-journal/dire-maul-west",
+      "zonePage": "https://www.wowhead.com/forever/zone=2557",
+      "bosses": [
+        {
+          "order": 1,
+          "npcId": 11489,
+          "name": "Tendris Warpwood",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 2,
+          "npcId": 11487,
+          "name": "Magister Kalendris",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 3,
+          "npcId": 11488,
+          "name": "Illyanna Ravenoak",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 4,
+          "npcId": 11496,
+          "name": "Immol'thar",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 5,
+          "npcId": 11486,
+          "name": "Prince Tortheldrin",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 6,
+          "npcId": 11467,
+          "name": "Tsu'zee",
+          "rare": true,
+          "classification": 1
+        },
+        {
+          "order": 7,
+          "npcId": 14506,
+          "name": "Lord Hel'nurath",
+          "rare": false,
+          "classification": 1
+        }
+      ]
+    },
+    "Dire Maul North": {
+      "journal": "https://www.wowhead.com/forever/dungeon-journal/dire-maul-north",
+      "zonePage": "https://www.wowhead.com/forever/zone=2557",
+      "bosses": [
+        {
+          "order": 1,
+          "npcId": 14326,
+          "name": "Guard Mol'dar",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 2,
+          "npcId": 14322,
+          "name": "Stomper Kreeg",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 3,
+          "npcId": 14321,
+          "name": "Guard Fengus",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 4,
+          "npcId": 14323,
+          "name": "Guard Slip'kik",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 5,
+          "npcId": 14325,
+          "name": "Captain Kromcrush",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 6,
+          "npcId": 11501,
+          "name": "King Gordok",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 6,
+          "npcId": 14324,
+          "name": "Cho'Rush the Observer",
+          "rare": false,
+          "classification": 1
+        }
+      ]
+    },
+    "Blackrock Spire Lower": {
+      "journal": "https://www.wowhead.com/forever/dungeon-journal/lower-blackrock-spire",
+      "zonePage": "https://www.wowhead.com/forever/zone=1583",
+      "bosses": [
+        {
+          "order": 1,
+          "npcId": 9196,
+          "name": "Highlord Omokk",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 2,
+          "npcId": 9236,
+          "name": "Shadow Hunter Vosh'gajin",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 3,
+          "npcId": 9237,
+          "name": "War Master Voone",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 4,
+          "npcId": 16080,
+          "name": "Mor Grayhoof",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 5,
+          "npcId": 10596,
+          "name": "Mother Smolderweb",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 6,
+          "npcId": 10584,
+          "name": "Urok Doomhowl",
+          "rare": true,
+          "classification": 2
+        },
+        {
+          "order": 7,
+          "npcId": 9736,
+          "name": "Quartermaster Zigris",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 8,
+          "npcId": 10220,
+          "name": "Halycon",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 9,
+          "npcId": 10268,
+          "name": "Gizrul the Slavener",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 10,
+          "npcId": 9568,
+          "name": "Overlord Wyrmthalak",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 11,
+          "npcId": 9219,
+          "name": "Spirestone Butcher",
+          "rare": true,
+          "classification": 2
+        },
+        {
+          "order": 12,
+          "npcId": 9218,
+          "name": "Spirestone Battle Lord",
+          "rare": true,
+          "classification": 2
+        },
+        {
+          "order": 13,
+          "npcId": 9596,
+          "name": "Bannok Grimaxe",
+          "rare": true,
+          "classification": 2
+        },
+        {
+          "order": 14,
+          "npcId": 10376,
+          "name": "Crystal Fang",
+          "rare": true,
+          "classification": 2
+        }
+      ]
+    },
+    "Upper Blackrock Spire": {
+      "journal": "https://www.wowhead.com/forever/dungeon-journal/upper-blackrock-spire",
+      "zonePage": "https://www.wowhead.com/forever/zone=1583",
+      "bosses": [
+        {
+          "order": 1,
+          "npcId": 9816,
+          "name": "Pyroguard Emberseer",
+          "rare": false,
+          "classification": 3
+        },
+        {
+          "order": 2,
+          "npcId": 10264,
+          "name": "Solakar Flamewreath",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 3,
+          "npcId": 10899,
+          "name": "Goraluk Anvilcrack",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 4,
+          "npcId": 10429,
+          "name": "Warchief Rend Blackhand",
+          "rare": false,
+          "classification": 3
+        },
+        {
+          "order": 4,
+          "npcId": 10339,
+          "name": "Gyth",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 5,
+          "npcId": 10430,
+          "name": "The Beast",
+          "rare": false,
+          "classification": 3
+        },
+        {
+          "order": 6,
+          "npcId": 10363,
+          "name": "General Drakkisath",
+          "rare": false,
+          "classification": 3
+        },
+        {
+          "order": 7,
+          "npcId": 10509,
+          "name": "Jed Runewatcher",
+          "rare": true,
+          "classification": 2
+        }
+      ]
+    },
+    "Stratholme Live": {
+      "journal": "https://www.wowhead.com/forever/dungeon-journal/stratholme-live",
+      "zonePage": "https://www.wowhead.com/forever/zone=2017",
+      "bosses": [
+        {
+          "order": 1,
+          "npcId": 11058,
+          "name": "Ezra Grimm",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 2,
+          "npcId": 10516,
+          "name": "The Unforgiven",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 3,
+          "npcId": 11143,
+          "name": "Postmaster Malown",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 4,
+          "npcId": 10808,
+          "name": "Timmy the Cruel",
+          "rare": true,
+          "classification": 2
+        },
+        {
+          "order": 5,
+          "npcId": 11032,
+          "name": "Malor the Zealous",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 6,
+          "npcId": 10997,
+          "name": "Cannon Master Willey",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 7,
+          "npcId": 10811,
+          "name": "Archivist Galford",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 8,
+          "npcId": 10813,
+          "name": "Balnazzar",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 9,
+          "npcId": 10393,
+          "name": "Skul",
+          "rare": true,
+          "classification": 2
+        },
+        {
+          "order": 10,
+          "npcId": 10558,
+          "name": "Hearthsinger Forresten",
+          "rare": true,
+          "classification": 2
+        }
+      ]
+    },
+    "Stratholme Undead": {
+      "journal": "https://www.wowhead.com/forever/dungeon-journal/stratholme-undead",
+      "zonePage": "https://www.wowhead.com/forever/zone=2017",
+      "bosses": [
+        {
+          "order": 1,
+          "npcId": 10435,
+          "name": "Magistrate Barthilas",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 2,
+          "npcId": 10437,
+          "name": "Nerub'enkan",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 3,
+          "npcId": 10436,
+          "name": "Baroness Anastari",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 4,
+          "npcId": 10438,
+          "name": "Maleki the Pallid",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 5,
+          "npcId": 10439,
+          "name": "Ramstein the Gorger",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 6,
+          "npcId": 10440,
+          "name": "Baron Rivendare",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 7,
+          "npcId": 10809,
+          "name": "Stonespine",
+          "rare": true,
+          "classification": 2
+        }
+      ]
+    },
+    "Scholomance": {
+      "journal": "https://www.wowhead.com/forever/dungeon-journal/scholomance",
+      "zonePage": "https://www.wowhead.com/forever/zone=2057",
+      "bosses": [
+        {
+          "order": 1,
+          "npcId": 14861,
+          "name": "Blood Steward of Kirtonos",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 2,
+          "npcId": 10506,
+          "name": "Kirtonos the Herald",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 3,
+          "npcId": 10503,
+          "name": "Jandice Barov",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 4,
+          "npcId": 11622,
+          "name": "Rattlegore",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 5,
+          "npcId": 10433,
+          "name": "Marduk Blackpool",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 6,
+          "npcId": 10432,
+          "name": "Vectus",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 7,
+          "npcId": 10508,
+          "name": "Ras Frostwhisper",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 8,
+          "npcId": 16118,
+          "name": "Kormok",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 9,
+          "npcId": 10505,
+          "name": "Instructor Malicia",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 10,
+          "npcId": 11261,
+          "name": "Doctor Theolen Krastinov",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 11,
+          "npcId": 10901,
+          "name": "Lorekeeper Polkelt",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 12,
+          "npcId": 10507,
+          "name": "The Ravenian",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 13,
+          "npcId": 10504,
+          "name": "Lord Alexei Barov",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 14,
+          "npcId": 10502,
+          "name": "Lady Illucia Barov",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 15,
+          "npcId": 1853,
+          "name": "Darkmaster Gandling",
+          "rare": false,
+          "classification": 1
+        }
+      ]
+    },
+    "Blackrock Depths": {
+      "journal": "https://www.wowhead.com/forever/dungeon-journal/blackrock-depths",
+      "zonePage": "https://www.wowhead.com/forever/zone=1584",
+      "bosses": [
+        {
+          "order": 1,
+          "npcId": 9018,
+          "name": "High Interrogator Gerstahn",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 2,
+          "npcId": 9025,
+          "name": "Lord Roccor",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 3,
+          "npcId": 9319,
+          "name": "Houndmaster Grebmar",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 5,
+          "npcId": 9056,
+          "name": "Fineous Darkvire",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 6,
+          "npcId": 9024,
+          "name": "Pyromancer Loregrain",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 7,
+          "npcId": 9016,
+          "name": "Bael'Gar",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 8,
+          "npcId": 9017,
+          "name": "Lord Incendius",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 9,
+          "npcId": 9033,
+          "name": "General Angerforge",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 10,
+          "npcId": 8983,
+          "name": "Golem Lord Argelmach",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 11,
+          "npcId": 9502,
+          "name": "Phalanx",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 12,
+          "npcId": 9537,
+          "name": "Hurley Blackbreath",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 13,
+          "npcId": 9156,
+          "name": "Ambassador Flamelash",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 15,
+          "npcId": 9938,
+          "name": "Magmus",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 16,
+          "npcId": 9019,
+          "name": "Emperor Dagran Thaurissan",
+          "rare": false,
+          "classification": 1
+        },
+        {
+          "order": 17,
+          "npcId": 9041,
+          "name": "Warder Stilgiss",
+          "rare": true,
+          "classification": 1
+        },
+        {
+          "order": 17,
+          "npcId": 9042,
+          "name": "Verek",
+          "rare": true,
+          "classification": 1
+        },
+        {
+          "order": 18,
+          "npcId": 8923,
+          "name": "Panzor the Invincible",
+          "rare": true,
+          "classification": 2
+        }
+      ]
+    }
+  }
+}

@@ -41,9 +41,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
-      "name": "Grand Crusader Dathrohan",
-      "dropChance": 1.68
+      "type": "boss",
+      "name": "Balnazzar",
+      "dropChance": 1.68,
+      "url": "https://www.wowhead.com/forever/npc=10813",
+      "npcId": 10813,
+      "questId": null,
+      "objectId": null,
+      "wing": "Stratholme Live",
+      "zoneId": 2017,
+      "zoneName": "Stratholme",
+      "bossOrder": 8
     }
   ],
   "extraLines": [],

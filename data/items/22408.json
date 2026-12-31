@@ -41,9 +41,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Baron Rivendare",
-      "dropChance": 16.78
+      "dropChance": 16.78,
+      "url": "https://www.wowhead.com/forever/npc=10440",
+      "npcId": 10440,
+      "questId": null,
+      "objectId": null,
+      "wing": "Stratholme Undead",
+      "zoneId": 2017,
+      "zoneName": "Stratholme",
+      "bossOrder": 6
     }
   ],
   "extraLines": [],

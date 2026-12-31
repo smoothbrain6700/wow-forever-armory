@@ -36,9 +36,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Highlord Omokk",
-      "dropChance": 14
+      "dropChance": 14,
+      "url": "https://www.wowhead.com/forever/npc=9196",
+      "npcId": 9196,
+      "questId": null,
+      "objectId": null,
+      "wing": "Blackrock Spire Lower",
+      "zoneId": 1583,
+      "zoneName": "Blackrock Spire",
+      "bossOrder": 1
     }
   ],
   "extraLines": [],

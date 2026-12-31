@@ -37,9 +37,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Magistrate Barthilas",
-      "dropChance": 14.54
+      "dropChance": 14.54,
+      "url": "https://www.wowhead.com/forever/npc=10435",
+      "npcId": 10435,
+      "questId": null,
+      "objectId": null,
+      "wing": "Stratholme Undead",
+      "zoneId": 2017,
+      "zoneName": "Stratholme",
+      "bossOrder": 1
     }
   ],
   "extraLines": [],

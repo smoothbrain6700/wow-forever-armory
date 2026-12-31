@@ -565,6 +565,54 @@ test("upgrade edits persist in this browser", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Crimson Felt Hat" })).toHaveCount(before + 1);
 });
 
+test("priority rows show wing, boss, source, drop chance, order, and Wowhead links", async ({ page, isMobile }) => {
+  await openArmory(page);
+  await openUpgrades(page);
+  const row = page.locator(".upgrade", { hasText: "Skyshroud Leggings" });
+  await expect(row).toContainText("Blackrock Spire Lower");
+  await expect(row).toContainText("Highlord Omokk");
+  await expect(row).toContainText("Boss drop");
+  await expect(row).toContainText("14%");
+  await expect(row).toContainText("1st boss");
+  const boss = row.getByRole("link", { name: "Highlord Omokk" });
+  await expect(boss).toHaveAttribute("href", "https://www.wowhead.com/forever/npc=9196");
+  await expect(boss).toHaveAttribute("target", "_blank");
+  await expect(boss).toHaveAttribute("rel", /noopener/);
+  await expect(boss).toHaveAttribute("rel", /noreferrer/);
+
+  const questRow = page.locator(".upgrade", { hasText: "Royal Seal of Eldre'Thalas" });
+  await expect(questRow).toContainText("Quest reward");
+  await expect(questRow).toContainText("Harnessing Shadows");
+  const quest = questRow.getByRole("link", { name: "Harnessing Shadows" });
+  await expect(quest).toHaveAttribute("href", "https://www.wowhead.com/forever/quest=7502");
+  await expect(quest).toHaveAttribute("target", "_blank");
+  await expect(quest).toHaveAttribute("rel", /noreferrer/);
+
+  const book = page.locator(".upgrade", { hasText: "Book of the Dead" });
+  await expect(book).toContainText("Balnazzar");
+  await expect(book).toContainText("Stratholme Live");
+  await expect(book.getByRole("link", { name: "Balnazzar" })).toHaveAttribute("href", "https://www.wowhead.com/forever/npc=10813");
+
+  if (isMobile) {
+    await page.getByRole("button", { name: "Skyshroud Leggings" }).tap();
+    const sheet = page.getByRole("dialog", { name: "Skyshroud Leggings" });
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText("Blackrock Spire Lower");
+    await expect(sheet).toContainText("Highlord Omokk");
+    await expect(sheet).toContainText("Boss drop");
+    await expect(sheet).toContainText("14%");
+    await expect(sheet).toContainText("1st boss");
+    const sheetLink = sheet.getByRole("link", { name: "Highlord Omokk" });
+    await expect(sheetLink).toHaveAttribute("href", "https://www.wowhead.com/forever/npc=9196");
+    await expect(sheetLink).toHaveAttribute("target", "_blank");
+    await expect(sheetLink).toHaveAttribute("rel", /noopener/);
+    await page.getByRole("button", { name: "Close" }).click();
+  }
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
 test("local data can be exported and imported", async ({ page }) => {
   await openArmory(page);
   await page.getByRole("button", { name: "Settings" }).click();

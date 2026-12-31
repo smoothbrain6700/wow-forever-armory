@@ -36,9 +36,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Quartermaster Zigris",
-      "dropChance": 10.06
+      "dropChance": 10.06,
+      "url": "https://www.wowhead.com/forever/npc=9736",
+      "npcId": 9736,
+      "questId": null,
+      "objectId": null,
+      "wing": "Blackrock Spire Lower",
+      "zoneId": 1583,
+      "zoneName": "Blackrock Spire",
+      "bossOrder": 7
     }
   ],
   "extraLines": [],

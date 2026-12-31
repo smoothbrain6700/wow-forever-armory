@@ -37,9 +37,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Lorekeeper Polkelt",
-      "dropChance": 18.47
+      "dropChance": 18.47,
+      "url": "https://www.wowhead.com/forever/npc=10901",
+      "npcId": 10901,
+      "questId": null,
+      "objectId": null,
+      "wing": "Scholomance",
+      "zoneId": 2057,
+      "zoneName": "Scholomance",
+      "bossOrder": 11
     }
   ],
   "extraLines": [],

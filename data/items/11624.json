@@ -37,9 +37,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "High Interrogator Gerstahn",
-      "dropChance": 23.18
+      "dropChance": 23.18,
+      "url": "https://www.wowhead.com/forever/npc=9018",
+      "npcId": 9018,
+      "questId": null,
+      "objectId": null,
+      "wing": "Blackrock Depths",
+      "zoneId": 1584,
+      "zoneName": "Blackrock Depths",
+      "bossOrder": 1
     }
   ],
   "extraLines": [],

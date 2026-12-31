@@ -35,7 +35,21 @@
   "durabilityMax": 30,
   "sellPriceCopper": 8512,
   "description": null,
-  "sources": [],
+  "sources": [
+    {
+      "type": "object",
+      "name": "Secret Safe",
+      "dropChance": 25.38,
+      "url": null,
+      "npcId": null,
+      "questId": null,
+      "objectId": 161495,
+      "wing": null,
+      "zoneId": 1584,
+      "zoneName": "Blackrock Depths",
+      "bossOrder": null
+    }
+  ],
   "extraLines": [],
   "randomEnchantment": false,
   "provenance": {

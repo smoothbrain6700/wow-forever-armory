@@ -31,7 +31,21 @@
   "durabilityMax": null,
   "sellPriceCopper": 16580,
   "description": null,
-  "sources": [],
+  "sources": [
+    {
+      "type": "quest",
+      "name": "The Essence of Eranikus",
+      "dropChance": null,
+      "url": "https://www.wowhead.com/forever/quest=3373",
+      "npcId": null,
+      "questId": 3373,
+      "objectId": null,
+      "wing": null,
+      "zoneId": 1477,
+      "zoneName": "The Temple of Atal'Hakkar",
+      "bossOrder": null
+    }
+  ],
   "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
