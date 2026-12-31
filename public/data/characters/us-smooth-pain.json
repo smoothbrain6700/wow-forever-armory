@@ -45,7 +45,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 50,
+          "current": 47,
           "max": 50
         },
         "instanceOverrides": null
@@ -64,7 +64,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 50,
+          "current": 45,
           "max": 50
         },
         "instanceOverrides": null
@@ -91,7 +91,7 @@
           }
         ],
         "durability": {
-          "current": 80,
+          "current": 77,
           "max": 80
         },
         "instanceOverrides": null
@@ -104,7 +104,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 30,
+          "current": 29,
           "max": 30
         },
         "instanceOverrides": null
@@ -115,7 +115,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 30,
+          "current": 29,
           "max": 30
         },
         "instanceOverrides": null
@@ -126,7 +126,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 30,
+          "current": 28,
           "max": 30
         },
         "instanceOverrides": null
@@ -145,7 +145,7 @@
         },
         "enchantments": [],
         "durability": {
-          "current": 55,
+          "current": 52,
           "max": 55
         },
         "instanceOverrides": null
@@ -156,7 +156,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 40,
+          "current": 37,
           "max": 40
         },
         "instanceOverrides": null
@@ -231,8 +231,8 @@
       }
     },
     "source": "armory-page",
-    "sourceUpdatedAt": "2026-12-30T22:07:05Z",
-    "capturedAt": "2026-12-31T01:39:09.838Z"
+    "sourceUpdatedAt": "2026-12-31T04:11:13Z",
+    "capturedAt": "2026-12-31T04:21:34.619Z"
   },
   "gear": {
     "head": {
@@ -241,7 +241,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 50,
+        "current": 47,
         "max": 50
       },
       "instanceOverrides": null
@@ -260,7 +260,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 50,
+        "current": 45,
         "max": 50
       },
       "instanceOverrides": null
@@ -287,7 +287,7 @@
         }
       ],
       "durability": {
-        "current": 80,
+        "current": 77,
         "max": 80
       },
       "instanceOverrides": null
@@ -300,7 +300,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 30,
+        "current": 29,
         "max": 30
       },
       "instanceOverrides": null
@@ -311,7 +311,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 30,
+        "current": 29,
         "max": 30
       },
       "instanceOverrides": null
@@ -322,7 +322,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 30,
+        "current": 28,
         "max": 30
       },
       "instanceOverrides": null
@@ -341,7 +341,7 @@
       },
       "enchantments": [],
       "durability": {
-        "current": 55,
+        "current": 52,
         "max": 55
       },
       "instanceOverrides": null
@@ -352,7 +352,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 40,
+        "current": 37,
         "max": 40
       },
       "instanceOverrides": null
@@ -821,7 +821,7 @@
   },
   "snapshot": {
     "source": "armory-page",
-    "capturedAt": "2026-12-31T01:39:09.838Z",
-    "sourceUpdatedAt": "2026-12-30T22:07:05Z"
+    "capturedAt": "2026-12-31T04:21:34.619Z",
+    "sourceUpdatedAt": "2026-12-31T04:11:13Z"
   }
 }
