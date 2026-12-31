@@ -123,7 +123,7 @@ export interface NormalizedCharacter {
   guild: string | null;
   talents: TalentSplit[];
   specId: string;
-  media: { avatarUrl: string | null; renderUrl: string | null };
+  media: { avatarUrl: string | null; renderUrl: string | null; renderBounds?: { x: number; y: number; width: number; height: number } | null };
   gear: GearMap;
   source: string;
   sourceUpdatedAt: string | null;

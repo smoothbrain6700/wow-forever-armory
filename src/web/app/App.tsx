@@ -483,7 +483,7 @@ export function App() {
                   if (!persistCharacter(detail.id, { displayName: name })) return;
                   void openCharacter(detail.id);
                 }} />
-                <Paperdoll key={detail.id} gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} characterName={detail.displayName} race={detail.character.race} className={detail.character.className} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
+                <Paperdoll key={detail.id} gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} renderBounds={detail.character.media.renderBounds} characterName={detail.displayName} race={detail.character.race} className={detail.character.className} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
                 {totals ? <StatsPanel totals={totals.stats} enchant={totals.enchantStats} shadow={totals.effectiveShadowDamage} classId={detail.classId} /> : null}
                 <SuffixEditor detail={detail} onSaved={(gear) => {
                   if (!persistCharacter(detail.id, { gear })) return;

@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { clampPan, containedImageSize } from "../../shared/viewer-pan";
+import { clampPan } from "../../shared/viewer-pan";
+import {
+  alphaBounds,
+  defaultRenderBounds,
+  fitCharacterBounds,
+  rotatedSize,
+  type CharacterFit,
+  type RenderBounds,
+} from "../../shared/render-bounds";
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
@@ -26,17 +34,36 @@ function fullscreenElement(): Element | null {
   return document.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
 }
 
-export function CharacterViewer(props: { renderUrl: string | null; label: string; alt: string }) {
+function measureImageBounds(image: HTMLImageElement): RenderBounds | null {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d");
+    if (!context || canvas.width <= 0 || canvas.height <= 0) return null;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    return alphaBounds(pixels.data, canvas.width, canvas.height);
+  } catch {
+    return null;
+  }
+}
+
+export function CharacterViewer(props: { renderUrl: string | null; renderBounds?: RenderBounds | null; label: string; alt: string }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const viewRef = useRef<ViewState>(RESET);
+  const fitRef = useRef<CharacterFit | null>(null);
+  const boundsRef = useRef<RenderBounds | null>(props.renderBounds ?? null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ distance: number; scale: number } | null>(null);
   const nativeFullscreen = useRef(false);
   const fullscreenRef = useRef(false);
   const fullscreenGen = useRef(0);
   const [view, setView] = useState<ViewState>(RESET);
+  const [fit, setFit] = useState<CharacterFit | null>(null);
+  const [bounds, setBounds] = useState<RenderBounds | null>(props.renderBounds ?? null);
   const [fullscreen, setFullscreen] = useState(false);
   const [loadState, setLoadState] = useState<LoadState>(props.renderUrl ? "loading" : "failed");
 
@@ -47,15 +74,9 @@ export function CharacterViewer(props: { renderUrl: string | null; label: string
 
   function clampView(next: ViewState): ViewState {
     const stage = stageRef.current;
-    const image = imageRef.current;
-    if (!stage) return next;
-    const size = containedImageSize(
-      stage.clientWidth,
-      stage.clientHeight,
-      image?.naturalWidth || stage.clientWidth,
-      image?.naturalHeight || stage.clientHeight,
-      next.scale,
-    );
+    const currentFit = fitRef.current;
+    if (!stage || !currentFit) return next;
+    const size = rotatedSize(currentFit.boundsWidth * next.scale, currentFit.boundsHeight * next.scale, next.rotation);
     const pan = clampPan(next.x, next.y, stage.clientWidth, stage.clientHeight, size.width, size.height);
     return { ...next, x: pan.x, y: pan.y };
   }
@@ -75,18 +96,55 @@ export function CharacterViewer(props: { renderUrl: string | null; label: string
     commit({ ...current, scale: clamp(current.scale * factor, MIN_SCALE, MAX_SCALE) });
   }
 
+  function applyFit() {
+    const stage = stageRef.current;
+    const image = imageRef.current;
+    if (!stage || !image || image.naturalWidth <= 0 || image.naturalHeight <= 0) return;
+    if (stage.clientWidth < 2 || stage.clientHeight < 2) return;
+    const nextBounds = boundsRef.current ?? defaultRenderBounds(image.naturalWidth, image.naturalHeight);
+    boundsRef.current = nextBounds;
+    setBounds(nextBounds);
+    const next = fitCharacterBounds(stage.clientWidth, stage.clientHeight, image.naturalWidth, image.naturalHeight, nextBounds);
+    fitRef.current = next;
+    setFit(next);
+    commit(viewRef.current);
+  }
+
+  function resolveBounds(image: HTMLImageElement) {
+    if (props.renderBounds) {
+      boundsRef.current = props.renderBounds;
+      return;
+    }
+    boundsRef.current = measureImageBounds(image) ?? defaultRenderBounds(image.naturalWidth, image.naturalHeight);
+  }
+
   useEffect(() => {
     viewRef.current = RESET;
     setView(RESET);
+    fitRef.current = null;
+    setFit(null);
+    boundsRef.current = props.renderBounds ?? null;
+    setBounds(props.renderBounds ?? null);
     const image = imageRef.current;
     if (!props.renderUrl) {
       setLoadState("failed");
       return;
     }
-    if (image?.complete && image.naturalWidth > 0) setLoadState("ready");
-    else if (image?.complete) setLoadState("failed");
+    if (image?.complete && image.naturalWidth > 0) {
+      resolveBounds(image);
+      setLoadState("ready");
+      applyFit();
+    } else if (image?.complete) setLoadState("failed");
     else setLoadState("loading");
-  }, [props.renderUrl, props.alt]);
+  }, [props.renderUrl, props.alt, props.renderBounds]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const observer = new ResizeObserver(() => applyFit());
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const sync = () => {
@@ -243,6 +301,11 @@ export function CharacterViewer(props: { renderUrl: string | null; label: string
       data-pan-x={String(Math.round(view.x))}
       data-pan-y={String(Math.round(view.y))}
       data-load-state={loadState}
+      data-character-height={fit ? String(Math.round(fit.boundsHeight)) : ""}
+      data-bounds-x={bounds ? String(bounds.x) : ""}
+      data-bounds-y={bounds ? String(bounds.y) : ""}
+      data-bounds-w={bounds ? String(bounds.width) : ""}
+      data-bounds-h={bounds ? String(bounds.height) : ""}
       aria-label={props.label}
     >
       {fullscreen ? <button type="button" class="character-fullscreen-close" onClick={() => void exitFullscreen()}>Close fullscreen</button> : null}
@@ -273,12 +336,23 @@ export function CharacterViewer(props: { renderUrl: string | null; label: string
             class="character-fallback"
             alt={props.alt}
             src={props.renderUrl ?? undefined}
+            crossOrigin="anonymous"
             draggable={false}
             style={{
+              width: fit ? `${fit.imageWidth}px` : "100%",
+              height: fit ? `${fit.imageHeight}px` : "100%",
+              left: fit ? `${fit.left}px` : "0px",
+              top: fit ? `${fit.top}px` : "0px",
+              transformOrigin: fit ? `${fit.originX}px ${fit.originY}px` : "center center",
               transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale}) rotate(${view.rotation}deg)`,
-              opacity: loadState === "ready" ? 1 : 0,
+              opacity: loadState === "ready" && fit ? 1 : 0,
             }}
-            onLoad={() => setLoadState("ready")}
+            onLoad={(event) => {
+              const image = event.currentTarget as HTMLImageElement;
+              resolveBounds(image);
+              setLoadState("ready");
+              applyFit();
+            }}
             onError={() => setLoadState("failed")}
           />
         ) : null}
