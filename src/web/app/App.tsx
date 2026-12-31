@@ -8,7 +8,7 @@ import { SETTINGS_SCHEMA } from "../../shared/settings/schema";
 import { addCharacterIssueUrl, isAllowedRealm, isCharacterId, parseArmoryUrl } from "../../shared/armory-url";
 import { placeTooltip } from "../tooltip-place";
 import { buildTooltip, statLabel, type TooltipModel } from "../../shared/domain/tooltip-model";
-import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type ItemSource, type SlotId, type StatProfile, type UpgradeList } from "../../shared/types";
+import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type ItemSource, type SlotId, type StatProfile, type UpgradeEntry, type UpgradeList } from "../../shared/types";
 import { assetUrl } from "../asset";
 import { loadCharacterFile, loadCharacterIndex, loadItems, loadSets, toDetail, type CharacterFile } from "../static-data";
 import {
@@ -29,6 +29,7 @@ import { Paperdoll } from "../views/Paperdoll";
 import { TooltipView } from "../views/Tooltip";
 import { SourceDetail } from "../views/SourceDetail";
 import { displayPlace } from "../../shared/item-sources";
+import { matchesPrioritySearch } from "../../shared/priority-search";
 
 interface SchemaEntry { key: string; type: string; label: string; section: string; scope?: string; options?: { value: string; label: string }[]; min?: number; max?: number }
 
@@ -477,7 +478,7 @@ export function App() {
                   if (!persistCharacter(detail.id, { displayName: name })) return;
                   void openCharacter(detail.id);
                 }} />
-                <Paperdoll gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
+                <Paperdoll gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} raceId={detail.character.raceId} genderId={detail.character.genderId} gender={detail.character.gender} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
                 {totals ? <StatsPanel totals={totals.stats} enchant={totals.enchantStats} shadow={totals.effectiveShadowDamage} classId={detail.classId} /> : null}
                 <SuffixEditor detail={detail} onSaved={(gear) => {
                   if (!persistCharacter(detail.id, { gear })) return;
@@ -608,6 +609,7 @@ function UpgradePanel(props: {
 }) {
   const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState("");
+  const [listSearch, setListSearch] = useState("");
   const [slotFilter, setSlotFilter] = useState("");
   const [dungeonFilter, setDungeonFilter] = useState("");
   const [tierFilter, setTierFilter] = useState("");
@@ -668,6 +670,17 @@ function UpgradePanel(props: {
   return (
     <div>
       <button type="button" onClick={() => { props.onCloseTooltip(); setEditing((value) => !value); }}>{editing ? "Done editing" : "Edit list"}</button>
+      <div class="priority-search">
+        <label>Search priority list
+          <input
+            type="search"
+            value={listSearch}
+            placeholder="Item, boss, quest, or dungeon"
+            onInput={(event) => setListSearch((event.target as HTMLInputElement).value)}
+          />
+        </label>
+        {listSearch ? <button type="button" class="priority-search-clear" aria-label="Clear search" onClick={() => setListSearch("")}>×</button> : null}
+      </div>
       <div class="filters">
         <label>Slot<select value={slotFilter} onChange={(event) => setSlotFilter((event.target as HTMLSelectElement).value)}><option value="">All</option>{CANONICAL_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select></label>
         <label>Dungeon<input value={dungeonFilter} onInput={(event) => setDungeonFilter((event.target as HTMLInputElement).value)} /></label>
@@ -675,6 +688,7 @@ function UpgradePanel(props: {
         <label class="sort-score"><input type="checkbox" checked={sortScore} onChange={(event) => setSortScore((event.target as HTMLInputElement).checked)} /> Sort by score</label>
       </div>
       {props.list.entries.length === 0 ? <p>No upgrades yet. Add an item by ID, URL, or name.</p> : null}
+      {listSearch.trim() && !props.list.entries.some((entry) => matchesEntrySearch(entry, props.items, listSearch)) ? <p class="priority-empty">Not on your list</p> : null}
       {tiers.filter((tier) => !tierFilter || tier.id === tierFilter).map((tier) => {
         const entries = props.list.entries.filter((entry) => entry.tierId === tier.id)
           .filter((entry) => (props.settings.showObtained || !entry.obtained) && (props.settings.showHidden || !entry.hidden))
@@ -684,7 +698,8 @@ function UpgradePanel(props: {
             const item = props.items[String(entry.itemId)];
             const place = item?.sources.map((source) => displayPlace(source)).find(Boolean) ?? entry.dungeonName ?? "";
             return place.toLowerCase().includes(dungeonFilter.toLowerCase());
-          });
+          })
+          .filter((entry) => matchesEntrySearch(entry, props.items, listSearch));
         const scored = entries.map((entry) => {
           const item = props.items[String(entry.itemId)];
           const comparison = item ? compare(item, { gear: props.detail.gear, items: { ...props.gearItems, ...props.items }, sets: props.sets, weights: props.profile.weights, classId: props.detail.classId, level: props.detail.level, faction: props.detail.character.faction, options: { includeSets: Boolean(props.settings.includeSetBonuses), includeEnchants: Boolean(props.settings.includeEnchants) }, compareSlot: entry.compareSlot, pairedItemId: entry.pairedItemId }) : null;
@@ -715,7 +730,7 @@ function UpgradePanel(props: {
                   const item = props.items[String(entry.itemId)];
                   const equipped = CANONICAL_SLOTS.some((slot) => props.detail.gear[slot]?.itemId === entry.itemId);
                   return (
-                    <article class="upgrade" key={entry.id} draggable={editing} onDragStart={(event) => event.dataTransfer?.setData("text/plain", entry.id)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
+                    <article class="upgrade" key={entry.id} draggable={editing && !listSearch.trim()} onDragStart={(event) => event.dataTransfer?.setData("text/plain", entry.id)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
                       event.preventDefault();
                       const dragged = event.dataTransfer?.getData("text/plain");
                       if (!dragged || dragged === entry.id) return;
@@ -1010,4 +1025,14 @@ function WeightEditor(props: { weights: Record<string, number>; syncKey: string;
       }}>Save weights</button>
     </fieldset>
   );
+}
+
+function matchesEntrySearch(entry: UpgradeEntry, items: Record<string, ItemDef>, query: string): boolean {
+  const item = items[String(entry.itemId)];
+  const sourceNames = [entry.source.name, ...(item?.sources.map((source) => source.name) ?? [])];
+  const places = [
+    entry.dungeonName ?? "",
+    ...(item?.sources.flatMap((source) => [source.wing ?? "", source.zoneName ?? "", displayPlace(source) ?? ""]) ?? []),
+  ];
+  return matchesPrioritySearch(query, { itemName: item?.name ?? String(entry.itemId), sourceNames, places });
 }

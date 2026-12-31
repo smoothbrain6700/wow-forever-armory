@@ -1,4 +1,5 @@
 import { defaultSpecFromTalents } from "./domain/stat-profiles";
+import { extractArmoryIdentity } from "./model-ids";
 import { emptyGear, mapArmorySlot } from "./slots";
 import type { Enchantment, EquippedItem, GearMap, NormalizedCharacter } from "./types";
 import { parseEnchantStats } from "./tooltip-parser";
@@ -101,6 +102,7 @@ export function normalizeArmoryState(state: unknown, query: CharacterQuery, sour
   const updated = ch.lastUpdatedTimestamp as { iso8601?: string } | undefined;
   const firstName = String(ch.name ?? query.firstName);
   const surname = String(ch.surname ?? query.surname);
+  const identity = extractArmoryIdentity(ch);
   return {
     firstName,
     surname,
@@ -110,8 +112,10 @@ export function normalizeArmoryState(state: unknown, query: CharacterQuery, sour
     ruleset: ruleset?.slug ?? null,
     rulesetName: ruleset?.name ?? null,
     level: Number(ch.level ?? 0),
-    gender: String((ch.gender as { name?: string } | undefined)?.name ?? ""),
-    race: String((ch.race as { name?: string } | undefined)?.name ?? ""),
+    gender: identity.gender,
+    genderId: identity.genderId,
+    race: identity.race,
+    raceId: identity.raceId,
     faction: String((ch.faction as { name?: string } | undefined)?.name ?? ""),
     classId,
     className,

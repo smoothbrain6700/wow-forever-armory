@@ -60,6 +60,7 @@ export interface ItemDef {
   durabilityMax: number | null;
   sellPriceCopper: number | null;
   description: string | null;
+  displayId?: number | null;
   sources: ItemSource[];
   extraLines: string[];
   randomEnchantment: boolean;
@@ -113,7 +114,9 @@ export interface NormalizedCharacter {
   rulesetName: string | null;
   level: number;
   gender: string;
+  genderId?: number | null;
   race: string;
+  raceId?: number | null;
   faction: string;
   classId: string;
   className: string;

@@ -83,6 +83,11 @@ describe("scrape fallback", () => {
     expect(kept.snapshot.capturedAt).toBe("2026-12-31T02:00:00.000Z");
     const index = JSON.parse(await readFile(path.join(dir, "public/data/characters.json"), "utf8")) as { characters: { id: string }[] };
     expect(index.characters.map((character) => character.id).sort()).toEqual(["us-shield-wall", "us-smooth-pain"]);
+    const published = JSON.parse(await readFile(path.join(dir, "public/data/characters/us-smooth-pain.json"), "utf8")) as { character: { raceId: number; genderId: number } };
+    expect(published.character.raceId).toBe(8);
+    expect(published.character.genderId).toBe(1);
+    const hat = JSON.parse(await readFile(path.join(dir, "public/data/items/18727.json"), "utf8")) as { displayId: number | null };
+    expect(hat.displayId).toBe(31177);
   });
 
   it("keeps previously published data when the armory returns a challenge page", async () => {

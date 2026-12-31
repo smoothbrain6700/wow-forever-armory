@@ -3,6 +3,7 @@ import { SLOT_DEFS } from "../../shared/slots";
 import type { GearMap, ItemDef, SlotId } from "../../shared/types";
 import { resolvePieceItem } from "../../shared/domain/stats";
 import { assetUrl } from "../asset";
+import { CharacterViewer } from "./CharacterViewer";
 
 function qualityColor(quality: number): string {
   return qualities.qualities.find((entry) => entry.id === quality)?.color ?? "#777";
@@ -12,6 +13,9 @@ export function Paperdoll(props: {
   gear: GearMap;
   items: Record<string, ItemDef>;
   renderUrl: string | null;
+  raceId?: number | null;
+  genderId?: number | null;
+  gender?: string;
   twoHand: boolean;
   iconSize: number;
   wowhead: boolean;
@@ -26,9 +30,9 @@ export function Paperdoll(props: {
   const bottom = SLOT_DEFS.filter((slot) => slot.column === "bottom");
   return (
     <div class="paperdoll" style={{ ["--icon" as string]: `${props.iconSize}px` }}>
-      <div class="slot-col">{left.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
-      <img class="render" alt="" src={props.renderUrl || assetUrl("icons/silhouette.svg")} onError={(event) => { (event.currentTarget as HTMLImageElement).src = assetUrl("icons/silhouette.svg"); }} />
-      <div class="slot-col">{right.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
+      <CharacterViewer renderUrl={props.renderUrl} label="Character model" raceId={props.raceId} genderId={props.genderId} gender={props.gender} />
+      <div class="slot-col slot-col-left">{left.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
+      <div class="slot-col slot-col-right">{right.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
       <div class="weapons">{bottom.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
     </div>
   );
