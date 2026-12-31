@@ -23,10 +23,10 @@ Pages must use **GitHub Actions** as the source: Settings → Pages → Build an
 1. Open the site and use **Add character**.
 2. Paste a Forever armory URL, for example `https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/smooth-pain`.
 3. A non-Blizzard or non-armory URL shows `Invalid armory URL`.
-4. A valid URL opens a GitHub issue titled `Add character: <name>` with the armory URL and the `add-character` label.
-5. The issue workflow checks the URL again, appends the character to `data/characters.json`, starts the scrape and deploy workflow, then comments and closes the issue.
+4. A valid URL opens a GitHub issue titled `Add character: <name>` with the armory URL. An optional realm, if entered, must be `normal`, `pve`, `pvp`, `rp`, or `rppvp`. The link does not set a label, so anyone can file the request.
+5. The issue workflow checks the URL again, applies the `add-character` label, appends the character to `data/characters.json`, starts the scrape and deploy workflow, then comments and closes the issue. Requests are processed automatically within a few minutes, then published by the next scrape.
 
-The repository needs the `add-character` label before those issues can be filed with that label.
+The repository still uses the `add-character` label, but the workflow applies it. Visitors do not need permission to add labels.
 
 ## Refresh data
 

@@ -2,66 +2,106 @@ name: add-character
 
 on:
   issues:
-    types: [opened]
+    types: [opened, edited]
 
 permissions:
   contents: write
   issues: write
   actions: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   add-character:
-    if: contains(github.event.issue.labels.*.name, 'add-character')
+    if: github.event.issue.state == 'open' && startsWith(github.event.issue.title, 'Add character:')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Append character
-        id: append
+      - name: Validate request
+        id: validate
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          CHECK_ONLY: "1"
         run: |
           set +e
-          output=$(npx tsx scripts/add-character-from-issue.ts)
+          npx tsx scripts/add-character-from-issue.ts
           status=$?
           set -e
           if [ "$status" -ne 0 ]; then
             echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "message=Invalid armory URL" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "ok=true" >> "$GITHUB_OUTPUT"
-          echo "result=$output" >> "$GITHUB_OUTPUT"
+      - name: Label valid request
+        if: steps.validate.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh label create add-character --color BFD4F2 --description "Validated character add request" || true
+          gh issue edit "$ISSUE_NUMBER" --add-label add-character
+      - name: Append character
+        id: append
+        if: steps.validate.outputs.ok == 'true'
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          set +e
+          npx tsx scripts/add-character-from-issue.ts
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
       - name: Commit character list
         if: steps.append.outputs.ok == 'true'
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/characters.json
           if git diff --cached --quiet; then
             echo "Character already listed"
-          else
-            git commit -m "Add character from issue #${{ github.event.issue.number }}"
-            git push
+            exit 0
           fi
+          git commit -m "Add character from issue #${ISSUE_NUMBER}"
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            git rebase --abort || true
+            sleep $((attempt * 2))
+          done
+          exit 1
       - name: Trigger scrape and deploy
-        if: steps.append.outputs.ok == 'true'
+        if: steps.validate.outputs.ok == 'true' && steps.append.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run scrape-and-deploy.yml --ref main
       - name: Comment and close
         env:
           GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          VALIDATE_OK: ${{ steps.validate.outputs.ok }}
+          APPEND_OK: ${{ steps.append.outputs.ok }}
         run: |
-          if [ "${{ steps.append.outputs.ok }}" = "true" ]; then
-            gh issue comment "${{ github.event.issue.number }}" --body "Character queued. The scrape and deploy workflow will publish it."
+          if [ "$VALIDATE_OK" = "true" ] && [ "$APPEND_OK" = "true" ]; then
+            gh issue comment "$ISSUE_NUMBER" --body "Character queued. It will be scraped and published automatically within a few minutes."
           else
-            gh issue comment "${{ github.event.issue.number }}" --body "Invalid armory URL"
+            gh issue comment "$ISSUE_NUMBER" --body "This request could not be added. Paste a Forever armory URL such as https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/character-name. The region must be us, eu, kr, or tw, the character name must be 24 characters or fewer, and an optional Realm line must be one of normal, pve, pvp, rp, or rppvp."
           fi
-          gh issue close "${{ github.event.issue.number }}"
+          gh issue close "$ISSUE_NUMBER"
