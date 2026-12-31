@@ -10,6 +10,7 @@ import { placeTooltip } from "../tooltip-place";
 import { buildTooltip, statLabel, type TooltipModel } from "../../shared/domain/tooltip-model";
 import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type ItemSource, type SlotId, type StatProfile, type UpgradeEntry, type UpgradeList } from "../../shared/types";
 import { assetUrl } from "../asset";
+import { fallbackIcon } from "../icon-fallback";
 import { loadCharacterFile, loadCharacterIndex, loadItems, loadSets, toDetail, type CharacterFile } from "../static-data";
 import {
   defaultSettings,
@@ -302,10 +303,14 @@ export function App() {
     return computeTotals(detail.gear, items, sets, { includeSets: true, includeEnchants: false });
   }, [detail, items, sets]);
 
-  function closeTooltip() {
+  function dismissTooltip() {
     setTooltip(null);
     setTooltipSources([]);
     setPinned(false);
+  }
+
+  function closeTooltip() {
+    dismissTooltip();
     restoringFocus.current = triggerRef.current;
     triggerRef.current?.focus();
     restoringFocus.current = null;
@@ -478,7 +483,7 @@ export function App() {
                   if (!persistCharacter(detail.id, { displayName: name })) return;
                   void openCharacter(detail.id);
                 }} />
-                <Paperdoll gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} raceId={detail.character.raceId} genderId={detail.character.genderId} gender={detail.character.gender} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
+                <Paperdoll key={detail.id} gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} characterName={detail.displayName} race={detail.character.race} className={detail.character.className} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
                 {totals ? <StatsPanel totals={totals.stats} enchant={totals.enchantStats} shadow={totals.effectiveShadowDamage} classId={detail.classId} /> : null}
                 <SuffixEditor detail={detail} onSaved={(gear) => {
                   if (!persistCharacter(detail.id, { gear })) return;
@@ -490,7 +495,7 @@ export function App() {
           </section>
           <aside class="panel panel-upgrades">
             <h2>Upgrades</h2>
-            {detail && upgrades ? <UpgradePanel detail={detail} list={upgrades} items={upgradeItems} gearItems={items} sets={sets} settings={settings} profile={profile} mobile={mobile} onOpen={openUpgrade} onCloseSoon={scheduleClose} onCloseTooltip={closeTooltip} onChange={saveUpgradeList} onEquip={(gear) => {
+            {detail && upgrades ? <UpgradePanel detail={detail} list={upgrades} items={upgradeItems} gearItems={items} sets={sets} settings={settings} profile={profile} mobile={mobile} onOpen={openUpgrade} onCloseSoon={scheduleClose} onCloseTooltip={closeTooltip} onDismissTooltip={dismissTooltip} onChange={saveUpgradeList} onEquip={(gear) => {
               if (!persistCharacter(detail.id, { gear })) return;
               void openCharacter(detail.id);
             }} /> : <p>Add a character to start an upgrade list.</p>}
@@ -604,6 +609,7 @@ function UpgradePanel(props: {
   onOpen: (itemId: number, entryId: string, anchor: HTMLElement) => void;
   onCloseSoon: () => void;
   onCloseTooltip: () => void;
+  onDismissTooltip: () => void;
   onChange: (list: UpgradeList) => void;
   onEquip: (gear: GearMap) => void;
 }) {
@@ -676,30 +682,21 @@ function UpgradePanel(props: {
             type="search"
             value={listSearch}
             placeholder="Item, boss, quest, or dungeon"
-            onInput={(event) => setListSearch((event.target as HTMLInputElement).value)}
+            onInput={(event) => { setListSearch((event.target as HTMLInputElement).value); props.onDismissTooltip(); }}
           />
         </label>
-        {listSearch ? <button type="button" class="priority-search-clear" aria-label="Clear search" onClick={() => setListSearch("")}>×</button> : null}
+        {listSearch ? <button type="button" class="priority-search-clear" aria-label="Clear search" onClick={() => { setListSearch(""); props.onDismissTooltip(); }}>×</button> : null}
       </div>
       <div class="filters">
-        <label>Slot<select value={slotFilter} onChange={(event) => setSlotFilter((event.target as HTMLSelectElement).value)}><option value="">All</option>{CANONICAL_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select></label>
-        <label>Dungeon<input value={dungeonFilter} onInput={(event) => setDungeonFilter((event.target as HTMLInputElement).value)} /></label>
-        <label>Tier<select value={tierFilter} onChange={(event) => setTierFilter((event.target as HTMLSelectElement).value)}><option value="">All</option>{tiers.map((tier) => <option key={tier.id} value={tier.id}>{tier.label}</option>)}</select></label>
+        <label>Slot<select value={slotFilter} onChange={(event) => { setSlotFilter((event.target as HTMLSelectElement).value); props.onDismissTooltip(); }}><option value="">All</option>{CANONICAL_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select></label>
+        <label>Dungeon<input value={dungeonFilter} onInput={(event) => { setDungeonFilter((event.target as HTMLInputElement).value); props.onDismissTooltip(); }} /></label>
+        <label>Tier<select value={tierFilter} onChange={(event) => { setTierFilter((event.target as HTMLSelectElement).value); props.onDismissTooltip(); }}><option value="">All</option>{tiers.map((tier) => <option key={tier.id} value={tier.id}>{tier.label}</option>)}</select></label>
         <label class="sort-score"><input type="checkbox" checked={sortScore} onChange={(event) => setSortScore((event.target as HTMLInputElement).checked)} /> Sort by score</label>
       </div>
       {props.list.entries.length === 0 ? <p>No upgrades yet. Add an item by ID, URL, or name.</p> : null}
-      {listSearch.trim() && !props.list.entries.some((entry) => matchesEntrySearch(entry, props.items, listSearch)) ? <p class="priority-empty">Not on your list</p> : null}
+      {props.list.entries.length > 0 && !props.list.entries.some((entry) => entryVisible(entry, props, { slotFilter, dungeonFilter, tierFilter, listSearch })) ? <p class="priority-empty">Not on your list</p> : null}
       {tiers.filter((tier) => !tierFilter || tier.id === tierFilter).map((tier) => {
-        const entries = props.list.entries.filter((entry) => entry.tierId === tier.id)
-          .filter((entry) => (props.settings.showObtained || !entry.obtained) && (props.settings.showHidden || !entry.hidden))
-          .filter((entry) => !slotFilter || entry.slot === slotFilter || entry.slot.startsWith(slotFilter))
-          .filter((entry) => {
-            if (!dungeonFilter) return true;
-            const item = props.items[String(entry.itemId)];
-            const place = item?.sources.map((source) => displayPlace(source)).find(Boolean) ?? entry.dungeonName ?? "";
-            return place.toLowerCase().includes(dungeonFilter.toLowerCase());
-          })
-          .filter((entry) => matchesEntrySearch(entry, props.items, listSearch));
+        const entries = props.list.entries.filter((entry) => entry.tierId === tier.id && entryVisible(entry, props, { slotFilter, dungeonFilter, tierFilter, listSearch }));
         const scored = entries.map((entry) => {
           const item = props.items[String(entry.itemId)];
           const comparison = item ? compare(item, { gear: props.detail.gear, items: { ...props.gearItems, ...props.items }, sets: props.sets, weights: props.profile.weights, classId: props.detail.classId, level: props.detail.level, faction: props.detail.character.faction, options: { includeSets: Boolean(props.settings.includeSetBonuses), includeEnchants: Boolean(props.settings.includeEnchants) }, compareSlot: entry.compareSlot, pairedItemId: entry.pairedItemId }) : null;
@@ -738,7 +735,7 @@ function UpgradePanel(props: {
                     }}>
                       <span>{entry.rank}</span>
                       <button type="button" class="slot" aria-label={`${item?.name ?? entry.itemId}`} onMouseEnter={(event) => props.onOpen(entry.itemId, entry.id, event.currentTarget)} onMouseLeave={props.onCloseSoon} onFocus={(event) => { if (!props.mobile) props.onOpen(entry.itemId, entry.id, event.currentTarget); }} onClick={(event) => props.onOpen(entry.itemId, entry.id, event.currentTarget)}>
-                        <img src={item ? assetUrl(`icons/${item.icon}.jpg`) : assetUrl("icons/placeholder.svg")} alt="" style={{ borderColor: qualityBorder(item?.quality) }} onError={(event) => { (event.currentTarget as HTMLImageElement).src = assetUrl("icons/placeholder.svg"); }} />
+                        <img src={item ? assetUrl(`icons/${item.icon}.jpg`) : assetUrl("icons/placeholder.svg")} alt="" style={{ borderColor: qualityBorder(item?.quality) }} onError={fallbackIcon} />
                       </button>
                       <div>
                         <strong style={{ color: qualityText(item?.quality) }}>{item?.name ?? entry.itemId}</strong>
@@ -1025,6 +1022,23 @@ function WeightEditor(props: { weights: Record<string, number>; syncKey: string;
       }}>Save weights</button>
     </fieldset>
   );
+}
+
+function entryVisible(
+  entry: UpgradeEntry,
+  props: { items: Record<string, ItemDef>; settings: Record<string, string | number | boolean> },
+  filters: { slotFilter: string; dungeonFilter: string; tierFilter: string; listSearch: string },
+): boolean {
+  if (filters.tierFilter && entry.tierId !== filters.tierFilter) return false;
+  if (!props.settings.showObtained && entry.obtained) return false;
+  if (!props.settings.showHidden && entry.hidden) return false;
+  if (filters.slotFilter && entry.slot !== filters.slotFilter && !entry.slot.startsWith(filters.slotFilter)) return false;
+  if (filters.dungeonFilter) {
+    const item = props.items[String(entry.itemId)];
+    const place = item?.sources.map((source) => displayPlace(source)).find(Boolean) ?? entry.dungeonName ?? "";
+    if (!place.toLowerCase().includes(filters.dungeonFilter.toLowerCase())) return false;
+  }
+  return matchesEntrySearch(entry, props.items, filters.listSearch);
 }
 
 function matchesEntrySearch(entry: UpgradeEntry, items: Record<string, ItemDef>, query: string): boolean {
