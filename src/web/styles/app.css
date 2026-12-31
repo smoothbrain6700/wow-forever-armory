@@ -41,8 +41,12 @@ input[type="checkbox"], input[type="radio"] { min-height: 0; width: 1.15rem; hei
 .render { width: min(220px, 100%); height: auto; }
 .header-card, .stats, .panel, .settings, .admin { background: var(--panel); border: 1px solid var(--line); padding: 12px; }
 .stats dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
-.upgrade { display: grid; grid-template-columns: auto 48px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.upgrade { display: grid; grid-template-columns: auto 48px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.upgrade > div { min-width: 0; overflow-wrap: anywhere; }
 .upgrade img { width: 44px; height: 44px; border: 2px solid #777; }
+.source-detail { display: grid; gap: 4px; margin: 4px 0; }
+.source-line { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.source-line a { color: var(--accent); }
 .delta-pos, .tip-delta-pos { color: var(--good); }
 .delta-neg, .tip-delta-neg { color: var(--bad); }
 .tip-effect, .tip-set { color: #1eff00; }

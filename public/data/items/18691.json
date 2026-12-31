@@ -36,9 +36,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Vectus",
-      "dropChance": 3.5
+      "dropChance": 3.5,
+      "url": "https://www.wowhead.com/forever/npc=10432",
+      "npcId": 10432,
+      "questId": null,
+      "objectId": null,
+      "wing": "Scholomance",
+      "zoneId": 2057,
+      "zoneName": "Scholomance",
+      "bossOrder": 6
     }
   ],
   "extraLines": [],

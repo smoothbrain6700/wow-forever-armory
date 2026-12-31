@@ -32,7 +32,21 @@
     "durabilityMax": null,
     "sellPriceCopper": 16580,
     "description": null,
-    "sources": [],
+    "sources": [
+      {
+        "type": "quest",
+        "name": "The Essence of Eranikus",
+        "dropChance": null,
+        "url": "https://www.wowhead.com/forever/quest=3373",
+        "npcId": null,
+        "questId": 3373,
+        "objectId": null,
+        "wing": null,
+        "zoneId": 1477,
+        "zoneName": "The Temple of Atal'Hakkar",
+        "bossOrder": null
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -81,9 +95,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "High Interrogator Gerstahn",
-        "dropChance": 23.18
+        "dropChance": 23.18,
+        "url": "https://www.wowhead.com/forever/npc=9018",
+        "npcId": 9018,
+        "questId": null,
+        "objectId": null,
+        "wing": "Blackrock Depths",
+        "zoneId": 1584,
+        "zoneName": "Blackrock Depths",
+        "bossOrder": 1
       }
     ],
     "extraLines": [],
@@ -133,9 +155,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Golem Lord Argelmach",
-        "dropChance": 20.71
+        "dropChance": 20.71,
+        "url": "https://www.wowhead.com/forever/npc=8983",
+        "npcId": 8983,
+        "questId": null,
+        "objectId": null,
+        "wing": "Blackrock Depths",
+        "zoneId": 1584,
+        "zoneName": "Blackrock Depths",
+        "bossOrder": 10
       }
     ],
     "extraLines": [],
@@ -188,7 +218,21 @@
     "durabilityMax": null,
     "sellPriceCopper": 19896,
     "description": null,
-    "sources": [],
+    "sources": [
+      {
+        "type": "quest",
+        "name": "The Princess Saved?",
+        "dropChance": null,
+        "url": "https://www.wowhead.com/forever/quest=4004",
+        "npcId": null,
+        "questId": 4004,
+        "objectId": null,
+        "wing": null,
+        "zoneId": 1584,
+        "zoneName": "Blackrock Depths",
+        "bossOrder": null
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -274,9 +318,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Highlord Omokk",
-        "dropChance": 14
+        "dropChance": 14,
+        "url": "https://www.wowhead.com/forever/npc=9196",
+        "npcId": 9196,
+        "questId": null,
+        "objectId": null,
+        "wing": "Blackrock Spire Lower",
+        "zoneId": 1583,
+        "zoneName": "Blackrock Spire",
+        "bossOrder": 1
       }
     ],
     "extraLines": [],
@@ -326,9 +378,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Quartermaster Zigris",
-        "dropChance": 10.06
+        "dropChance": 10.06,
+        "url": "https://www.wowhead.com/forever/npc=9736",
+        "npcId": 9736,
+        "questId": null,
+        "objectId": null,
+        "wing": "Blackrock Spire Lower",
+        "zoneId": 1583,
+        "zoneName": "Blackrock Spire",
+        "bossOrder": 7
       }
     ],
     "extraLines": [],
@@ -383,9 +443,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
-        "name": "Grand Crusader Dathrohan",
-        "dropChance": 1.68
+        "type": "boss",
+        "name": "Balnazzar",
+        "dropChance": 1.68,
+        "url": "https://www.wowhead.com/forever/npc=10813",
+        "npcId": 10813,
+        "questId": null,
+        "objectId": null,
+        "wing": "Stratholme Live",
+        "zoneId": 2017,
+        "zoneName": "Stratholme",
+        "bossOrder": 8
       }
     ],
     "extraLines": [],
@@ -440,9 +508,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "rare",
         "name": "Skul",
-        "dropChance": 27.71
+        "dropChance": 27.71,
+        "url": "https://www.wowhead.com/forever/npc=10393",
+        "npcId": 10393,
+        "questId": null,
+        "objectId": null,
+        "wing": "Stratholme Live",
+        "zoneId": 2017,
+        "zoneName": "Stratholme",
+        "bossOrder": 9
       }
     ],
     "extraLines": [],
@@ -502,9 +578,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Darkmaster Gandling",
-        "dropChance": 1.85
+        "dropChance": 1.85,
+        "url": "https://www.wowhead.com/forever/npc=1853",
+        "npcId": 1853,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 15
       }
     ],
     "extraLines": [],
@@ -559,9 +643,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Darkmaster Gandling",
-        "dropChance": 12.41
+        "dropChance": 12.41,
+        "url": "https://www.wowhead.com/forever/npc=1853",
+        "npcId": 1853,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 15
       }
     ],
     "extraLines": [],
@@ -659,9 +751,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Baroness Anastari",
-        "dropChance": 15.75
+        "dropChance": 15.75,
+        "url": "https://www.wowhead.com/forever/npc=10436",
+        "npcId": 10436,
+        "questId": null,
+        "objectId": null,
+        "wing": "Stratholme Undead",
+        "zoneId": 2017,
+        "zoneName": "Stratholme",
+        "bossOrder": 3
       }
     ],
     "extraLines": [],
@@ -712,9 +812,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Lorekeeper Polkelt",
-        "dropChance": 18.47
+        "dropChance": 18.47,
+        "url": "https://www.wowhead.com/forever/npc=10901",
+        "npcId": 10901,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 11
       }
     ],
     "extraLines": [],
@@ -768,9 +876,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "rare",
         "name": "Tsu'zee",
-        "dropChance": 36.1
+        "dropChance": 36.1,
+        "url": "https://www.wowhead.com/forever/npc=11467",
+        "npcId": 11467,
+        "questId": null,
+        "objectId": null,
+        "wing": "Dire Maul West",
+        "zoneId": 2557,
+        "zoneName": "Dire Maul",
+        "bossOrder": 6
       }
     ],
     "extraLines": [],
@@ -825,9 +941,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Immol'thar",
-        "dropChance": 17.4
+        "dropChance": 17.4,
+        "url": "https://www.wowhead.com/forever/npc=11496",
+        "npcId": 11496,
+        "questId": null,
+        "objectId": null,
+        "wing": "Dire Maul West",
+        "zoneId": 2557,
+        "zoneName": "Dire Maul",
+        "bossOrder": 4
       }
     ],
     "extraLines": [],
@@ -879,9 +1003,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Immol'thar",
-        "dropChance": 17.3
+        "dropChance": 17.3,
+        "url": "https://www.wowhead.com/forever/npc=11496",
+        "npcId": 11496,
+        "questId": null,
+        "objectId": null,
+        "wing": "Dire Maul West",
+        "zoneId": 2557,
+        "zoneName": "Dire Maul",
+        "bossOrder": 4
       }
     ],
     "extraLines": [],
@@ -932,7 +1064,21 @@
     "durabilityMax": null,
     "sellPriceCopper": null,
     "description": "Blessed by the Shen'dralar Ancients.",
-    "sources": [],
+    "sources": [
+      {
+        "type": "quest",
+        "name": "Harnessing Shadows",
+        "dropChance": null,
+        "url": "https://www.wowhead.com/forever/quest=7502",
+        "npcId": null,
+        "questId": 7502,
+        "objectId": null,
+        "wing": null,
+        "zoneId": 2557,
+        "zoneName": "Dire Maul",
+        "bossOrder": null
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -979,7 +1125,34 @@
     "durabilityMax": 30,
     "sellPriceCopper": 9948,
     "description": null,
-    "sources": [],
+    "sources": [
+      {
+        "type": "boss",
+        "name": "Guard Slip'kik",
+        "dropChance": 6.03,
+        "url": "https://www.wowhead.com/forever/npc=14323",
+        "npcId": 14323,
+        "questId": null,
+        "objectId": null,
+        "wing": "Dire Maul North",
+        "zoneId": 2557,
+        "zoneName": "Dire Maul",
+        "bossOrder": 4
+      },
+      {
+        "type": "boss",
+        "name": "Guard Mol'dar",
+        "dropChance": 5.31,
+        "url": "https://www.wowhead.com/forever/npc=14326",
+        "npcId": 14326,
+        "questId": null,
+        "objectId": null,
+        "wing": "Dire Maul North",
+        "zoneId": 2557,
+        "zoneName": "Dire Maul",
+        "bossOrder": 1
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -1025,7 +1198,86 @@
     "durabilityMax": 50,
     "sellPriceCopper": 15668,
     "description": null,
-    "sources": [],
+    "sources": [
+      {
+        "type": "boss",
+        "name": "Lady Illucia Barov",
+        "dropChance": 0.75,
+        "url": "https://www.wowhead.com/forever/npc=10502",
+        "npcId": 10502,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 14
+      },
+      {
+        "type": "boss",
+        "name": "Lord Alexei Barov",
+        "dropChance": 2.65,
+        "url": "https://www.wowhead.com/forever/npc=10504",
+        "npcId": 10504,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 13
+      },
+      {
+        "type": "boss",
+        "name": "Instructor Malicia",
+        "dropChance": 0.77,
+        "url": "https://www.wowhead.com/forever/npc=10505",
+        "npcId": 10505,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 9
+      },
+      {
+        "type": "boss",
+        "name": "The Ravenian",
+        "dropChance": 0.61,
+        "url": "https://www.wowhead.com/forever/npc=10507",
+        "npcId": 10507,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 12
+      },
+      {
+        "type": "boss",
+        "name": "Lorekeeper Polkelt",
+        "dropChance": 0.25,
+        "url": "https://www.wowhead.com/forever/npc=10901",
+        "npcId": 10901,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 11
+      },
+      {
+        "type": "boss",
+        "name": "Doctor Theolen Krastinov",
+        "dropChance": 2.07,
+        "url": "https://www.wowhead.com/forever/npc=11261",
+        "npcId": 11261,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 10
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -1073,9 +1325,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Vectus",
-        "dropChance": 3.5
+        "dropChance": 3.5,
+        "url": "https://www.wowhead.com/forever/npc=10432",
+        "npcId": 10432,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 6
       }
     ],
     "extraLines": [],
@@ -1126,9 +1386,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Magistrate Barthilas",
-        "dropChance": 14.54
+        "dropChance": 14.54,
+        "url": "https://www.wowhead.com/forever/npc=10435",
+        "npcId": 10435,
+        "questId": null,
+        "objectId": null,
+        "wing": "Stratholme Undead",
+        "zoneId": 2017,
+        "zoneName": "Stratholme",
+        "bossOrder": 1
       }
     ],
     "extraLines": [],
@@ -1179,9 +1447,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Baroness Anastari",
-        "dropChance": 16.8
+        "dropChance": 16.8,
+        "url": "https://www.wowhead.com/forever/npc=10436",
+        "npcId": 10436,
+        "questId": null,
+        "objectId": null,
+        "wing": "Stratholme Undead",
+        "zoneId": 2017,
+        "zoneName": "Stratholme",
+        "bossOrder": 3
       }
     ],
     "extraLines": [],
@@ -1232,9 +1508,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Nerub'enkan",
-        "dropChance": 17.24
+        "dropChance": 17.24,
+        "url": "https://www.wowhead.com/forever/npc=10437",
+        "npcId": 10437,
+        "questId": null,
+        "objectId": null,
+        "wing": "Stratholme Undead",
+        "zoneId": 2017,
+        "zoneName": "Stratholme",
+        "bossOrder": 2
       }
     ],
     "extraLines": [],
@@ -1282,7 +1566,21 @@
     "durabilityMax": null,
     "sellPriceCopper": 8585,
     "description": null,
-    "sources": [],
+    "sources": [
+      {
+        "type": "quest",
+        "name": "WANTED: Vile Priestess Hexx and Her Minions",
+        "dropChance": null,
+        "url": "https://www.wowhead.com/forever/quest=7861",
+        "npcId": null,
+        "questId": 7861,
+        "objectId": null,
+        "wing": null,
+        "zoneId": 47,
+        "zoneName": "The Hinterlands",
+        "bossOrder": null
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -1333,7 +1631,21 @@
     "durabilityMax": 80,
     "sellPriceCopper": 12722,
     "description": null,
-    "sources": [],
+    "sources": [
+      {
+        "type": "quest",
+        "name": "Trolls of a Feather",
+        "dropChance": null,
+        "url": "https://www.wowhead.com/forever/quest=8422",
+        "npcId": null,
+        "questId": 8422,
+        "objectId": null,
+        "wing": null,
+        "zoneId": -61,
+        "zoneName": null,
+        "bossOrder": null
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -1390,7 +1702,21 @@
     "durabilityMax": 100,
     "sellPriceCopper": 39757,
     "description": null,
-    "sources": [],
+    "sources": [
+      {
+        "type": "quest",
+        "name": "Trolls of a Feather",
+        "dropChance": null,
+        "url": "https://www.wowhead.com/forever/quest=8422",
+        "npcId": null,
+        "questId": 8422,
+        "objectId": null,
+        "wing": null,
+        "zoneId": -61,
+        "zoneName": null,
+        "bossOrder": null
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -1437,7 +1763,21 @@
     "durabilityMax": 30,
     "sellPriceCopper": 8512,
     "description": null,
-    "sources": [],
+    "sources": [
+      {
+        "type": "object",
+        "name": "Secret Safe",
+        "dropChance": 25.38,
+        "url": null,
+        "npcId": null,
+        "questId": null,
+        "objectId": 161495,
+        "wing": null,
+        "zoneId": 1584,
+        "zoneName": "Blackrock Depths",
+        "bossOrder": null
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -1490,9 +1830,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Baron Rivendare",
-        "dropChance": 16.78
+        "dropChance": 16.78,
+        "url": "https://www.wowhead.com/forever/npc=10440",
+        "npcId": 10440,
+        "questId": null,
+        "objectId": null,
+        "wing": "Stratholme Undead",
+        "zoneId": 2017,
+        "zoneName": "Stratholme",
+        "bossOrder": 6
       }
     ],
     "extraLines": [],
@@ -1541,7 +1889,21 @@
     "durabilityMax": null,
     "sellPriceCopper": 7886,
     "description": null,
-    "sources": [],
+    "sources": [
+      {
+        "type": "quest",
+        "name": "Bloodmaster's Ring",
+        "dropChance": null,
+        "url": "https://www.wowhead.com/forever/quest=95063",
+        "npcId": null,
+        "questId": 95063,
+        "objectId": null,
+        "wing": null,
+        "zoneId": 16591,
+        "zoneName": "Riverglades",
+        "bossOrder": null
+      }
+    ],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
@@ -1590,9 +1952,17 @@
     "description": null,
     "sources": [
       {
-        "type": "drop",
+        "type": "boss",
         "name": "Vectus",
-        "dropChance": 3.94
+        "dropChance": 3.94,
+        "url": "https://www.wowhead.com/forever/npc=10432",
+        "npcId": 10432,
+        "questId": null,
+        "objectId": null,
+        "wing": "Scholomance",
+        "zoneId": 2057,
+        "zoneName": "Scholomance",
+        "bossOrder": 6
       }
     ],
     "extraLines": [],

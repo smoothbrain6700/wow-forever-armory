@@ -35,7 +35,21 @@
   "durabilityMax": null,
   "sellPriceCopper": 7886,
   "description": null,
-  "sources": [],
+  "sources": [
+    {
+      "type": "quest",
+      "name": "Bloodmaster's Ring",
+      "dropChance": null,
+      "url": "https://www.wowhead.com/forever/quest=95063",
+      "npcId": null,
+      "questId": 95063,
+      "objectId": null,
+      "wing": null,
+      "zoneId": 16591,
+      "zoneName": "Riverglades",
+      "bossOrder": null
+    }
+  ],
   "extraLines": [],
   "randomEnchantment": false,
   "provenance": {

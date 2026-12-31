@@ -37,9 +37,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Baroness Anastari",
-      "dropChance": 15.75
+      "dropChance": 15.75,
+      "url": "https://www.wowhead.com/forever/npc=10436",
+      "npcId": 10436,
+      "questId": null,
+      "objectId": null,
+      "wing": "Stratholme Undead",
+      "zoneId": 2017,
+      "zoneName": "Stratholme",
+      "bossOrder": 3
     }
   ],
   "extraLines": [],

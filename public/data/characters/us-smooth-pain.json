@@ -466,7 +466,7 @@
         "source": {
           "type": "boss",
           "name": "Highlord Omokk",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=9196"
         },
         "slot": "legs",
         "note": "Biggest upgrade",
@@ -474,7 +474,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Lower Blackrock Spire",
+        "dungeonName": "Blackrock Spire Lower",
         "pairedItemId": null
       },
       {
@@ -486,7 +486,7 @@
         "source": {
           "type": "boss",
           "name": "Quartermaster Zigris",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=9736"
         },
         "slot": "hands",
         "note": "",
@@ -494,7 +494,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Lower Blackrock Spire",
+        "dungeonName": "Blackrock Spire Lower",
         "pairedItemId": null
       },
       {
@@ -506,7 +506,7 @@
         "source": {
           "type": "boss",
           "name": "Darkmaster Gandling",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=1853"
         },
         "slot": "mainHand",
         "note": "",
@@ -526,7 +526,7 @@
         "source": {
           "type": "boss",
           "name": "Darkmaster Gandling",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=1853"
         },
         "slot": "ranged",
         "note": "",
@@ -546,7 +546,7 @@
         "source": {
           "type": "boss",
           "name": "Vectus",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=10432"
         },
         "slot": "neck",
         "note": "",
@@ -566,7 +566,7 @@
         "source": {
           "type": "boss",
           "name": "Vectus",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=10432"
         },
         "slot": "finger",
         "note": "",
@@ -585,8 +585,8 @@
         "dungeonId": "scholo",
         "source": {
           "type": "boss",
-          "name": "Side-room bosses",
-          "url": null
+          "name": "Lady Illucia Barov",
+          "url": "https://www.wowhead.com/forever/npc=10502"
         },
         "slot": "shoulder",
         "note": "",
@@ -605,8 +605,8 @@
         "dungeonId": "dm",
         "source": {
           "type": "quest",
-          "name": "Warlock quest: Harnessing Shadows",
-          "url": null
+          "name": "Harnessing Shadows",
+          "url": "https://www.wowhead.com/forever/quest=7502"
         },
         "slot": "trinket",
         "note": "",
@@ -626,7 +626,7 @@
         "source": {
           "type": "boss",
           "name": "Immol'thar",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=11496"
         },
         "slot": "mainHand",
         "note": "",
@@ -634,7 +634,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Dire Maul",
+        "dungeonName": "Dire Maul West",
         "pairedItemId": null
       },
       {
@@ -646,7 +646,7 @@
         "source": {
           "type": "boss",
           "name": "Immol'thar",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=11496"
         },
         "slot": "chest",
         "note": "",
@@ -654,7 +654,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Dire Maul",
+        "dungeonName": "Dire Maul West",
         "pairedItemId": null
       },
       {
@@ -664,9 +664,9 @@
         "rank": 4,
         "dungeonId": "dm",
         "source": {
-          "type": "zone",
-          "name": "Dire Maul North",
-          "url": null
+          "type": "boss",
+          "name": "Guard Slip'kik",
+          "url": "https://www.wowhead.com/forever/npc=14323"
         },
         "slot": "wrist",
         "note": "",
@@ -674,7 +674,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Dire Maul",
+        "dungeonName": "Dire Maul North",
         "pairedItemId": null
       },
       {
@@ -684,9 +684,9 @@
         "rank": 5,
         "dungeonId": "dm",
         "source": {
-          "type": "boss",
+          "type": "rare",
           "name": "Tsu'zee",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=11467"
         },
         "slot": "legs",
         "note": "",
@@ -694,7 +694,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Dire Maul",
+        "dungeonName": "Dire Maul West",
         "pairedItemId": null
       },
       {
@@ -704,9 +704,9 @@
         "rank": 1,
         "dungeonId": "strat",
         "source": {
-          "type": "boss",
+          "type": "rare",
           "name": "Skul",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=10393"
         },
         "slot": "ranged",
         "note": "",
@@ -714,7 +714,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Stratholme",
+        "dungeonName": "Stratholme Live",
         "pairedItemId": null
       },
       {
@@ -726,7 +726,7 @@
         "source": {
           "type": "boss",
           "name": "Balnazzar",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=10813"
         },
         "slot": "offHand",
         "note": "",
@@ -734,7 +734,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Stratholme",
+        "dungeonName": "Stratholme Live",
         "pairedItemId": null
       },
       {
@@ -746,7 +746,7 @@
         "source": {
           "type": "boss",
           "name": "Baron Rivendare",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=10440"
         },
         "slot": "ranged",
         "note": "",
@@ -754,7 +754,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Stratholme",
+        "dungeonName": "Stratholme Undead",
         "pairedItemId": null
       },
       {
@@ -766,7 +766,7 @@
         "source": {
           "type": "boss",
           "name": "Baroness Anastari",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=10436"
         },
         "slot": "hands",
         "note": "",
@@ -774,7 +774,7 @@
         "hidden": false,
         "compareSlot": null,
         "variant": null,
-        "dungeonName": "Stratholme",
+        "dungeonName": "Stratholme Undead",
         "pairedItemId": null
       },
       {
@@ -786,7 +786,7 @@
         "source": {
           "type": "boss",
           "name": "Golem Lord Argelmach",
-          "url": null
+          "url": "https://www.wowhead.com/forever/npc=8983"
         },
         "slot": "feet",
         "note": "",

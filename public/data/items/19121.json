@@ -34,7 +34,21 @@
   "durabilityMax": null,
   "sellPriceCopper": 8585,
   "description": null,
-  "sources": [],
+  "sources": [
+    {
+      "type": "quest",
+      "name": "WANTED: Vile Priestess Hexx and Her Minions",
+      "dropChance": null,
+      "url": "https://www.wowhead.com/forever/quest=7861",
+      "npcId": null,
+      "questId": 7861,
+      "objectId": null,
+      "wing": null,
+      "zoneId": 47,
+      "zoneName": "The Hinterlands",
+      "bossOrder": null
+    }
+  ],
   "extraLines": [],
   "randomEnchantment": false,
   "provenance": {

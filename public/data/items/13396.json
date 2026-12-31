@@ -41,9 +41,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "rare",
       "name": "Skul",
-      "dropChance": 27.71
+      "dropChance": 27.71,
+      "url": "https://www.wowhead.com/forever/npc=10393",
+      "npcId": 10393,
+      "questId": null,
+      "objectId": null,
+      "wing": "Stratholme Live",
+      "zoneId": 2017,
+      "zoneName": "Stratholme",
+      "bossOrder": 9
     }
   ],
   "extraLines": [],

@@ -39,7 +39,21 @@
   "durabilityMax": 80,
   "sellPriceCopper": 12722,
   "description": null,
-  "sources": [],
+  "sources": [
+    {
+      "type": "quest",
+      "name": "Trolls of a Feather",
+      "dropChance": null,
+      "url": "https://www.wowhead.com/forever/quest=8422",
+      "npcId": null,
+      "questId": 8422,
+      "objectId": null,
+      "wing": null,
+      "zoneId": -61,
+      "zoneName": null,
+      "bossOrder": null
+    }
+  ],
   "extraLines": [],
   "randomEnchantment": false,
   "provenance": {

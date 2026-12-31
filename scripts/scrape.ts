@@ -3,6 +3,23 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { extractInitialState, normalizeArmoryState } from "../src/shared/armory-page";
 import { characterFileName, characterId, isAllowedRealm, parseArmoryUrl } from "../src/shared/armory-url";
+import {
+  buildItemSources,
+  displayPlace,
+  parseItemContainedIn,
+  parseItemDroppedBy,
+  parseItemRewardFrom,
+  parseItemXmlSources,
+  parseNpcTooltip,
+  parseObjectTooltip,
+  parseQuestTooltip,
+  correctionForItem,
+  parseZoneTooltip,
+  sourcesAreNamed,
+  type NpcTooltipInfo,
+  type ObjectTooltipInfo,
+  type QuestTooltipInfo,
+} from "../src/shared/item-sources";
 import { parseWowheadTooltip } from "../src/shared/tooltip-parser";
 import type { GearMap, ItemDef, NormalizedCharacter, UpgradeEntry, UpgradeList, UpgradeTier } from "../src/shared/types";
 
@@ -89,6 +106,45 @@ function itemKey(itemId: number, bonusIds: number[] = []): string {
   return bonusIds.length ? `${itemId}-b${bonusIds.join("-")}` : String(itemId);
 }
 
+async function fetchOptionalText(fetchImpl: typeof fetch, url: string, accept: string): Promise<string | null> {
+  try {
+    const response = await fetchImpl(url, { headers: { accept, "user-agent": "wow-forever-armory-scraper" }, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) return null;
+    const text = await response.text();
+    if (!text || text.length > 1_500_000) return null;
+    return text;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchOptionalJson<T>(fetchImpl: typeof fetch, url: string): Promise<T | null> {
+  const text = await fetchOptionalText(fetchImpl, url, "application/json");
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
+
+function applyUpgradeSources(upgrades: UpgradeList, items: Map<string, ItemDef>): UpgradeList {
+  return {
+    ...upgrades,
+    entries: upgrades.entries.map((entry) => {
+      const item = items.get(itemKey(entry.itemId, entry.variant?.bonusIds ?? [])) ?? items.get(String(entry.itemId));
+      const source = item?.sources.find((row) => row.name);
+      if (!source) return entry;
+      const place = displayPlace(source);
+      return {
+        ...entry,
+        dungeonName: place ?? entry.dungeonName,
+        source: { type: source.type, name: source.name, url: source.url ?? null },
+      };
+    }),
+  };
+}
+
 function indexFromPublished(published: PublishedCharacter, request: CharacterRequest): CharacterIndexEntry {
   return {
     id: published.id,
@@ -173,6 +229,146 @@ export async function runScrape(options: ScrapeOptions = {}): Promise<ScrapeResu
     }
   }
 
+  const npcCache = new Map<number, NpcTooltipInfo | null>();
+  const questCache = new Map<number, QuestTooltipInfo | null>();
+  const objectCache = new Map<number, ObjectTooltipInfo | null>();
+  const zoneCache = new Map<number, string | null>();
+
+  async function npcInfo(npcId: number): Promise<NpcTooltipInfo | null> {
+    if (npcCache.has(npcId)) return npcCache.get(npcId) ?? null;
+    const payload = await fetchOptionalJson<{ name?: string; tooltip?: string; map?: { zone?: number } }>(fetchImpl, `https://nether.wowhead.com/tooltip/npc/${npcId}?dataEnv=${encodeURIComponent(dataEnv)}&locale=0`);
+    const info = payload?.name ? parseNpcTooltip(payload, npcId) : null;
+    npcCache.set(npcId, info);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    return info;
+  }
+
+  async function questInfo(questId: number): Promise<QuestTooltipInfo | null> {
+    if (questCache.has(questId)) return questCache.get(questId) ?? null;
+    const payload = await fetchOptionalJson<{ name?: string }>(fetchImpl, `https://nether.wowhead.com/tooltip/quest/${questId}?dataEnv=${encodeURIComponent(dataEnv)}&locale=0`);
+    const info = payload?.name ? parseQuestTooltip(payload, questId) : null;
+    questCache.set(questId, info);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    return info;
+  }
+
+  async function objectInfo(objectId: number): Promise<ObjectTooltipInfo | null> {
+    if (objectCache.has(objectId)) return objectCache.get(objectId) ?? null;
+    const payload = await fetchOptionalJson<{ name?: string; map?: { zone?: number } }>(fetchImpl, `https://nether.wowhead.com/tooltip/object/${objectId}?dataEnv=${encodeURIComponent(dataEnv)}&locale=0`);
+    const info = payload?.name ? parseObjectTooltip(payload, objectId) : null;
+    objectCache.set(objectId, info);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    return info;
+  }
+
+  async function zoneName(zoneId: number): Promise<string | null> {
+    if (zoneCache.has(zoneId)) return zoneCache.get(zoneId) ?? null;
+    const payload = await fetchOptionalJson<{ name?: string }>(fetchImpl, `https://nether.wowhead.com/tooltip/zone/${zoneId}?dataEnv=${encodeURIComponent(dataEnv)}&locale=0`);
+    const name = payload ? parseZoneTooltip(payload) : null;
+    zoneCache.set(zoneId, name);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    return name;
+  }
+
+  async function enrichItem(item: ItemDef, previous: ItemDef | null): Promise<ItemDef> {
+    if (offline) return previous?.sources?.length ? { ...item, sources: previous.sources } : item;
+    try {
+      const xml = await fetchOptionalText(fetchImpl, `https://www.wowhead.com/forever/item=${item.id}&xml`, "application/xml");
+      if (!xml || !xml.includes("<wowhead>")) {
+        if (previous?.sources?.length) return { ...item, sources: previous.sources };
+        return item;
+      }
+      const xmlSources = parseItemXmlSources(xml);
+      const tooltipDropChance = item.sources.find((source) => source.dropChance != null)?.dropChance ?? null;
+      const namedXml = xmlSources.some((row) => row.n && row.ti);
+      let droppedBy = [] as ReturnType<typeof parseItemDroppedBy>;
+      let rewards = [] as ReturnType<typeof parseItemRewardFrom>;
+      let containedIn = [] as ReturnType<typeof parseItemContainedIn>;
+      if (!namedXml) {
+        const html = await fetchOptionalText(fetchImpl, `https://www.wowhead.com/forever/item=${item.id}`, "text/html");
+        if (html && html.includes("new Listview")) {
+          droppedBy = parseItemDroppedBy(html);
+          rewards = parseItemRewardFrom(html);
+          containedIn = parseItemContainedIn(html);
+        }
+      } else if (xmlSources.some((row) => row.t === 2)) {
+        const html = await fetchOptionalText(fetchImpl, `https://www.wowhead.com/forever/item=${item.id}`, "text/html");
+        if (html && html.includes("new Listview")) containedIn = parseItemContainedIn(html);
+      }
+
+      const npcs = new Map<number, NpcTooltipInfo>();
+      const quests = new Map<number, QuestTooltipInfo>();
+      const objects = new Map<number, ObjectTooltipInfo>();
+      const zones = new Map<number, string>();
+      const npcIds = new Set<number>();
+      for (const row of xmlSources) if (row.t === 1 && row.ti) npcIds.add(row.ti);
+      for (const npc of droppedBy) npcIds.add(npc.id);
+      const correction = correctionForItem(item.id);
+      if (correction) npcIds.add(correction.npcId);
+      for (const npcId of npcIds) {
+        const info = await npcInfo(npcId);
+        if (info) npcs.set(npcId, info);
+      }
+      for (const row of xmlSources) {
+        if (row.t === 5 && row.ti) {
+          const info = await questInfo(row.ti);
+          if (info) quests.set(row.ti, info);
+        }
+        if (row.t === 2 && row.ti) {
+          const info = await objectInfo(row.ti);
+          if (info) objects.set(row.ti, info);
+        }
+      }
+      for (const quest of rewards) {
+        const info = await questInfo(quest.id);
+        if (info) quests.set(quest.id, info);
+      }
+      const zoneIds = new Set<number>();
+      for (const row of xmlSources) {
+        if (row.z) zoneIds.add(row.z);
+        if (row.c) zoneIds.add(row.c);
+      }
+      for (const npc of npcs.values()) if (npc.zoneId) zoneIds.add(npc.zoneId);
+      for (const object of objects.values()) if (object.zoneId) zoneIds.add(object.zoneId);
+      for (const npc of droppedBy) if (npc.zoneId) zoneIds.add(npc.zoneId);
+      for (const quest of rewards) if (quest.zoneId) zoneIds.add(quest.zoneId);
+      for (const object of containedIn) if (object.zoneId) zoneIds.add(object.zoneId);
+      for (const zoneId of zoneIds) {
+        const name = await zoneName(zoneId);
+        if (name) zones.set(zoneId, name);
+      }
+
+      const sources = buildItemSources({
+        itemId: item.id,
+        xmlSources,
+        tooltipDropChance,
+        droppedBy,
+        rewards,
+        containedIn,
+        npcs,
+        quests,
+        objects,
+        zones,
+      });
+      if (sourcesAreNamed(sources)) {
+        const merged = sources.map((source) => {
+          if (source.dropChance != null || !previous) return source;
+          const prior = previous.sources.find((row) => (source.npcId && row.npcId === source.npcId) || (source.questId && row.questId === source.questId) || (source.objectId && row.objectId === source.objectId) || row.name === source.name);
+          return prior?.dropChance != null ? { ...source, dropChance: prior.dropChance } : source;
+        });
+        return { ...item, sources: merged };
+      }
+      if (previous && sourcesAreNamed(previous.sources)) return { ...item, sources: previous.sources };
+      if (sources.length) return { ...item, sources };
+      if (previous?.sources?.length) return { ...item, sources: previous.sources };
+      return item;
+    } catch (error) {
+      console.error(`Item source ${item.id}: ${error instanceof Error ? error.message : "fetch failed"}`);
+      if (previous?.sources?.length) return { ...item, sources: previous.sources };
+      return item;
+    }
+  }
+
   async function collectItems(gear: GearMap, upgrades: UpgradeList, items: Map<string, ItemDef>) {
     const needed = new Map<string, { itemId: number; bonusIds: number[] }>();
     for (const piece of Object.values(gear)) {
@@ -183,20 +379,24 @@ export async function runScrape(options: ScrapeOptions = {}): Promise<ScrapeResu
 
     for (const [key, ref] of needed) {
       if (items.has(key)) continue;
-      let item = offline ? await loadExistingItem(key) : null;
+      const previous = await loadExistingItem(key);
+      let item = offline ? previous : null;
+      let fetchedFresh = false;
       if (!item && !offline) {
         try {
           const fetched = await fetchTooltip(fetchImpl, ref.itemId, ref.bonusIds);
           item = fetched.item;
+          fetchedFresh = true;
           await writeJson(path.join(outDir, "tooltips", `${key}.json`), fetched.payload);
           await new Promise((resolve) => setTimeout(resolve, 150));
         } catch (error) {
           console.error(`Item ${key}: ${error instanceof Error ? error.message : "fetch failed"}`);
-          item = await loadExistingItem(key);
+          item = previous;
         }
       }
-      if (!item) item = await loadExistingItem(key);
+      if (!item) item = previous;
       if (!item) throw new Error(`No item data for ${key}`);
+      if (fetchedFresh) item = await enrichItem(item, previous);
       items.set(key, item);
       await writeJson(path.join(outDir, "items", `${key}.json`), item);
       await cacheIcon(item.icon);
@@ -245,6 +445,7 @@ export async function runScrape(options: ScrapeOptions = {}): Promise<ScrapeResu
       else upgrades = { id, revision: 1, tiers: [{ id: "tier-1", label: "Tier 1", order: 1 }], entries: [] };
 
       await collectItems(gear, upgrades, items);
+      upgrades = applyUpgradeSources(upgrades, items);
       const displayName = (request.name || character.displayName).slice(0, 24);
       const published: PublishedCharacter = {
         id,

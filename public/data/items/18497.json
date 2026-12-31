@@ -35,7 +35,34 @@
   "durabilityMax": 30,
   "sellPriceCopper": 9948,
   "description": null,
-  "sources": [],
+  "sources": [
+    {
+      "type": "boss",
+      "name": "Guard Slip'kik",
+      "dropChance": 6.03,
+      "url": "https://www.wowhead.com/forever/npc=14323",
+      "npcId": 14323,
+      "questId": null,
+      "objectId": null,
+      "wing": "Dire Maul North",
+      "zoneId": 2557,
+      "zoneName": "Dire Maul",
+      "bossOrder": 4
+    },
+    {
+      "type": "boss",
+      "name": "Guard Mol'dar",
+      "dropChance": 5.31,
+      "url": "https://www.wowhead.com/forever/npc=14326",
+      "npcId": 14326,
+      "questId": null,
+      "objectId": null,
+      "wing": "Dire Maul North",
+      "zoneId": 2557,
+      "zoneName": "Dire Maul",
+      "bossOrder": 1
+    }
+  ],
   "extraLines": [],
   "randomEnchantment": false,
   "provenance": {

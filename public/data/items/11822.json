@@ -36,9 +36,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Golem Lord Argelmach",
-      "dropChance": 20.71
+      "dropChance": 20.71,
+      "url": "https://www.wowhead.com/forever/npc=8983",
+      "npcId": 8983,
+      "questId": null,
+      "objectId": null,
+      "wing": "Blackrock Depths",
+      "zoneId": 1584,
+      "zoneName": "Blackrock Depths",
+      "bossOrder": 10
     }
   ],
   "extraLines": [],

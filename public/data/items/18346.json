@@ -40,9 +40,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "rare",
       "name": "Tsu'zee",
-      "dropChance": 36.1
+      "dropChance": 36.1,
+      "url": "https://www.wowhead.com/forever/npc=11467",
+      "npcId": 11467,
+      "questId": null,
+      "objectId": null,
+      "wing": "Dire Maul West",
+      "zoneId": 2557,
+      "zoneName": "Dire Maul",
+      "bossOrder": 6
     }
   ],
   "extraLines": [],

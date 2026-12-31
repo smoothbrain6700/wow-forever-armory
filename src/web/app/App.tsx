@@ -8,7 +8,7 @@ import { SETTINGS_SCHEMA } from "../../shared/settings/schema";
 import { addCharacterIssueUrl, isAllowedRealm, isCharacterId, parseArmoryUrl } from "../../shared/armory-url";
 import { placeTooltip } from "../tooltip-place";
 import { buildTooltip, statLabel, type TooltipModel } from "../../shared/domain/tooltip-model";
-import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type SlotId, type StatProfile, type UpgradeList } from "../../shared/types";
+import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type ItemSource, type SlotId, type StatProfile, type UpgradeList } from "../../shared/types";
 import { assetUrl } from "../asset";
 import { loadCharacterFile, loadCharacterIndex, loadItems, loadSets, toDetail, type CharacterFile } from "../static-data";
 import {
@@ -27,6 +27,8 @@ import {
 } from "../local-store";
 import { Paperdoll } from "../views/Paperdoll";
 import { TooltipView } from "../views/Tooltip";
+import { SourceDetail } from "../views/SourceDetail";
+import { displayPlace } from "../../shared/item-sources";
 
 interface SchemaEntry { key: string; type: string; label: string; section: string; scope?: string; options?: { value: string; label: string }[]; min?: number; max?: number }
 
@@ -73,6 +75,7 @@ export function App() {
   const [tab, setTab] = useState<"character" | "upgrades">("character");
   const [view, setView] = useState<"armory" | "settings">("armory");
   const [tooltip, setTooltip] = useState<TooltipModel | null>(null);
+  const [tooltipSources, setTooltipSources] = useState<ItemSource[]>([]);
   const [tipPos, setTipPos] = useState({ x: 0, y: 0 });
   const [mobile, setMobile] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -300,6 +303,7 @@ export function App() {
 
   function closeTooltip() {
     setTooltip(null);
+    setTooltipSources([]);
     setPinned(false);
     restoringFocus.current = triggerRef.current;
     triggerRef.current?.focus();
@@ -310,7 +314,7 @@ export function App() {
   function scheduleClose() {
     if (pinned || mobile || settings.tooltipTrigger === "click") return;
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setTooltip(null), 180);
+    closeTimer.current = window.setTimeout(() => { setTooltip(null); setTooltipSources([]); }, 180);
   }
 
   function showTooltip(model: TooltipModel, anchor: HTMLElement) {
@@ -344,7 +348,10 @@ export function App() {
     }
     restoringFocus.current = null;
     const model = slotModel(slot);
-    if (model) showTooltip(model, anchor);
+    if (model) {
+      setTooltipSources([]);
+      showTooltip(model, anchor);
+    }
   }
 
   function hoverSlot(slot: SlotId, anchor: HTMLElement) {
@@ -377,6 +384,7 @@ export function App() {
       pairedItemId: entry?.pairedItemId,
     });
     const model = buildTooltip(item, null, detail.gear, items, sets, { showSellPrice: Boolean(settings.showSellPrice), characterLevel: detail.level, comparison: settings.showStatDeltas ? comparison : null });
+    setTooltipSources(item.sources ?? []);
     showTooltip(model, anchor);
   }
 
@@ -496,7 +504,7 @@ export function App() {
         <>
           {mobile ? <div class="backdrop" onClick={() => { if (Date.now() - openedAt.current < 400) return; closeTooltip(); }} style={{ position: "fixed", inset: 0, background: "#0008", zIndex: 19 }} /> : null}
           <div onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }} onMouseLeave={scheduleClose}>
-            <TooltipView model={tooltip} mobile={mobile} onClose={closeTooltip} tipRef={tipRef} x={tipPos.x} y={tipPos.y} />
+            <TooltipView model={tooltip} mobile={mobile} onClose={closeTooltip} tipRef={tipRef} x={tipPos.x} y={tipPos.y} sources={tooltipSources} />
           </div>
         </>
       ) : null}
@@ -671,7 +679,12 @@ function UpgradePanel(props: {
         const entries = props.list.entries.filter((entry) => entry.tierId === tier.id)
           .filter((entry) => (props.settings.showObtained || !entry.obtained) && (props.settings.showHidden || !entry.hidden))
           .filter((entry) => !slotFilter || entry.slot === slotFilter || entry.slot.startsWith(slotFilter))
-          .filter((entry) => !dungeonFilter || (entry.dungeonName ?? "").toLowerCase().includes(dungeonFilter.toLowerCase()));
+          .filter((entry) => {
+            if (!dungeonFilter) return true;
+            const item = props.items[String(entry.itemId)];
+            const place = item?.sources.map((source) => displayPlace(source)).find(Boolean) ?? entry.dungeonName ?? "";
+            return place.toLowerCase().includes(dungeonFilter.toLowerCase());
+          });
         const scored = entries.map((entry) => {
           const item = props.items[String(entry.itemId)];
           const comparison = item ? compare(item, { gear: props.detail.gear, items: { ...props.gearItems, ...props.items }, sets: props.sets, weights: props.profile.weights, classId: props.detail.classId, level: props.detail.level, faction: props.detail.character.faction, options: { includeSets: Boolean(props.settings.includeSetBonuses), includeEnchants: Boolean(props.settings.includeEnchants) }, compareSlot: entry.compareSlot, pairedItemId: entry.pairedItemId }) : null;
@@ -681,7 +694,8 @@ function UpgradePanel(props: {
         else scored.sort((a, b) => a.entry.rank - b.entry.rank);
         const groups = new Map<string, typeof scored>();
         for (const row of scored) {
-          const key = row.entry.dungeonName || "Other";
+          const item = props.items[String(row.entry.itemId)];
+          const key = item?.sources.map((source) => displayPlace(source)).find(Boolean) || row.entry.dungeonName || "Other";
           groups.set(key, [...(groups.get(key) ?? []), row]);
         }
         const ordered = [...groups.entries()].sort((a, b) => Math.min(...a[1].map((row) => row.entry.rank)) - Math.min(...b[1].map((row) => row.entry.rank)));
@@ -713,7 +727,8 @@ function UpgradePanel(props: {
                       </button>
                       <div>
                         <strong style={{ color: qualityText(item?.quality) }}>{item?.name ?? entry.itemId}</strong>
-                        <div>{entry.slot} · {entry.dungeonName} · {entry.source.name}{equipped ? " · Equipped" : ""}</div>
+                        <div>{entry.slot}{equipped ? " · Equipped" : ""}</div>
+                        {item?.sources?.length ? <SourceDetail sources={item.sources} /> : (entry.dungeonName || entry.source.name ? <div>{[entry.dungeonName, entry.source.name].filter(Boolean).join(" · ")}</div> : null)}
                         {entry.note ? <div>{entry.note}</div> : null}
                         {comparison && props.settings.showStatDeltas !== false ? <div>{Object.entries(comparison.deltas).slice(0, 6).map(([key, value]) => <span key={key} class={value > 0 ? "delta-pos" : "delta-neg"}>{value > 0 ? "+" : "−"}{Math.abs(value)} {statLabel(key)} </span>)}</div> : null}
                         {comparison && props.settings.showScoreDeltas !== false ? <div>Score {comparison.scoreDelta > 0 ? "+" : "−"}{Math.abs(comparison.scoreDelta)}</div> : null}

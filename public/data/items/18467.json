@@ -37,7 +37,21 @@
   "durabilityMax": null,
   "sellPriceCopper": null,
   "description": "Blessed by the Shen'dralar Ancients.",
-  "sources": [],
+  "sources": [
+    {
+      "type": "quest",
+      "name": "Harnessing Shadows",
+      "dropChance": null,
+      "url": "https://www.wowhead.com/forever/quest=7502",
+      "npcId": null,
+      "questId": 7502,
+      "objectId": null,
+      "wing": null,
+      "zoneId": 2557,
+      "zoneName": "Dire Maul",
+      "bossOrder": null
+    }
+  ],
   "extraLines": [],
   "randomEnchantment": false,
   "provenance": {

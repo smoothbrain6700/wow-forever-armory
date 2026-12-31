@@ -13,6 +13,13 @@ export interface ItemSource {
   name: string;
   dropChance?: number | null;
   url?: string | null;
+  npcId?: number | null;
+  questId?: number | null;
+  objectId?: number | null;
+  zoneId?: number | null;
+  zoneName?: string | null;
+  wing?: string | null;
+  bossOrder?: number | null;
 }
 
 export interface ItemEffect {

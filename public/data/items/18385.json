@@ -38,9 +38,17 @@
   "description": null,
   "sources": [
     {
-      "type": "drop",
+      "type": "boss",
       "name": "Immol'thar",
-      "dropChance": 17.3
+      "dropChance": 17.3,
+      "url": "https://www.wowhead.com/forever/npc=11496",
+      "npcId": 11496,
+      "questId": null,
+      "objectId": null,
+      "wing": "Dire Maul West",
+      "zoneId": 2557,
+      "zoneName": "Dire Maul",
+      "bossOrder": 4
     }
   ],
   "extraLines": [],
