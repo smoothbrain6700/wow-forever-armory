@@ -246,6 +246,7 @@ export function parseWowheadTooltip(payload: TooltipPayload, itemId: number, fet
     durabilityMax,
     sellPriceCopper,
     description,
+    displayId: null,
     sources,
     extraLines,
     randomEnchantment,

@@ -636,3 +636,122 @@ test("local data can be exported and imported", async ({ page }) => {
   await expect(page.getByRole("alert")).toHaveText("Import file is not valid armory data.");
   await expect(page.getByLabel("Stamina")).toHaveValue("9");
 });
+
+async function expectNoOverflow(page: import("@playwright/test").Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+test("the character viewer is large and keeps a fallback render", async ({ page, isMobile }) => {
+  await openArmory(page);
+  const viewer = page.locator(".character-viewer");
+  const stage = page.locator(".character-stage");
+  const image = page.locator(".character-fallback");
+  await expect(viewer).toBeVisible();
+  await expect(image).toBeVisible();
+  await expect.poll(async () => image.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const box = await stage.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(400);
+  expect(box?.width ?? 0).toBeGreaterThan(isMobile ? 180 : 420);
+  await expect(viewer).toHaveAttribute("data-viewer-mode", "fallback");
+  await page.getByRole("button", { name: "Rotate right" }).click();
+  await expect(viewer).toHaveAttribute("data-rotation", "15");
+  await page.getByRole("button", { name: "Reset view" }).click();
+  await expect(viewer).toHaveAttribute("data-rotation", "0");
+  await expect(viewer).toHaveAttribute("data-scale", "1.00");
+  if (!isMobile) {
+    await stage.hover();
+    await page.mouse.wheel(0, -240);
+    await expect(viewer).not.toHaveAttribute("data-scale", "1.00");
+    await page.getByRole("button", { name: "Reset view" }).click();
+    await expect(viewer).toHaveAttribute("data-scale", "1.00");
+  }
+  if (isMobile) {
+    expect(page.viewportSize()).toEqual({ width: 390, height: 844 });
+    await expectNoOverflow(page);
+  }
+});
+
+test("the character viewer falls back when WebGL is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+      if (String(type).includes("webgl")) return null;
+      return original.apply(this, [type, ...args] as never);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await openArmory(page);
+  await expect(page.locator(".character-viewer")).toHaveAttribute("data-viewer-mode", "fallback");
+  await expect(page.locator(".character-fallback")).toBeVisible();
+  await expect(page.locator(".character-model canvas")).toHaveCount(0);
+});
+
+test("the character viewer falls back when the model host is blocked", async ({ page }) => {
+  await page.route("https://wow.zamimg.com/**", (route) => route.abort());
+  await openArmory(page);
+  await expect(page.locator(".character-fallback")).toBeVisible();
+  await expect(page.locator(".character-viewer")).toHaveAttribute("data-viewer-mode", "fallback");
+  await expect(page.locator(".character-stage")).toBeVisible();
+});
+
+test("dragging the character viewer does not scroll the page", async ({ page, isMobile }) => {
+  await openArmory(page);
+  const stage = page.locator(".character-stage");
+  await stage.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  const box = await stage.boundingBox();
+  expect(box).toBeTruthy();
+  const startX = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+  const startY = (box?.y ?? 0) + Math.min(120, (box?.height ?? 0) / 2);
+  if (isMobile) await expect(stage).toHaveCSS("touch-action", "none");
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX, startY + 80, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator(".character-fallback")).toHaveAttribute("style", /translate\(0px, 80px\)/);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  if (isMobile) await expectNoOverflow(page);
+});
+
+test("priority search filters rows and leaves list order unchanged", async ({ page, isMobile }) => {
+  await openArmory(page);
+  await openUpgrades(page);
+  const search = page.getByLabel("Search priority list");
+  await expect(search).toBeVisible();
+  const ranksBefore = await page.locator(".upgrade > span").allTextContents();
+  const storedBefore = await page.evaluate(() => localStorage.getItem("wfa:character:us-smooth-pain"));
+  const countBefore = await page.locator(".upgrade").count();
+  expect(countBefore).toBeGreaterThanOrEqual(18);
+
+  await search.fill("SKYSHROUD");
+  await expect(page.locator(".upgrade", { hasText: "Skyshroud Leggings" })).toBeVisible();
+  await expect(page.locator(".upgrade", { hasText: "Book of the Dead" })).toHaveCount(0);
+
+  await search.fill("omokk");
+  await expect(page.locator(".upgrade", { hasText: "Skyshroud Leggings" })).toBeVisible();
+  await expect(page.locator(".upgrade")).toHaveCount(1);
+
+  await search.fill("harnessing");
+  await expect(page.locator(".upgrade", { hasText: "Royal Seal of Eldre'Thalas" })).toBeVisible();
+
+  await search.fill("blackrock spire lower");
+  await expect(page.locator(".upgrade", { hasText: "Skyshroud Leggings" })).toBeVisible();
+
+  await search.fill("zzzz-not-on-this-list");
+  await expect(page.getByText("Not on your list", { exact: true })).toBeVisible();
+  await expect(page.locator(".upgrade")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(search).toHaveValue("");
+  await expect(page.getByText("Not on your list")).toHaveCount(0);
+  await expect(page.locator(".upgrade")).toHaveCount(countBefore);
+  expect(await page.locator(".upgrade > span").allTextContents()).toEqual(ranksBefore);
+  expect(await page.evaluate(() => localStorage.getItem("wfa:character:us-smooth-pain"))).toBe(storedBefore);
+
+  if (isMobile) {
+    expect(page.viewportSize()).toEqual({ width: 390, height: 844 });
+    await search.fill("balnazzar");
+    await expect(page.locator(".upgrade", { hasText: "Book of the Dead" })).toBeVisible();
+    await expectNoOverflow(page);
+  }
+});

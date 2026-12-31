@@ -54,7 +54,8 @@
       "url": "https://www.wowhead.com/forever/item=10455",
       "fetchedAt": "2026-12-31T04:21:38.606Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 7804
   },
   "11624": {
     "id": 11624,
@@ -115,7 +116,8 @@
       "url": "https://www.wowhead.com/forever/item=11624",
       "fetchedAt": "2026-12-31T04:21:35.348Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 17771
   },
   "11822": {
     "id": 11822,
@@ -175,7 +177,8 @@
       "url": "https://www.wowhead.com/forever/item=11822",
       "fetchedAt": "2026-12-31T04:21:43.102Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 28660
   },
   "12545": {
     "id": 12545,
@@ -240,7 +243,8 @@
       "url": "https://www.wowhead.com/forever/item=12545",
       "fetchedAt": "2026-12-31T04:21:37.827Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": null
   },
   "12846": {
     "id": 12846,
@@ -278,7 +282,8 @@
       "url": "https://www.wowhead.com/forever/item=12846",
       "fetchedAt": "2026-12-31T04:21:38.430Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": null
   },
   "13170": {
     "id": 13170,
@@ -338,7 +343,8 @@
       "url": "https://www.wowhead.com/forever/item=13170",
       "fetchedAt": "2026-12-31T04:21:39.303Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 25208
   },
   "13253": {
     "id": 13253,
@@ -398,7 +404,8 @@
       "url": "https://www.wowhead.com/forever/item=13253",
       "fetchedAt": "2026-12-31T04:21:39.561Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 17680
   },
   "13353": {
     "id": 13353,
@@ -463,7 +470,8 @@
       "url": "https://www.wowhead.com/forever/item=13353",
       "fetchedAt": "2026-12-31T04:21:42.328Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 753022
   },
   "13396": {
     "id": 13396,
@@ -528,7 +536,8 @@
       "url": "https://www.wowhead.com/forever/item=13396",
       "fetchedAt": "2026-12-31T04:21:42.069Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 24106
   },
   "13937": {
     "id": 13937,
@@ -598,7 +607,8 @@
       "url": "https://www.wowhead.com/forever/item=13937",
       "fetchedAt": "2026-12-31T04:21:39.821Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 23539
   },
   "13938": {
     "id": 13938,
@@ -663,7 +673,8 @@
       "url": "https://www.wowhead.com/forever/item=13938",
       "fetchedAt": "2026-12-31T04:21:40.078Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 24743
   },
   "16703": {
     "id": 16703,
@@ -710,7 +721,8 @@
       "url": "https://www.wowhead.com/forever/item=16703",
       "fetchedAt": "2026-12-31T04:21:36.515Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 29795
   },
   "16704": {
     "id": 16704,
@@ -771,7 +783,8 @@
       "url": "https://www.wowhead.com/forever/item=16704",
       "fetchedAt": "2026-12-31T04:21:37.569Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 29799
   },
   "16705": {
     "id": 16705,
@@ -832,7 +845,8 @@
       "url": "https://www.wowhead.com/forever/item=16705",
       "fetchedAt": "2026-12-31T04:21:36.780Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 29800
   },
   "18346": {
     "id": 18346,
@@ -896,7 +910,8 @@
       "url": "https://www.wowhead.com/forever/item=18346",
       "fetchedAt": "2026-12-31T04:21:41.811Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 2185
   },
   "18372": {
     "id": 18372,
@@ -961,7 +976,8 @@
       "url": "https://www.wowhead.com/forever/item=18372",
       "fetchedAt": "2026-12-31T04:21:41.207Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 16130
   },
   "18385": {
     "id": 18385,
@@ -1023,7 +1039,8 @@
       "url": "https://www.wowhead.com/forever/item=18385",
       "fetchedAt": "2026-12-31T04:21:41.463Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 4368
   },
   "18467": {
     "id": 18467,
@@ -1086,7 +1103,8 @@
       "url": "https://www.wowhead.com/forever/item=18467",
       "fetchedAt": "2026-12-31T04:21:40.859Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": null
   },
   "18497": {
     "id": 18497,
@@ -1160,7 +1178,8 @@
       "url": "https://www.wowhead.com/forever/item=18497",
       "fetchedAt": "2026-12-31T04:21:41.634Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 29156
   },
   "18681": {
     "id": 18681,
@@ -1285,7 +1304,8 @@
       "url": "https://www.wowhead.com/forever/item=18681",
       "fetchedAt": "2026-12-31T04:21:40.682Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 10177
   },
   "18691": {
     "id": 18691,
@@ -1345,7 +1365,8 @@
       "url": "https://www.wowhead.com/forever/item=18691",
       "fetchedAt": "2026-12-31T04:21:40.251Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": null
   },
   "18727": {
     "id": 18727,
@@ -1406,7 +1427,8 @@
       "url": "https://www.wowhead.com/forever/item=18727",
       "fetchedAt": "2026-12-31T04:21:34.705Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 31177
   },
   "18730": {
     "id": 18730,
@@ -1467,7 +1489,8 @@
       "url": "https://www.wowhead.com/forever/item=18730",
       "fetchedAt": "2026-12-31T04:21:42.933Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 10376
   },
   "18740": {
     "id": 18740,
@@ -1528,7 +1551,8 @@
       "url": "https://www.wowhead.com/forever/item=18740",
       "fetchedAt": "2026-12-31T04:21:37.130Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 5716
   },
   "19121": {
     "id": 19121,
@@ -1588,7 +1612,8 @@
       "url": "https://www.wowhead.com/forever/item=19121",
       "fetchedAt": "2026-12-31T04:21:35.717Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 31632
   },
   "20530": {
     "id": 20530,
@@ -1653,7 +1678,8 @@
       "url": "https://www.wowhead.com/forever/item=20530",
       "fetchedAt": "2026-12-31T04:21:36.168Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 32948
   },
   "20536": {
     "id": 20536,
@@ -1724,7 +1750,8 @@
       "url": "https://www.wowhead.com/forever/item=20536",
       "fetchedAt": "2026-12-31T04:21:38.953Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 33087
   },
   "22256": {
     "id": 22256,
@@ -1785,7 +1812,8 @@
       "url": "https://www.wowhead.com/forever/item=22256",
       "fetchedAt": "2026-12-31T04:21:43.359Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 25045
   },
   "22408": {
     "id": 22408,
@@ -1850,7 +1878,8 @@
       "url": "https://www.wowhead.com/forever/item=22408",
       "fetchedAt": "2026-12-31T04:21:42.674Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 34899
   },
   "275043": {
     "id": 275043,
@@ -1911,7 +1940,8 @@
       "url": "https://www.wowhead.com/forever/item=275043",
       "fetchedAt": "2026-12-31T04:21:38.085Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": null
   },
   "276073": {
     "id": 276073,
@@ -1972,7 +2002,8 @@
       "url": "https://www.wowhead.com/forever/item=276073",
       "fetchedAt": "2026-12-31T04:21:40.510Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": null
   },
   "279833": {
     "id": 279833,
@@ -2023,7 +2054,8 @@
       "url": "https://www.wowhead.com/forever/item=279833",
       "fetchedAt": "2026-12-31T04:21:35.168Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": null
   },
   "287036": {
     "id": 287036,
@@ -2074,7 +2106,8 @@
       "url": "https://www.wowhead.com/forever/item=287036",
       "fetchedAt": "2026-12-31T04:21:39.123Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 740059
   },
   "10177-b12745": {
     "id": 10177,
@@ -2120,6 +2153,7 @@
       "url": "https://www.wowhead.com/forever/item=10177",
       "fetchedAt": "2026-12-31T04:21:37.389Z"
     },
-    "warnings": []
+    "warnings": [],
+    "displayId": 7592
   }
 }

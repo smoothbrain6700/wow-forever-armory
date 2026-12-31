@@ -13,6 +13,10 @@ describe("armory scraper parsing", () => {
     expect(character.displayName).toBe("Smooth Pain");
     expect(character.level).toBe(60);
     expect(character.className).toBe("Warlock");
+    expect(character.race).toBe("Troll");
+    expect(character.raceId).toBe(8);
+    expect(character.gender).toBe("Female");
+    expect(character.genderId).toBe(1);
     expect(character.gear.head?.itemId).toBe(18727);
     expect(character.gear.legs?.variant?.resolvedItemKey).toBe("10177-b12745");
     expect(character.gear.trinket2?.instanceOverrides?.effects?.[0]?.text).toContain("6 yard");

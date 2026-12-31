@@ -20,6 +20,7 @@ import {
   type ObjectTooltipInfo,
   type QuestTooltipInfo,
 } from "../src/shared/item-sources";
+import { parseItemDisplayId } from "../src/shared/model-ids";
 import { parseWowheadTooltip } from "../src/shared/tooltip-parser";
 import type { GearMap, ItemDef, NormalizedCharacter, UpgradeEntry, UpgradeList, UpgradeTier } from "../src/shared/types";
 
@@ -275,9 +276,12 @@ export async function runScrape(options: ScrapeOptions = {}): Promise<ScrapeResu
     try {
       const xml = await fetchOptionalText(fetchImpl, `https://www.wowhead.com/forever/item=${item.id}&xml`, "application/xml");
       if (!xml || !xml.includes("<wowhead>")) {
-        if (previous?.sources?.length) return { ...item, sources: previous.sources };
-        return item;
+        const displayId = previous?.displayId ?? item.displayId ?? null;
+        if (previous?.sources?.length) return { ...item, sources: previous.sources, displayId };
+        return { ...item, displayId };
       }
+      const displayId = parseItemDisplayId(xml) ?? previous?.displayId ?? item.displayId ?? null;
+      item = { ...item, displayId };
       const xmlSources = parseItemXmlSources(xml);
       const tooltipDropChance = item.sources.find((source) => source.dropChance != null)?.dropChance ?? null;
       const namedXml = xmlSources.some((row) => row.n && row.ti);
@@ -364,8 +368,9 @@ export async function runScrape(options: ScrapeOptions = {}): Promise<ScrapeResu
       return item;
     } catch (error) {
       console.error(`Item source ${item.id}: ${error instanceof Error ? error.message : "fetch failed"}`);
-      if (previous?.sources?.length) return { ...item, sources: previous.sources };
-      return item;
+      const displayId = previous?.displayId ?? item.displayId ?? null;
+      if (previous?.sources?.length) return { ...item, sources: previous.sources, displayId };
+      return { ...item, displayId };
     }
   }
 
