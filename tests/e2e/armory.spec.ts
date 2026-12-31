@@ -477,9 +477,65 @@ test("a valid armory URL opens a prefilled GitHub issue link", async ({ page }) 
   const href = await link.getAttribute("href");
   expect(href).toContain("https://github.com/smoothbrain6700/wow-forever-armory/issues/new?");
   expect(href).toContain("title=Add+character%3A+Shield+Wall");
-  expect(href).toContain("labels=add-character");
+  expect(href).not.toContain("labels=");
   expect(decodeURIComponent(href || "")).toContain("https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/shield-wall");
+  await expect(page.getByText("Requests are processed automatically within a few minutes, then published by the next scrape.")).toBeVisible();
 });
+
+test("an overlong character name shows Invalid armory URL", async ({ page }) => {
+  await openArmory(page);
+  await page.getByLabel("Armory URL").fill(`https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/${"a".repeat(30)}`);
+  await page.getByRole("button", { name: "Add character" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Invalid armory URL");
+});
+
+test("an unknown realm shows Invalid armory URL", async ({ page }) => {
+  await openArmory(page);
+  await page.getByLabel("Armory URL").fill("https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/shield-wall");
+  await page.getByLabel("Realm (optional)").fill("not-a-realm");
+  await page.getByRole("button", { name: "Add character" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Invalid armory URL");
+});
+
+test("the armory still opens when localStorage is blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() { throw new DOMException("denied", "SecurityError"); },
+    });
+  });
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await expect(page.getByText("Settings won't be saved in this browser.")).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+});
+
+test("a full browser store does not pretend a weight was saved", async ({ page }) => {
+  await openArmory(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); };
+  });
+  await page.getByLabel("Stamina").fill("8");
+  await page.getByRole("button", { name: "Save weights" }).click();
+  await expect(page.getByText("Browser storage is full. This change was not saved.")).toBeVisible();
+  await expect(page.getByLabel("Stamina")).toHaveValue("0.25");
+});
+
+test("corrupt stored character data falls back and Settings stays reachable", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("wfa:character:us-smooth-pain", JSON.stringify({ upgrades: {} }));
+  });
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await expect(page.getByText("Saved settings were reset because the stored data was invalid.")).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await page.getByRole("button", { name: "Reset settings" }).click();
+  await expect(page.getByLabel("Stamina")).toHaveValue("0.25");
+});
+
 
 test("an open item sheet does not block adding an upgrade", async ({ page, isMobile }) => {
   test.skip(!isMobile, "mobile item sheet");
@@ -526,5 +582,9 @@ test("local data can be exported and imported", async ({ page }) => {
   await page.getByLabel("Import local data").fill(exported);
   await page.getByRole("button", { name: "Import local data" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expect(page.getByLabel("Stamina")).toHaveValue("9");
+  await page.getByLabel("Import local data").fill(JSON.stringify({ version: 1, settings: {}, characters: { "us-smooth-pain": { weightOverrides: {}, upgrades: {} } } }));
+  await page.getByRole("button", { name: "Import local data" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Import file is not valid armory data.");
   await expect(page.getByLabel("Stamina")).toHaveValue("9");
 });

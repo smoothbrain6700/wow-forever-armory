@@ -5,7 +5,7 @@ import { computeTotals, resolvePieceItem } from "../../shared/domain/stats";
 import { compare } from "../../shared/domain/compare";
 import { listProfiles, resolveProfile } from "../../shared/domain/stat-profiles";
 import { SETTINGS_SCHEMA } from "../../shared/settings/schema";
-import { addCharacterIssueUrl, isCharacterId, parseArmoryUrl } from "../../shared/armory-url";
+import { addCharacterIssueUrl, isAllowedRealm, isCharacterId, parseArmoryUrl } from "../../shared/armory-url";
 import { placeTooltip } from "../tooltip-place";
 import { buildTooltip, statLabel, type TooltipModel } from "../../shared/domain/tooltip-model";
 import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type SlotId, type StatProfile, type UpgradeList } from "../../shared/types";
@@ -22,6 +22,7 @@ import {
   saveCharacterLocal,
   saveLastCharacterId,
   saveSettings,
+  storageBanner,
   type CharacterLocal,
 } from "../local-store";
 import { Paperdoll } from "../views/Paperdoll";
@@ -75,6 +76,7 @@ export function App() {
   const [tipPos, setTipPos] = useState({ x: 0, y: 0 });
   const [mobile, setMobile] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [storageNote, setStorageNote] = useState<string | null>(null);
   const [pinned, setPinned] = useState(false);
   const [wowheadReady, setWowheadReady] = useState(false);
   const closeTimer = useRef<number | null>(null);
@@ -105,7 +107,7 @@ export function App() {
     setBooting(false);
     void loadHome().catch((error: unknown) => {
       setMessage(error instanceof Error ? error.message : "The armory could not be loaded.");
-    });
+    }).finally(() => setStorageNote(storageBanner()));
     return () => mq.removeEventListener("change", update);
   }, []);
 
@@ -256,7 +258,9 @@ export function App() {
     setDetail(toDetail(file, displayName, gear));
     setUpgrades(list);
     setCharacters((current) => current.map((character) => character.id === id ? { ...character, displayName } : character));
-    saveLastCharacterId(id);
+    const remembered = saveLastCharacterId(id);
+    if (!remembered.ok) setMessage(remembered.message ?? "This change was not saved.");
+    setStorageNote(storageBanner());
     writeCharacterHash(id, "replace");
   }
 
@@ -268,13 +272,22 @@ export function App() {
 
   function persistCharacter(id: string, patch: Partial<CharacterLocal>) {
     const next = { ...loadCharacterLocal(id), ...patch };
-    saveCharacterLocal(id, next);
+    const saved = saveCharacterLocal(id, next);
+    if (!saved.ok) {
+      setMessage(saved.message ?? "This change was not saved.");
+      setStorageNote(storageBanner());
+      return null;
+    }
+    setStorageNote(storageBanner());
     return next;
   }
 
   function saveWeights(characterId: string, weightOverrides: Record<string, number>) {
     if (!characterId || characterId !== selectedRef.current) return;
-    persistCharacter(characterId, { weightOverrides });
+    if (!persistCharacter(characterId, { weightOverrides })) {
+      applyCharacterSettings(characterId);
+      return;
+    }
     const revision = charRevisionRef.current + 1;
     charRevisionRef.current = revision;
     setCharSettings((current) => ({ ...current, revision, weightOverrides }));
@@ -392,7 +405,7 @@ export function App() {
 
   function saveUpgradeList(list: UpgradeList) {
     if (!detail) return;
-    persistCharacter(detail.id, { upgrades: list });
+    if (!persistCharacter(detail.id, { upgrades: list })) return;
     setUpgrades(list);
   }
 
@@ -421,8 +434,18 @@ export function App() {
         <button type="button" onClick={() => go("armory")}>Armory</button>
         <button type="button" onClick={() => go("settings")}>Settings</button>
       </header>
+      {storageNote ? <p role="status">{storageNote}</p> : null}
       {message ? <p role="status">{message}</p> : null}
-      {view === "settings" ? <SettingsPanel settings={settings} schema={SCHEMA} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next) => { saveSettings(next); setSettings(next); }} onChar={(next) => { setCharSettings(next); }} onSaveWeights={(characterId, weights) => saveWeights(characterId, weights)} onRefresh={() => void refresh()} onReset={() => {
+      {view === "settings" ? <SettingsPanel settings={settings} schema={SCHEMA} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next) => {
+          const saved = saveSettings(next);
+          if (!saved.ok) {
+            setMessage(saved.message ?? "This change was not saved.");
+            setStorageNote(storageBanner());
+            return;
+          }
+          setSettings(next);
+          setStorageNote(storageBanner());
+        }} onChar={(next) => { setCharSettings(next); }} onNotice={(text) => { setMessage(text); setStorageNote(storageBanner()); }} onSaveWeights={(characterId, weights) => saveWeights(characterId, weights)} onRefresh={() => void refresh()} onReset={() => {
         resetLocalData(characters.map((character) => character.id));
         setSettings(loadSettings());
         if (selected) {
@@ -432,6 +455,7 @@ export function App() {
       }} onImport={(data) => {
         importLocalData(data);
         setSettings(loadSettings());
+        setStorageNote(storageBanner());
         loadedCharacterRef.current = "";
         void loadHome(selected);
       }} /> : null}
@@ -442,13 +466,13 @@ export function App() {
             {detail ? (
               <>
                 <CharacterHeader key={detail.id} detail={detail} publishedName={publishedName(detail.id)} onRefresh={() => void refresh()} onRenamed={(name) => {
-                  persistCharacter(detail.id, { displayName: name });
+                  if (!persistCharacter(detail.id, { displayName: name })) return;
                   void openCharacter(detail.id);
                 }} />
                 <Paperdoll gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
                 {totals ? <StatsPanel totals={totals.stats} enchant={totals.enchantStats} shadow={totals.effectiveShadowDamage} classId={detail.classId} /> : null}
                 <SuffixEditor detail={detail} onSaved={(gear) => {
-                  persistCharacter(detail.id, { gear });
+                  if (!persistCharacter(detail.id, { gear })) return;
                   void openCharacter(detail.id);
                 }} />
                 <AddCharacter />
@@ -458,7 +482,7 @@ export function App() {
           <aside class="panel panel-upgrades">
             <h2>Upgrades</h2>
             {detail && upgrades ? <UpgradePanel detail={detail} list={upgrades} items={upgradeItems} gearItems={items} sets={sets} settings={settings} profile={profile} mobile={mobile} onOpen={openUpgrade} onCloseSoon={scheduleClose} onCloseTooltip={closeTooltip} onChange={saveUpgradeList} onEquip={(gear) => {
-              persistCharacter(detail.id, { gear });
+              if (!persistCharacter(detail.id, { gear })) return;
               void openCharacter(detail.id);
             }} /> : <p>Add a character to start an upgrade list.</p>}
           </aside>
@@ -511,14 +535,14 @@ function CharacterHeader(props: { detail: CharacterDetail; publishedName: string
       <p>Source {props.detail.snapshot.source} · refreshed {new Date(props.detail.snapshot.capturedAt).toLocaleString()}</p>
       <div class="character-tools">
         <button type="button" onClick={props.onRefresh}>Refresh</button>
-        <label>Rename<input value={name} onInput={(event) => {
-          const next = (event.target as HTMLInputElement).value;
+        <label>Rename<input value={name} maxLength={24} onInput={(event) => {
+          const next = (event.target as HTMLInputElement).value.slice(0, 24);
           edited.current = true;
           nameRef.current = next;
           setName(next);
         }} /></label>
         <button type="button" onClick={() => {
-          const next = nameRef.current.trim() || props.publishedName;
+          const next = (nameRef.current.trim() || props.publishedName).slice(0, 24);
           edited.current = false;
           props.onRenamed(next);
         }}>Save name</button>
@@ -751,6 +775,7 @@ function UpgradePanel(props: {
 
 function AddCharacter() {
   const [url, setUrl] = useState("");
+  const [realm, setRealm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [issueUrl, setIssueUrl] = useState("");
   return (
@@ -759,16 +784,19 @@ function AddCharacter() {
       setError(null);
       setIssueUrl("");
       const parsed = parseArmoryUrl(url);
-      if (!parsed) {
+      const realmValue = realm.trim().toLowerCase();
+      if (!parsed || !isAllowedRealm(realmValue)) {
         setError("Invalid armory URL");
         return;
       }
-      const next = addCharacterIssueUrl(parsed);
+      const next = addCharacterIssueUrl(parsed, undefined, realmValue);
       setIssueUrl(next);
       window.open(next, "_blank", "noopener,noreferrer");
     }}>
       <h2>Add character</h2>
-      <label>Armory URL<input value={url} onInput={(event) => setUrl((event.target as HTMLInputElement).value)} /></label>
+      <p>Requests are processed automatically within a few minutes, then published by the next scrape.</p>
+      <label>Armory URL<input value={url} maxLength={300} onInput={(event) => setUrl((event.target as HTMLInputElement).value)} /></label>
+      <label>Realm (optional)<input value={realm} maxLength={24} onInput={(event) => setRealm((event.target as HTMLInputElement).value)} /></label>
       <button type="submit">Add character</button>
       {error ? <p role="alert">{error}</p> : null}
       {issueUrl ? <p><a href={issueUrl} target="_blank" rel="noreferrer">Open GitHub issue to add this character</a></p> : null}
@@ -816,6 +844,7 @@ function SettingsPanel(props: {
   detail: CharacterDetail | null;
   onSaved: (settings: Record<string, string | number | boolean>) => void;
   onChar: (value: { revision: number; statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference: string }) => void;
+  onNotice: (message: string) => void;
   onSaveWeights: (characterId: string, weights: Record<string, number>) => void;
   onRefresh: () => void;
   onReset: () => void;
@@ -835,7 +864,11 @@ function SettingsPanel(props: {
   function saveChar(patch: Partial<CharacterLocal>) {
     if (!characterReady) return;
     const next = { ...loadCharacterLocal(props.characterId), ...patch };
-    saveCharacterLocal(props.characterId, next);
+    const saved = saveCharacterLocal(props.characterId, next);
+    if (!saved.ok) {
+      props.onNotice(saved.message ?? "This change was not saved.");
+      return;
+    }
     props.onChar({
       revision: props.charSettings.revision + 1,
       statProfileId: next.statProfileId,
@@ -876,7 +909,8 @@ function SettingsPanel(props: {
           const target = (event.target as HTMLSelectElement).value;
           if (!target || !characterReady) return;
           const current = loadCharacterLocal(target);
-          saveCharacterLocal(target, { ...current, weightOverrides: props.charSettings.weightOverrides, statProfileId: props.charSettings.statProfileId });
+          const saved = saveCharacterLocal(target, { ...current, weightOverrides: props.charSettings.weightOverrides, statProfileId: props.charSettings.statProfileId });
+          if (!saved.ok) props.onNotice(saved.message ?? "This change was not saved.");
         }}>
           <option value="">Choose a character</option>
           {props.characters.filter((character) => character.id !== props.characterId).map((character) => <option key={character.id} value={character.id}>{character.displayName}</option>)}

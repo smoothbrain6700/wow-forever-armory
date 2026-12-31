@@ -1,27 +1,113 @@
 import { SETTINGS_SCHEMA } from "../shared/settings/schema";
-import type { GearMap, UpgradeList } from "../shared/types";
+import { parseCharacterLocal, parseLocalExport, parseSettings, type CharacterLocal, type LocalExport } from "./local-schema";
 
-export interface CharacterLocal {
-  displayName?: string;
-  statProfileId: string | null;
-  weightOverrides: Record<string, number>;
-  comparisonPreference: string;
-  upgrades?: UpgradeList;
-  gear?: GearMap;
-}
+export type { CharacterLocal, LocalExport };
 
-export interface LocalExport {
-  version: 1;
-  settings: Record<string, string | number | boolean>;
-  characters: Record<string, CharacterLocal>;
-  lastCharacterId?: string;
+export interface SaveResult {
+  ok: boolean;
+  message?: string;
 }
 
 const SETTINGS_KEY = "wfa:settings";
 const LAST_KEY = "wfa-character";
+const memory = new Map<string, string>();
+
+let memoryOnly = false;
+let unavailable = false;
+let resetNotice = false;
+let lastSaveError: string | null = null;
 
 function characterKey(id: string): string {
   return `wfa:character:${id}`;
+}
+
+function isSecurityError(error: unknown): boolean {
+  return error instanceof DOMException ? error.name === "SecurityError" : error instanceof Error && /security|denied|unsafe/i.test(error.message);
+}
+
+function isQuotaError(error: unknown): boolean {
+  return error instanceof DOMException ? error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED" : error instanceof Error && /quota/i.test(error.name + error.message);
+}
+
+function browserStorage(): Storage | null {
+  if (memoryOnly) return null;
+  try {
+    const storage = globalThis.localStorage;
+    storage.getItem(SETTINGS_KEY);
+    return storage;
+  } catch (error) {
+    if (isSecurityError(error) || error instanceof Error) {
+      memoryOnly = true;
+      unavailable = true;
+    }
+    return null;
+  }
+}
+
+function readRaw(key: string): string | null {
+  const storage = browserStorage();
+  if (!storage) return memory.get(key) ?? null;
+  try {
+    return storage.getItem(key);
+  } catch (error) {
+    if (isSecurityError(error)) {
+      memoryOnly = true;
+      unavailable = true;
+      return memory.get(key) ?? null;
+    }
+    return null;
+  }
+}
+
+function writeRaw(key: string, value: string): SaveResult {
+  const storage = browserStorage();
+  if (!storage) {
+    memory.set(key, value);
+    return { ok: true };
+  }
+  try {
+    storage.setItem(key, value);
+    memory.set(key, value);
+    lastSaveError = null;
+    return { ok: true };
+  } catch (error) {
+    if (isQuotaError(error)) {
+      lastSaveError = "Browser storage is full. This change was not saved.";
+      return { ok: false, message: lastSaveError };
+    }
+    if (isSecurityError(error)) {
+      memoryOnly = true;
+      unavailable = true;
+      memory.set(key, value);
+      return { ok: true };
+    }
+    lastSaveError = "This change could not be saved.";
+    return { ok: false, message: lastSaveError };
+  }
+}
+
+function removeRaw(key: string): void {
+  memory.delete(key);
+  const storage = browserStorage();
+  if (!storage) return;
+  try {
+    storage.removeItem(key);
+  } catch {
+    memoryOnly = true;
+    unavailable = true;
+  }
+}
+
+function readJson(key: string): unknown {
+  const raw = readRaw(key);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    resetNotice = true;
+    removeRaw(key);
+    return null;
+  }
 }
 
 export function defaultSettings(): Record<string, string | number | boolean> {
@@ -36,39 +122,58 @@ export function emptyCharacterLocal(): CharacterLocal {
   return { statProfileId: null, weightOverrides: {}, comparisonPreference: "auto" };
 }
 
-function readJson<T>(key: string): T | null {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
-  }
+export function storageBanner(): string | null {
+  if (unavailable) return "Settings won't be saved in this browser.";
+  if (resetNotice) return "Saved settings were reset because the stored data was invalid.";
+  return null;
+}
+
+export function clearStorageBanner(): void {
+  lastSaveError = null;
 }
 
 export function loadSettings(): Record<string, string | number | boolean> {
-  return { ...defaultSettings(), ...(readJson<Record<string, string | number | boolean>>(SETTINGS_KEY) ?? {}) };
+  const stored = readJson(SETTINGS_KEY);
+  if (stored == null) return defaultSettings();
+  const parsed = parseSettings(stored);
+  if (!parsed) {
+    resetNotice = true;
+    removeRaw(SETTINGS_KEY);
+    return defaultSettings();
+  }
+  return { ...defaultSettings(), ...parsed };
 }
 
-export function saveSettings(settings: Record<string, string | number | boolean>): void {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+export function saveSettings(settings: Record<string, string | number | boolean>): SaveResult {
+  const parsed = parseSettings(settings);
+  if (!parsed) return { ok: false, message: "Settings could not be saved." };
+  return writeRaw(SETTINGS_KEY, JSON.stringify({ ...defaultSettings(), ...parsed }));
 }
 
 export function loadCharacterLocal(id: string): CharacterLocal {
-  const stored = readJson<CharacterLocal>(characterKey(id));
-  return { ...emptyCharacterLocal(), ...(stored ?? {}), weightOverrides: stored?.weightOverrides ?? {} };
+  const stored = readJson(characterKey(id));
+  if (stored == null) return emptyCharacterLocal();
+  const parsed = parseCharacterLocal(stored);
+  if (!parsed) {
+    resetNotice = true;
+    removeRaw(characterKey(id));
+    return emptyCharacterLocal();
+  }
+  return parsed;
 }
 
-export function saveCharacterLocal(id: string, value: CharacterLocal): void {
-  localStorage.setItem(characterKey(id), JSON.stringify(value));
+export function saveCharacterLocal(id: string, value: CharacterLocal): SaveResult {
+  const parsed = parseCharacterLocal(value);
+  if (!parsed) return { ok: false, message: "Character settings could not be saved." };
+  return writeRaw(characterKey(id), JSON.stringify(parsed));
 }
 
 export function loadLastCharacterId(): string {
-  return localStorage.getItem(LAST_KEY) || "";
+  return readRaw(LAST_KEY) || "";
 }
 
-export function saveLastCharacterId(id: string): void {
-  localStorage.setItem(LAST_KEY, id);
+export function saveLastCharacterId(id: string): SaveResult {
+  return writeRaw(LAST_KEY, id);
 }
 
 export function exportLocalData(characterIds: string[]): LocalExport {
@@ -83,27 +188,35 @@ export function exportLocalData(characterIds: string[]): LocalExport {
 }
 
 export function importLocalData(value: unknown): LocalExport {
-  if (!value || typeof value !== "object") throw new Error("Import file is not valid JSON data.");
-  const data = value as Partial<LocalExport>;
-  if (data.version !== 1 || !data.settings || !data.characters || typeof data.characters !== "object") {
-    throw new Error("Import file is missing armory settings.");
+  const parsed = parseLocalExport(value);
+  if (!parsed) throw new Error("Import file is not valid armory data.");
+  const settingsResult = saveSettings({ ...defaultSettings(), ...parsed.settings });
+  if (!settingsResult.ok) throw new Error(settingsResult.message || "Import could not be saved.");
+  for (const [id, local] of Object.entries(parsed.characters)) {
+    const saved = saveCharacterLocal(id, local);
+    if (!saved.ok) throw new Error(saved.message || "Import could not be saved.");
   }
-  saveSettings({ ...defaultSettings(), ...data.settings });
-  for (const [id, local] of Object.entries(data.characters)) {
-    if (!local || typeof local !== "object") continue;
-    saveCharacterLocal(id, { ...emptyCharacterLocal(), ...local, weightOverrides: local.weightOverrides ?? {} });
-  }
-  if (data.lastCharacterId) saveLastCharacterId(data.lastCharacterId);
+  if (parsed.lastCharacterId) saveLastCharacterId(parsed.lastCharacterId);
   return {
     version: 1,
     settings: loadSettings(),
-    characters: data.characters,
-    lastCharacterId: data.lastCharacterId,
+    characters: parsed.characters,
+    lastCharacterId: parsed.lastCharacterId,
   };
 }
 
 export function resetLocalData(characterIds: string[]): void {
-  localStorage.removeItem(SETTINGS_KEY);
-  localStorage.removeItem(LAST_KEY);
-  for (const id of characterIds) localStorage.removeItem(characterKey(id));
+  removeRaw(SETTINGS_KEY);
+  removeRaw(LAST_KEY);
+  for (const id of characterIds) removeRaw(characterKey(id));
+  resetNotice = false;
+  lastSaveError = null;
+}
+
+export function resetStorageForTests(): void {
+  memory.clear();
+  memoryOnly = false;
+  unavailable = false;
+  resetNotice = false;
+  lastSaveError = null;
 }
