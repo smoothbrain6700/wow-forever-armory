@@ -40,9 +40,9 @@
       "avatarUrl": "https://render.worldofwarcraft.com/forever-us/character/6924/176/637616-avatar.jpg",
       "renderUrl": "https://render.worldofwarcraft.com/forever-us/character/6924/176/637616-main-raw.png",
       "renderBounds": {
-        "x": 617,
+        "x": 616,
         "y": 310,
-        "width": 288,
+        "width": 289,
         "height": 673
       }
     },
@@ -240,7 +240,7 @@
     },
     "source": "armory-page",
     "sourceUpdatedAt": "2026-12-31T04:11:13Z",
-    "capturedAt": "2026-12-31T17:35:31.637Z"
+    "capturedAt": "2026-12-31T19:26:39.500Z"
   },
   "gear": {
     "head": {
@@ -829,7 +829,7 @@
   },
   "snapshot": {
     "source": "armory-page",
-    "capturedAt": "2026-12-31T17:35:31.637Z",
+    "capturedAt": "2026-12-31T19:26:39.500Z",
     "sourceUpdatedAt": "2026-12-31T04:11:13Z"
   }
 }
