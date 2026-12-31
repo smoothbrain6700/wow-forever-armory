@@ -2,7 +2,7 @@ import { mkdtemp, cp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { authed, login, startApp } from "../helpers";
+import { sameOrigin, startApp } from "../helpers";
 import { compose } from "../../src/server/compose";
 import { openDatabase } from "../../src/server/storage/db";
 import { AppError } from "../../src/server/http/errors";
@@ -13,68 +13,68 @@ import { compare } from "../../src/shared/domain/compare";
 import { resolveProfile } from "../../src/shared/domain/stat-profiles";
 import type { CharacterDetail, ItemDef, ItemSet } from "../../src/shared/types";
 
-describe("characters, import, refresh, and isolation", () => {
-  it("rejects protected routes without a session", async () => {
+describe("characters, import, refresh, and shared library", () => {
+  it("opens the shared armory without a session and drops key routes", async () => {
     const { app } = await startApp();
-    const routes = [
-      ["GET", "/api/auth/me"],
+    const open = [
       ["GET", "/api/characters"],
-      ["POST", "/api/characters/lookup"],
       ["GET", "/api/settings"],
       ["GET", "/api/profiles"],
       ["GET", "/api/items/search?q=hat"],
-      ["GET", "/api/admin/keys"],
       ["GET", "/api/export"],
     ] as const;
-    for (const [method, route] of routes) {
-      const response = await app.request(route, { method, headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" }, body: method === "GET" ? undefined : "{}" });
-      expect(response.status).toBe(401);
+    for (const [method, route] of open) {
+      const response = await app.request(route, { method });
+      expect(response.status).toBe(200);
+    }
+    const chars = await app.request("/api/characters");
+    const listed = ((await chars.json()) as { characters: { displayName: string }[] }).characters;
+    expect(listed[0]?.displayName).toBe("Smooth Pain");
+    for (const route of ["/api/auth/me", "/api/auth/redeem", "/api/auth/logout", "/api/admin/keys", "/api/admin/spaces"]) {
+      const response = await app.request(route, { method: route.includes("redeem") || route.includes("logout") ? "POST" : "GET", headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" }, body: route.includes("redeem") || route.includes("logout") ? "{}" : undefined });
+      expect(response.status).toBe(404);
     }
   });
 
   it("imports json and item ids, exports without secrets, and rejects bad input", async () => {
-    const { app, adminKey } = await startApp();
-    const admin = await login(app, adminKey);
-    const chars = await app.request("/api/characters", authed(admin.cookie));
+    const { app } = await startApp();
+    const chars = await app.request("/api/characters", sameOrigin());
     const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
-    const detail = await app.request(`/api/characters/${id}`, authed(admin.cookie));
+    const detail = await app.request(`/api/characters/${id}`, sameOrigin());
     const revision = ((await detail.json()) as { character: { revision: number } }).character.revision;
-    const bad = await app.request("/api/import/preview", authed(admin.cookie, { method: "POST", body: JSON.stringify({ format: "json", content: "{nope" }) }));
+    const bad = await app.request("/api/import/preview", sameOrigin({ method: "POST", body: JSON.stringify({ format: "json", content: "{nope" }) }));
     expect(bad.status).toBe(422);
-    const preview = await app.request("/api/import/preview", authed(admin.cookie, { method: "POST", body: JSON.stringify({ characterId: id, format: "ids", content: "head: 18727\nlegs: 10177 bonus=12745" }) }));
+    const preview = await app.request("/api/import/preview", sameOrigin({ method: "POST", body: JSON.stringify({ characterId: id, format: "ids", content: "head: 18727\nlegs: 10177 bonus=12745" }) }));
     expect(preview.status).toBe(200);
     const previewBody = await preview.json() as { detectedSlots: string[]; errors: unknown[] };
     expect(previewBody.errors).toEqual([]);
     expect(previewBody.detectedSlots).toContain("head");
-    const committed = await app.request("/api/import/commit", authed(admin.cookie, { method: "POST", body: JSON.stringify({ characterId: id, revision, format: "ids", content: "head: 18727\n18727" }) }));
+    const committed = await app.request("/api/import/commit", sameOrigin({ method: "POST", body: JSON.stringify({ characterId: id, revision, format: "ids", content: "head: 18727\n18727" }) }));
     expect(committed.status).toBe(200);
-    const exported = await app.request(`/api/characters/${id}/export`, authed(admin.cookie));
+    const exported = await app.request(`/api/characters/${id}/export`, sameOrigin());
     const text = await exported.text();
     expect(text).toContain("schemaVersion");
-    expect(text).not.toContain(adminKey);
     expect(text.toLowerCase()).not.toContain("key_hash");
-    const invalid = await app.request("/api/import/commit", authed(admin.cookie, { method: "POST", body: JSON.stringify({ characterId: id, revision: revision + 1, format: "ids", content: "nope: -4" }) }));
+    const invalid = await app.request("/api/import/commit", sameOrigin({ method: "POST", body: JSON.stringify({ characterId: id, revision: revision + 1, format: "ids", content: "nope: -4" }) }));
     expect(invalid.status).toBe(422);
   });
 
   it("keeps the saved snapshot when refresh sources fail and preserves upgrades", async () => {
     process.env.WFA_PGLITE_MEMORY = "1";
     const db = await openDatabase({ memory: true });
-    const key = (await import("../helpers")).testKey();
     const failing = { id: "armory-page", fetch: async () => { throw new AppError(502, "upstream_error", "down"); } };
-    const composed = await compose({ db, adminKey: key, fixtureMode: true, sources: [failing] });
-    const admin = await login(composed.app, key);
-    const chars = await composed.app.request("/api/characters", authed(admin.cookie));
+    const composed = await compose({ db, fixtureMode: true, sources: [failing] });
+    const chars = await composed.app.request("/api/characters", sameOrigin());
     const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
-    const before = await composed.app.request(`/api/characters/${id}`, authed(admin.cookie));
+    const before = await composed.app.request(`/api/characters/${id}`, sameOrigin());
     const detail = (await before.json()) as { character: { revision: number; gear: { head: { itemId: number } } } };
-    const upgrades = await composed.app.request(`/api/characters/${id}/upgrades`, authed(admin.cookie));
+    const upgrades = await composed.app.request(`/api/characters/${id}/upgrades`, sameOrigin());
     const count = ((await upgrades.json()) as { list: { entries: unknown[] } }).list.entries.length;
-    const refreshed = await composed.app.request(`/api/characters/${id}/refresh`, authed(admin.cookie, { method: "POST", body: JSON.stringify({ revision: detail.character.revision, mode: "armory" }) }));
+    const refreshed = await composed.app.request(`/api/characters/${id}/refresh`, sameOrigin({ method: "POST", body: JSON.stringify({ revision: detail.character.revision, mode: "armory" }) }));
     const body = await refreshed.json() as { refreshed: boolean; character: { gear: { head: { itemId: number } } } };
     expect(body.refreshed).toBe(false);
     expect(body.character.gear.head.itemId).toBe(18727);
-    const after = await composed.app.request(`/api/characters/${id}/upgrades`, authed(admin.cookie));
+    const after = await composed.app.request(`/api/characters/${id}/upgrades`, sameOrigin());
     expect(((await after.json()) as { list: { entries: unknown[] } }).list.entries.length).toBe(count);
   });
 
@@ -83,20 +83,17 @@ describe("characters, import, refresh, and isolation", () => {
     process.env.BLIZZARD_CLIENT_ID = "id";
     process.env.BLIZZARD_CLIENT_SECRET = "secret";
     const db = await openDatabase({ memory: true });
-    const key = (await import("../helpers")).testKey();
     const html = readFileSync("tests/fixtures/armory-smooth-pain.html", "utf8");
     const character = normalizeArmoryState(extractInitialState(html), { firstName: "smooth", surname: "pain", slug: "smooth-pain", region: "us" }, "armory-page");
     const composed = await compose({
       db,
-      adminKey: key,
       fixtureMode: true,
       sources: [
         { id: "blizzard-api", fetch: async () => { throw new AppError(502, "upstream_error", "api down"); } },
         { id: "armory-page", fetch: async () => character },
       ],
     });
-    const admin = await login(composed.app, key);
-    const lookup = await composed.app.request("/api/characters/lookup", authed(admin.cookie, { method: "POST", body: JSON.stringify({ name: "Other Warlock", region: "us" }) }));
+    const lookup = await composed.app.request("/api/characters/lookup", sameOrigin({ method: "POST", body: JSON.stringify({ name: "Other Warlock", region: "us" }) }));
     expect(lookup.status).toBe(200);
     expect(((await lookup.json()) as { source: string }).source).toBe("armory-page");
     delete process.env.BLIZZARD_CLIENT_ID;
@@ -106,7 +103,6 @@ describe("characters, import, refresh, and isolation", () => {
   it("adds a protection warrior from a registered adapter and isolates weights", async () => {
     process.env.WFA_PGLITE_MEMORY = "1";
     const db = await openDatabase({ memory: true });
-    const key = (await import("../helpers")).testKey();
     const warrior: NormalizedCharacter = {
       firstName: "Shield", surname: "Wall", displayName: "Shield Wall", slug: "shield-wall", region: "us",
       ruleset: "pvp", rulesetName: "PvP", level: 60, gender: "Male", race: "Orc", faction: "Horde",
@@ -117,55 +113,46 @@ describe("characters, import, refresh, and isolation", () => {
       source: "fixture", sourceUpdatedAt: null, capturedAt: new Date().toISOString(),
     };
     const composed = await compose({
-      db, adminKey: key, fixtureMode: true,
+      db, fixtureMode: true,
       sources: [{ id: "fixture-warrior", fetch: async (query) => {
         if (query.slug !== "shield-wall") throw new AppError(404, "not_found", "missing");
         return warrior;
       } }],
     });
-    const admin = await login(composed.app, key);
-    const created = await composed.app.request("/api/characters", authed(admin.cookie, { method: "POST", body: JSON.stringify({ name: "Shield Wall", region: "us" }) }));
+    const created = await composed.app.request("/api/characters", sameOrigin({ method: "POST", body: JSON.stringify({ name: "Shield Wall", region: "us" }) }));
     expect(created.status).toBe(201);
     const warriorId = ((await created.json()) as { character: { id: string; specId: string } }).character;
     expect(warriorId.specId).toBe("protection");
-    const settings = await composed.app.request(`/api/characters/${warriorId.id}/settings`, authed(admin.cookie));
+    const settings = await composed.app.request(`/api/characters/${warriorId.id}/settings`, sameOrigin());
     const revision = ((await settings.json()) as { revision: number }).revision;
-    const patched = await composed.app.request(`/api/characters/${warriorId.id}/settings`, authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, weightOverrides: { stamina: 9 } }) }));
+    const patched = await composed.app.request(`/api/characters/${warriorId.id}/settings`, sameOrigin({ method: "PATCH", body: JSON.stringify({ revision, weightOverrides: { stamina: 9 } }) }));
     expect(patched.status).toBe(200);
-    const chars = await composed.app.request("/api/characters", authed(admin.cookie));
+    const chars = await composed.app.request("/api/characters", sameOrigin());
     const smooth = ((await chars.json()) as { characters: { id: string; displayName: string }[] }).characters.find((row) => row.displayName === "Smooth Pain")!;
-    const smoothSettings = await composed.app.request(`/api/characters/${smooth.id}/settings`, authed(admin.cookie));
+    const smoothSettings = await composed.app.request(`/api/characters/${smooth.id}/settings`, sameOrigin());
     expect(((await smoothSettings.json()) as { settings: { weightOverrides: Record<string, number> } }).settings.weightOverrides.stamina).toBeUndefined();
-    const upgrades = await composed.app.request(`/api/characters/${warriorId.id}/upgrades`, authed(admin.cookie));
+    const upgrades = await composed.app.request(`/api/characters/${warriorId.id}/upgrades`, sameOrigin());
     expect(((await upgrades.json()) as { list: { entries: unknown[] } }).list.entries).toEqual([]);
   });
 
-  it("blocks admin friend viewing until enabled and never allows writes", async () => {
-    const { app, adminKey } = await startApp();
-    const admin = await login(app, adminKey);
-    expect((await app.request("/api/admin/spaces", authed(admin.cookie))).status).toBe(403);
-    const created = await app.request("/api/admin/keys", authed(admin.cookie, { method: "POST", body: JSON.stringify({ label: "Riley" }) }));
-    const friend = await created.json() as { secret: string; key: { spaceId: string } };
-    const site = await app.request("/api/admin/settings", authed(admin.cookie));
-    const revision = ((await site.json()) as { revision: number }).revision;
-    const enabled = await app.request("/api/admin/settings", authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, patch: { allowAdminViewFriendSpaces: true } }) }));
-    expect(enabled.status).toBe(200);
-    const view = await app.request(`/api/admin/spaces/${friend.key.spaceId}`, authed(admin.cookie));
-    expect(view.status).toBe(200);
-    const member = await login(app, friend.secret);
-    const adminChars = await app.request("/api/characters", authed(admin.cookie));
-    const adminId = ((await adminChars.json()) as { characters: { id: string }[] }).characters[0]!.id;
-    expect((await app.request(`/api/characters/${adminId}/export`, authed(member.cookie))).status).toBe(404);
-    expect((await app.request(`/api/characters/${adminId}/snapshots`, authed(member.cookie))).status).toBe(404);
-    expect((await app.request("/api/admin/settings", authed(member.cookie))).status).toBe(403);
+  it("lists Smooth Pain first and keeps shared settings", async () => {
+    const { app } = await startApp();
+    const settings = await app.request("/api/settings");
+    const body = await settings.json() as { revision: number; settings: { compactMode: boolean; snapshotRetention: number } };
+    expect(body.settings.snapshotRetention).toBe(20);
+    const saved = await app.request("/api/settings", sameOrigin({ method: "PATCH", body: JSON.stringify({ revision: body.revision, patch: { compactMode: true, snapshotRetention: 12 } }) }));
+    expect(saved.status).toBe(200);
+    const again = await app.request("/api/settings");
+    const restored = await again.json() as { settings: { compactMode: boolean; snapshotRetention: number } };
+    expect(restored.settings.compactMode).toBe(true);
+    expect(restored.settings.snapshotRetention).toBe(12);
   });
 
   it("rejects malformed catalog drops and keeps UBRS out of the seed", async () => {
-    const { app, adminKey } = await startApp();
-    const admin = await login(app, adminKey);
-    const bad = await app.request("/api/admin/catalog", authed(admin.cookie, { method: "PUT", body: JSON.stringify({ dungeons: [], drops: [{ id: "x" }] }) }));
+    const { app } = await startApp();
+    const bad = await app.request("/api/admin/catalog", sameOrigin({ method: "PUT", body: JSON.stringify({ dungeons: [], drops: [{ id: "x" }] }) }));
     expect(bad.status).toBe(422);
-    const catalog = await app.request("/api/catalog", authed(admin.cookie));
+    const catalog = await app.request("/api/catalog", sameOrigin());
     const body = await catalog.json() as { drops: { dungeonId: string }[]; dungeons: { id: string; fiveManEligible: boolean }[] };
     expect(body.drops.some((drop) => drop.dungeonId === "ubrs")).toBe(false);
     expect(body.dungeons.find((dungeon) => dungeon.id === "ubrs")?.fiveManEligible).toBe(false);
@@ -187,14 +174,12 @@ describe("characters, import, refresh, and isolation", () => {
     process.env.WFA_PGLITE_MEMORY = "1";
     try {
       const db = await openDatabase({ memory: true });
-      const key = (await import("../helpers")).testKey();
-      const composed = await compose({ db, adminKey: key, fixtureMode: true });
-      const admin = await login(composed.app, key);
-      const chars = await composed.app.request("/api/characters", authed(admin.cookie));
+      const composed = await compose({ db, fixtureMode: true });
+      const chars = await composed.app.request("/api/characters", sameOrigin());
       const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
-      const detail = await composed.app.request(`/api/characters/${id}`, authed(admin.cookie));
+      const detail = await composed.app.request(`/api/characters/${id}`, sameOrigin());
       expect(((await detail.json()) as { character: { gear: { head: { displayName: string } } } }).character.gear.head.displayName).toBe("Edited Hat");
-      const upgrades = await composed.app.request(`/api/characters/${id}/upgrades`, authed(admin.cookie));
+      const upgrades = await composed.app.request(`/api/characters/${id}/upgrades`, sameOrigin());
       expect(((await upgrades.json()) as { list: { entries: unknown[] } }).list.entries.length).toBe(19);
     } finally {
       delete process.env.WFA_DATA_ROOT;
@@ -221,29 +206,27 @@ describe("characters, import, refresh, and isolation", () => {
     process.env.WFA_PGLITE_MEMORY = "1";
     try {
       const db = await openDatabase({ memory: true });
-      const key = (await import("../helpers")).testKey();
-      const composed = await compose({ db, adminKey: key, fixtureMode: true });
-      const admin = await login(composed.app, key);
-      const listed = await composed.app.request("/api/profiles", authed(admin.cookie));
+      const composed = await compose({ db, fixtureMode: true });
+      const listed = await composed.app.request("/api/profiles", sameOrigin());
       const profiles = ((await listed.json()) as { profiles: { id: string; name: string }[] }).profiles;
       expect(profiles.some((profile) => profile.id === "warlock-affliction-probe" && profile.name === "Affliction probe")).toBe(true);
-      const chars = await composed.app.request("/api/characters", authed(admin.cookie));
+      const chars = await composed.app.request("/api/characters", sameOrigin());
       const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
-      const upgrades = await composed.app.request(`/api/characters/${id}/upgrades`, authed(admin.cookie));
+      const upgrades = await composed.app.request(`/api/characters/${id}/upgrades`, sameOrigin());
       const entry = ((await upgrades.json()) as { list: { entries: { itemId: number }[] } }).list.entries[0]!;
-      const before = await composed.app.request(`/api/characters/${id}/compare`, authed(admin.cookie, { method: "POST", body: JSON.stringify({ itemId: entry.itemId }) }));
+      const before = await composed.app.request(`/api/characters/${id}/compare`, sameOrigin({ method: "POST", body: JSON.stringify({ itemId: entry.itemId }) }));
       const beforeScore = ((await before.json()) as { comparison: { scoreDelta: number } }).comparison.scoreDelta;
-      const settings = await composed.app.request(`/api/characters/${id}/settings`, authed(admin.cookie));
+      const settings = await composed.app.request(`/api/characters/${id}/settings`, sameOrigin());
       const revision = ((await settings.json()) as { revision: number }).revision;
-      const selected = await composed.app.request(`/api/characters/${id}/settings`, authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, statProfileId: "warlock-affliction-probe" }) }));
+      const selected = await composed.app.request(`/api/characters/${id}/settings`, sameOrigin({ method: "PATCH", body: JSON.stringify({ revision, statProfileId: "warlock-affliction-probe" }) }));
       expect(selected.status).toBe(200);
-      const after = await composed.app.request(`/api/characters/${id}/compare`, authed(admin.cookie, { method: "POST", body: JSON.stringify({ itemId: entry.itemId }) }));
+      const after = await composed.app.request(`/api/characters/${id}/compare`, sameOrigin({ method: "POST", body: JSON.stringify({ itemId: entry.itemId }) }));
       const body = await after.json() as { comparison: { scoreDelta: number }; profile: { id: string; weights: { stamina: number } } };
       expect(body.profile.id).toBe("warlock-affliction-probe");
       expect(body.profile.weights.stamina).toBe(50);
-      const detailResponse = await composed.app.request(`/api/characters/${id}`, authed(admin.cookie));
+      const detailResponse = await composed.app.request(`/api/characters/${id}`, sameOrigin());
       const packed = await detailResponse.json() as { character: CharacterDetail; items: Record<string, ItemDef>; sets: ItemSet[] };
-      const itemResponse = await composed.app.request(`/api/items/${entry.itemId}`, authed(admin.cookie));
+      const itemResponse = await composed.app.request(`/api/items/${entry.itemId}`, sameOrigin());
       const candidate = ((await itemResponse.json()) as { item: ItemDef }).item;
       const probe = resolveProfile(packed.character.classId, packed.character.specId, null, "warlock-affliction-probe", file.profiles as import("../../src/shared/types").StatProfile[]);
       const expected = compare(candidate, {
@@ -284,23 +267,20 @@ describe("characters, import, refresh, and isolation", () => {
     const previousUrl = process.env.DATABASE_URL;
     delete process.env.WFA_PGLITE_MEMORY;
     delete process.env.DATABASE_URL;
-    const key = (await import("../helpers")).testKey();
     try {
       const firstDb = await openDatabase({ dataDir: dir });
-      const first = await compose({ db: firstDb, adminKey: key, fixtureMode: true });
-      const admin = await login(first.app, key);
-      const settings = await first.app.request("/api/settings", authed(admin.cookie));
+      const first = await compose({ db: firstDb, fixtureMode: true });
+      const settings = await first.app.request("/api/settings", sameOrigin());
       const revision = ((await settings.json()) as { revision: number }).revision;
-      const saved = await first.app.request("/api/settings", authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, patch: { compactMode: true } }) }));
+      const saved = await first.app.request("/api/settings", sameOrigin({ method: "PATCH", body: JSON.stringify({ revision, patch: { compactMode: true } }) }));
       expect(saved.status).toBe(200);
       await firstDb.close();
 
       const secondDb = await openDatabase({ dataDir: dir });
-      const second = await compose({ db: secondDb, adminKey: key, fixtureMode: true });
-      const again = await login(second.app, key);
-      const restored = await second.app.request("/api/settings", authed(again.cookie));
+      const second = await compose({ db: secondDb, fixtureMode: true });
+      const restored = await second.app.request("/api/settings", sameOrigin());
       expect(((await restored.json()) as { settings: { compactMode: boolean } }).settings.compactMode).toBe(true);
-      const chars = await second.app.request("/api/characters", authed(again.cookie));
+      const chars = await second.app.request("/api/characters", sameOrigin());
       expect(((await chars.json()) as { characters: { displayName: string }[] }).characters.map((row) => row.displayName)).toContain("Smooth Pain");
       await secondDb.close();
     } finally {
@@ -312,20 +292,19 @@ describe("characters, import, refresh, and isolation", () => {
   });
 
   it("resets per-character weight overrides with settings", async () => {
-    const { app, adminKey } = await startApp();
-    const admin = await login(app, adminKey);
-    const chars = await app.request("/api/characters", authed(admin.cookie));
+    const { app } = await startApp();
+    const chars = await app.request("/api/characters", sameOrigin());
     const id = ((await chars.json()) as { characters: { id: string }[] }).characters[0]!.id;
-    const before = await app.request(`/api/characters/${id}/settings`, authed(admin.cookie));
+    const before = await app.request(`/api/characters/${id}/settings`, sameOrigin());
     const revision = ((await before.json()) as { revision: number }).revision;
-    const saved = await app.request(`/api/characters/${id}/settings`, authed(admin.cookie, { method: "PATCH", body: JSON.stringify({ revision, weightOverrides: { stamina: 9 } }) }));
+    const saved = await app.request(`/api/characters/${id}/settings`, sameOrigin({ method: "PATCH", body: JSON.stringify({ revision, weightOverrides: { stamina: 9 } }) }));
     expect(saved.status).toBe(200);
     expect(((await saved.json()) as { settings: { weightOverrides: { stamina: number } } }).settings.weightOverrides.stamina).toBe(9);
-    const settings = await app.request("/api/settings", authed(admin.cookie));
+    const settings = await app.request("/api/settings", sameOrigin());
     const userRevision = ((await settings.json()) as { revision: number }).revision;
-    const reset = await app.request("/api/settings/reset", authed(admin.cookie, { method: "POST", body: JSON.stringify({ revision: userRevision, scope: "user" }) }));
+    const reset = await app.request("/api/settings/reset", sameOrigin({ method: "POST", body: JSON.stringify({ revision: userRevision, scope: "user" }) }));
     expect(reset.status).toBe(200);
-    const after = await app.request(`/api/characters/${id}/settings`, authed(admin.cookie));
+    const after = await app.request(`/api/characters/${id}/settings`, sameOrigin());
     expect(((await after.json()) as { settings: { weightOverrides: Record<string, number> } }).settings.weightOverrides).toEqual({});
   });
 });

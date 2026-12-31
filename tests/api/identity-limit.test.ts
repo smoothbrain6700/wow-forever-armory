@@ -62,47 +62,42 @@ async function withIdentityIssuer<T>(run: (issue: (userId: number) => string) =>
   }
 }
 
-describe("verified identity login limit", () => {
+describe("verified identity write limit", () => {
   it("keeps distinct verified identities on one socket from locking each other out", async () => {
     await withIdentityIssuer(async (issue) => {
-      const { app, adminKey } = await startApp();
+      const { app } = await startApp();
       const server = serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 0 });
       await new Promise<void>((resolve) => server.once("listening", () => resolve()));
       const address = server.address();
       const port = typeof address === "object" && address ? address.port : 0;
-      const redeem = (token: string | undefined, key: string) => fetch(`http://127.0.0.1:${port}/api/auth/redeem`, {
+      const lookup = (token: string | undefined) => fetch(`http://127.0.0.1:${port}/api/characters/lookup`, {
         method: "POST",
         headers: {
           "content-type": "application/json",
           "sec-fetch-site": "same-origin",
           ...(token ? { "x-cursor-identity-v2": token } : {}),
         },
-        body: JSON.stringify({ key }),
+        body: JSON.stringify({ name: "Smooth Pain", region: "us" }),
       });
       try {
         const clientA = issue(101);
         const clientB = issue(202);
-        for (let i = 0; i < 10; i++) {
-          const response = await redeem(clientA, "wrong-key-wrong-key-wrong-key-wrong");
-          expect(response.status).toBe(401);
-        }
-        const lockedA = await redeem(clientA, adminKey);
-        expect(lockedA.status).toBe(429);
-        const allowedB = await redeem(clientB, adminKey);
-        expect(allowedB.status).toBe(200);
-
-        for (let i = 0; i < 12; i++) {
-          const response = await redeem(clientB, adminKey);
+        for (let i = 0; i < 30; i++) {
+          const response = await lookup(clientA);
           expect(response.status).toBe(200);
         }
+        const lockedA = await lookup(clientA);
+        expect(lockedA.status).toBe(429);
+        const allowedB = await lookup(clientB);
+        expect(allowedB.status).toBe(200);
 
-        for (let i = 0; i < 10; i++) {
-          const response = await redeem("not-a-verified-token", "wrong-key-wrong-key-wrong-key-wrong");
-          expect(response.status).toBe(401);
+        for (let i = 0; i < 30; i++) {
+          const response = await lookup("not-a-verified-token");
+          expect(response.status).toBe(200);
         }
-        const forgedLocked = await redeem("another-forged-token", adminKey);
+        const forgedLocked = await lookup("another-forged-token");
         expect(forgedLocked.status).toBe(429);
-        const stillAllowed = await redeem(issue(303), adminKey);
+        const stillAllowed = await lookup(issue(303));
         expect(stillAllowed.status).toBe(200);
       } finally {
         await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));

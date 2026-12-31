@@ -7,11 +7,11 @@ import { bootstrap } from "./bootstrap";
 import { createApp } from "./app";
 import { loadStatProfiles } from "./load-profiles";
 
-export async function compose(options?: { db?: Database; sources?: CharacterSource[]; adminKey?: string; fixtureMode?: boolean }) {
+export async function compose(options?: { db?: Database; sources?: CharacterSource[]; fixtureMode?: boolean }) {
   const fixtureMode = options?.fixtureMode ?? process.env.WFA_FIXTURE_MODE === "1";
   const db = options?.db ?? await openDatabase({ memory: process.env.WFA_PGLITE_MEMORY === "1" });
   await loadStatProfiles();
-  await bootstrap(db, options?.adminKey ?? process.env.ADMIN_ACCESS_KEY);
+  await bootstrap(db);
   const items = new ItemCache(db, {
     fixtureMode,
     dataEnv: process.env.WFA_DATA_ENV ?? "16",

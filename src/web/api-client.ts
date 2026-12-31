@@ -25,7 +25,7 @@ export function messageFromResponse(status: number, data: unknown, raw: string):
       return (error as { message: string }).message;
     }
     if (error === "sign_in_required") {
-      return "Grok Bot sign-in is required. Reload the page, sign in, and try the access key again.";
+      return "Grok Bot sign-in is required. Reload the page and sign in.";
     }
     if (typeof error === "string" && error.trim()) return error;
   }

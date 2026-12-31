@@ -3,12 +3,12 @@ import { messageFromResponse } from "../../src/web/api-client";
 
 describe("API error messages", () => {
   it("keeps the app error message", () => {
-    expect(messageFromResponse(401, { error: { code: "unauthorized", message: "Invalid access key" } }, "")).toBe("Invalid access key");
+    expect(messageFromResponse(404, { error: { code: "not_found", message: "Character not found" } }, "")).toBe("Character not found");
   });
 
   it("explains a private-app sign-in rejection", () => {
     expect(messageFromResponse(401, { error: "sign_in_required" }, "{\"error\":\"sign_in_required\"}")).toBe(
-      "Grok Bot sign-in is required. Reload the page, sign in, and try the access key again.",
+      "Grok Bot sign-in is required. Reload the page and sign in.",
     );
   });
 

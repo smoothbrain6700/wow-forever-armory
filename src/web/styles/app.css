@@ -14,7 +14,7 @@
   --bad: #ff8d8d;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: radial-gradient(circle at top, #241c14, var(--bg)); color: var(--ink); font-family: "Segoe UI", sans-serif; }
+html, body { margin: 0; background: radial-gradient(circle at top, #241c14, var(--bg)); color: var(--ink); font-family: "Segoe UI", sans-serif; color-scheme: dark; }
 body { min-height: 100vh; }
 h1, h2, h3 { font-family: Cinzel, Georgia, serif; font-weight: 600; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -25,10 +25,13 @@ a { color: #f0d48a; }
 .login { max-width: 420px; margin: 12vh auto; padding: 24px; background: var(--panel); border: 1px solid var(--line); }
 .login label, .stack label { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
 .stack label:has(> input[type="checkbox"]) { flex-direction: row; align-items: center; justify-content: flex-start; width: fit-content; max-width: 100%; }
-input, select, textarea { background: #0d0b09; border: 1px solid var(--line); border-radius: 6px; padding: 10px; min-height: 44px; }
+input, select, textarea { background: #0d0b09; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px; min-height: 44px; color-scheme: dark; }
+select option { background: #0d0b09; color: var(--ink); }
 input[type="checkbox"], input[type="radio"] { min-height: 0; width: 1.15rem; height: 1.15rem; padding: 0; flex: 0 0 auto; align-self: center; }
 .app-shell { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 16px; }
 .topbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.character-picker { display: flex; flex-direction: column; gap: 4px; min-width: min(16rem, 100%); }
+.character-picker select { width: 100%; min-height: 44px; }
 .paperdoll { display: grid; grid-template-columns: 72px minmax(120px, 1fr) 72px; gap: 8px; justify-items: center; background: var(--panel); border: 1px solid var(--line); padding: 12px; }
 .slot-col { display: flex; flex-direction: column; gap: 6px; }
 .slot { width: var(--icon, 48px); height: var(--icon, 48px); padding: 0; background: #0c0a08; border: 2px solid #5c5346; position: relative; }
@@ -60,6 +63,9 @@ input[type="checkbox"], input[type="radio"] { min-height: 0; width: 1.15rem; hei
 .readonly-banner { background: #3a2a12; border: 1px solid var(--accent); padding: 8px 12px; margin: 12px 16px; }
 .upgrade[draggable="true"] { cursor: grab; }
 @media (max-width: 860px) {
+  .topbar { flex-direction: column; align-items: stretch; }
+  .character-picker { width: 100%; min-width: 0; }
+  .topbar button { width: 100%; }
   .app-shell { grid-template-columns: 1fr; padding-bottom: 76px; }
   .tabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; background: #16130f; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .tabs button { flex: 1; border-radius: 0; }

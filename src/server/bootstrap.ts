@@ -3,54 +3,136 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { defaultSettings } from "../shared/settings/resolve";
 import type { GearMap, NormalizedCharacter, UpgradeEntry, UpgradeTier } from "../shared/types";
-import { sha256 } from "./auth/crypto";
-import type { Database } from "./storage/db";
+import type { Database, Queryable } from "./storage/db";
 import { dataRoot } from "./paths";
 
-export async function bootstrap(db: Database, adminKey: string | undefined): Promise<void> {
-  const key = adminKey?.trim() ?? "";
-  const existing = await db.query<{ value: { hash?: string } }>("select value from app_meta where key = 'admin_bootstrap'");
-  if (!existing[0]) {
-    if (key.length < 32) throw new Error("ADMIN_ACCESS_KEY is missing or shorter than 32 characters");
-    await db.withTransaction(async (tx) => {
-      const again = await tx.query("select value from app_meta where key = 'admin_bootstrap'");
-      if (again[0]) return;
-      const userId = randomUUID();
-      const spaceId = randomUUID();
-      const keyId = randomUUID();
-      await tx.query("insert into users (id, display_name, role, status) values ($1, $2, 'admin', 'active')", [userId, "Mike"]);
-      await tx.query("insert into spaces (id, owner_user_id, name) values ($1, $2, $3)", [spaceId, userId, "Mike"]);
-      await tx.query(
-        "insert into access_keys (id, space_id, user_id, label, key_hash, status) values ($1,$2,$3,$4,$5,'active')",
-        [keyId, spaceId, userId, "Admin", sha256(key)],
-      );
-      await tx.query("insert into user_settings (user_id, settings) values ($1, $2::jsonb)", [userId, JSON.stringify(defaultSettings("user"))]);
-      await tx.query("insert into site_settings (id, settings) values (1, $1::jsonb) on conflict (id) do nothing", [JSON.stringify(defaultSettings("site"))]);
-      await tx.query("insert into app_meta (key, value) values ('admin_bootstrap', $1::jsonb)", [JSON.stringify({ hash: sha256(key), userId, spaceId })]);
-      await seedAdmin(tx, spaceId);
-    });
-    return;
-  }
-  if (key.length < 32) return;
-  const stored = existing[0].value?.hash;
-  if (stored && stored !== sha256(key)) {
-    await db.withTransaction(async (tx) => {
-      const meta = await tx.query<{ value: { userId: string; spaceId: string } }>("select value from app_meta where key = 'admin_bootstrap'");
-      const userId = meta[0]!.value.userId;
-      await tx.query("update access_keys set status = 'revoked', revoked_at = now() where user_id = $1 and status = 'active'", [userId]);
-      await tx.query("delete from sessions where user_id = $1", [userId]);
-      await tx.query(
-        "insert into access_keys (id, space_id, user_id, label, key_hash, status) values ($1,$2,$3,'Admin',$4,'active')",
-        [randomUUID(), meta[0]!.value.spaceId, userId, sha256(key)],
-      );
-      await tx.query("update app_meta set value = $1::jsonb where key = 'admin_bootstrap'", [JSON.stringify({ hash: sha256(key), userId, spaceId: meta[0]!.value.spaceId })]);
-    });
-  }
+const SHARED_LIBRARY = "shared_library";
+
+export function sharedDefaults() {
+  return { ...defaultSettings("user"), ...defaultSettings("site") };
 }
 
-async function seedAdmin(tx: { query: Database["query"] }, spaceId: string): Promise<void> {
+export async function bootstrap(db: Database): Promise<void> {
+  await collapseSharedLibrary(db);
+  await ensureSharedSettings(db);
+  const spaceId = await sharedSpaceId(db);
+  await db.withTransaction(async (tx) => {
+    await seedLibrary(tx, spaceId);
+  });
+}
+
+export async function sharedSpaceId(db: Queryable): Promise<string> {
+  const row = await db.query<{ value: { spaceId?: string } }>("select value from app_meta where key = $1", [SHARED_LIBRARY]);
+  const spaceId = row[0]?.value?.spaceId;
+  if (!spaceId) throw new Error("Shared library is not ready");
+  return spaceId;
+}
+
+export async function collapseSharedLibrary(db: Database): Promise<void> {
+  const existing = await db.query<{ value: { spaceId?: string } }>("select value from app_meta where key = $1", [SHARED_LIBRARY]);
+  if (existing[0]?.value?.spaceId) {
+    await moveCharacters(db, existing[0].value.spaceId);
+    return;
+  }
+
+  await db.withTransaction(async (tx) => {
+    const again = await tx.query("select value from app_meta where key = $1", [SHARED_LIBRARY]);
+    if (again[0]) return;
+
+    const admin = await tx.query<{ value: { userId?: string; spaceId?: string } }>("select value from app_meta where key = 'admin_bootstrap'");
+    let spaceId = admin[0]?.value?.spaceId ?? "";
+    let userId = admin[0]?.value?.userId ?? "";
+    if (!spaceId) {
+      const spaces = await tx.query<{ id: string; owner_user_id: string }>("select id, owner_user_id from spaces order by created_at");
+      spaceId = spaces[0]?.id ?? "";
+      userId = spaces[0]?.owner_user_id ?? "";
+    }
+    if (!spaceId) {
+      userId = randomUUID();
+      spaceId = randomUUID();
+      await tx.query("insert into users (id, display_name, role, status) values ($1, $2, 'admin', 'active')", [userId, "Library"]);
+      await tx.query("insert into spaces (id, owner_user_id, name) values ($1, $2, $3)", [spaceId, userId, "Library"]);
+    }
+
+    await moveCharactersTx(tx, spaceId);
+    await tx.query("insert into app_meta (key, value) values ($1, $2::jsonb)", [SHARED_LIBRARY, JSON.stringify({ spaceId, userId })]);
+  });
+}
+
+async function moveCharacters(db: Database, spaceId: string): Promise<void> {
+  const stray = await db.query<{ id: string }>("select id from characters where space_id <> $1 limit 1", [spaceId]);
+  if (!stray[0]) return;
+  await db.withTransaction(async (tx) => {
+    await moveCharactersTx(tx, spaceId);
+  });
+}
+
+async function moveCharactersTx(tx: Queryable, spaceId: string): Promise<void> {
+  const constraints = await tx.query<{ conname: string; table_name: string }>(
+    `select c.conname, rel.relname as table_name
+     from pg_constraint c
+     join pg_class rel on rel.oid = c.conrelid
+     where c.contype = 'f'
+       and rel.relname in ('gear_snapshots', 'upgrade_lists', 'upgrade_entries', 'character_settings')`,
+  );
+  for (const row of constraints) {
+    await tx.query(`alter table ${row.table_name} drop constraint if exists ${quoteIdent(row.conname)}`);
+  }
+  await tx.query("update characters set space_id = $1 where space_id <> $1", [spaceId]);
+  await tx.query("update gear_snapshots set space_id = $1 where space_id <> $1", [spaceId]);
+  await tx.query("update upgrade_lists set space_id = $1 where space_id <> $1", [spaceId]);
+  await tx.query("update upgrade_entries set space_id = $1 where space_id <> $1", [spaceId]);
+  await tx.query("update character_settings set space_id = $1 where space_id <> $1", [spaceId]);
+  await tx.query(
+    `alter table gear_snapshots add constraint gear_snapshots_character_space_fkey
+     foreign key (character_id, space_id) references characters(id, space_id) on delete cascade`,
+  );
+  await tx.query(
+    `alter table upgrade_lists add constraint upgrade_lists_character_space_fkey
+     foreign key (character_id, space_id) references characters(id, space_id) on delete cascade`,
+  );
+  await tx.query(
+    `alter table upgrade_entries add constraint upgrade_entries_list_space_fkey
+     foreign key (list_id, space_id) references upgrade_lists(id, space_id) on delete cascade`,
+  );
+  await tx.query(
+    `alter table character_settings add constraint character_settings_character_space_fkey
+     foreign key (character_id, space_id) references characters(id, space_id) on delete cascade`,
+  );
+}
+
+async function ensureSharedSettings(db: Database): Promise<void> {
+  const current = await db.query("select id from shared_settings where id = 1");
+  if (current[0]) return;
+  const admin = await db.query<{ value: { userId?: string } }>("select value from app_meta where key = 'admin_bootstrap'");
+  const userId = admin[0]?.value?.userId;
+  const userRow = userId
+    ? await db.query<{ settings: unknown }>("select settings from user_settings where user_id = $1", [userId])
+    : await db.query<{ settings: unknown }>("select settings from user_settings order by user_id limit 1");
+  const siteRow = await db.query<{ settings: unknown }>("select settings from site_settings where id = 1");
+  const merged = {
+    ...sharedDefaults(),
+    ...(siteRow[0]?.settings && typeof siteRow[0].settings === "object" ? siteRow[0].settings as object : {}),
+    ...(userRow[0]?.settings && typeof userRow[0].settings === "object" ? userRow[0].settings as object : {}),
+  };
+  await db.query(
+    "insert into shared_settings (id, settings) values (1, $1::jsonb) on conflict (id) do nothing",
+    [JSON.stringify(merged)],
+  );
+  await db.query(
+    "insert into site_settings (id, settings) values (1, $1::jsonb) on conflict (id) do nothing",
+    [JSON.stringify(defaultSettings("site"))],
+  );
+}
+
+async function seedLibrary(tx: Queryable, spaceId: string): Promise<void> {
   const seeded = await tx.query("select value from app_meta where key = 'seed_smooth_pain'");
   if (seeded[0]) return;
+  const already = await tx.query<{ id: string }>("select id from characters where slug = 'smooth-pain' limit 1");
+  if (already[0]) {
+    await tx.query("insert into app_meta (key, value) values ('seed_smooth_pain', $1::jsonb)", [JSON.stringify({ characterId: already[0].id, seededAt: new Date().toISOString() })]);
+    return;
+  }
   const character = JSON.parse(await readFile(path.join(dataRoot(), "seed/smooth-pain/character.json"), "utf8")) as NormalizedCharacter;
   const gearFile = JSON.parse(await readFile(path.join(dataRoot(), "seed/smooth-pain/gear.json"), "utf8")) as { gear: GearMap };
   const priority = JSON.parse(await readFile(path.join(dataRoot(), "seed/smooth-pain/priority.json"), "utf8")) as { tiers: UpgradeTier[]; entries: Array<UpgradeEntry & { dungeonId: string }> };
@@ -80,4 +162,9 @@ async function seedAdmin(tx: { query: Database["query"] }, spaceId: string): Pro
   }
   await tx.query("insert into character_settings (character_id, space_id, settings) values ($1,$2,'{}'::jsonb)", [characterId, spaceId]);
   await tx.query("insert into app_meta (key, value) values ('seed_smooth_pain', $1::jsonb)", [JSON.stringify({ characterId, seededAt: new Date().toISOString() })]);
+}
+
+function quoteIdent(name: string): string {
+  if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) throw new Error("Unexpected constraint name");
+  return `"${name}"`;
 }

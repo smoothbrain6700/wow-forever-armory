@@ -39,12 +39,8 @@ export const SETTINGS_SCHEMA: SettingDef[] = [
   { key: "tooltipProvider", type: "enum", default: "local", label: "Tooltip provider", section: "advanced", scope: "user", options: [{ value: "local", label: "Local" }, { value: "wowhead", label: "Wowhead" }] },
   { key: "autoRefreshOnOpen", type: "boolean", default: true, label: "Refresh stale characters when opened", section: "advanced", scope: "user" },
   { key: "comparisonPreference", type: "enum", default: "auto", label: "Comparison preference", section: "advanced", scope: "character", options: [{ value: "auto", label: "Automatic" }, { value: "score", label: "Highest score" }] },
-  { key: "allowAdminViewFriendSpaces", type: "boolean", default: false, label: "Allow admin to view friend spaces", section: "admin", scope: "site", adminOnly: true },
-  { key: "itemCacheTtlDays", type: "number", default: 7, label: "Shared item cache TTL (days)", section: "admin", scope: "site", adminOnly: true, min: 1, max: 30 },
-  { key: "snapshotRetention", type: "number", default: 20, label: "Snapshot retention", section: "admin", scope: "site", adminOnly: true, min: 2, max: 50 },
-  { key: "redeemPerIp", type: "number", default: 10, label: "Sign-in attempts per IP", section: "admin", scope: "site", adminOnly: true, min: 3, max: 30 },
-  { key: "redeemGlobal", type: "number", default: 100, label: "Global failed sign-in attempts", section: "admin", scope: "site", adminOnly: true, min: 20, max: 500 },
-  { key: "redeemWindowMinutes", type: "number", default: 15, label: "Sign-in limit window (minutes)", section: "admin", scope: "site", adminOnly: true, min: 5, max: 60 },
+  { key: "itemCacheTtlDays", type: "number", default: 7, label: "Shared item cache TTL (days)", section: "advanced", scope: "site", min: 1, max: 30 },
+  { key: "snapshotRetention", type: "number", default: 20, label: "Snapshot retention", section: "advanced", scope: "site", min: 2, max: 50 },
 ];
 
 export function settingsForScope(scope: SettingScope, role: "admin" | "member"): SettingDef[] {

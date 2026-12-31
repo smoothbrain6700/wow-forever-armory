@@ -2,7 +2,7 @@ import type { Database } from "./storage/db";
 import { AppError } from "./http/errors";
 
 function effectiveLimit(limit: number): number {
-  const override = Number(process.env.WFA_E2E_REDEEM_LIMIT ?? "");
+  const override = Number(process.env.WFA_E2E_WRITE_LIMIT ?? "");
   if (process.env.WFA_E2E === "1" && Number.isFinite(override) && override > 0) return override;
   return limit;
 }

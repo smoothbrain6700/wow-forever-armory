@@ -17,9 +17,7 @@ app.get("*", async (c) => {
 });
 
 serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, () => {
-  const adminConfigured = (process.env.ADMIN_ACCESS_KEY?.trim() ?? "").length >= 32;
   const databaseConfigured = (process.env.DATABASE_URL?.trim() ?? "") !== "";
   console.log(`listening on ${port}`);
-  console.log(`admin key configured: ${adminConfigured}`);
   console.log(`database configured: ${databaseConfigured}`);
 });

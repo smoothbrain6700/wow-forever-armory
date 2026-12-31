@@ -8,18 +8,21 @@ import { placeTooltip } from "../tooltip-place";
 import { buildTooltip, statLabel, type TooltipModel } from "../../shared/domain/tooltip-model";
 import { CANONICAL_SLOTS, type CharacterDetail, type CharacterSummary, type GearMap, type ItemDef, type ItemSet, type SlotId, type StatProfile, type UpgradeList } from "../../shared/types";
 import { api, ApiError } from "../api-client";
-import { Login } from "../views/Login";
 import { Paperdoll } from "../views/Paperdoll";
 import { TooltipView } from "../views/Tooltip";
 
-interface Me { user: { id: string; displayName: string; role: "admin" | "member" }; space: { id: string; name: string } }
 interface SchemaEntry { key: string; type: string; label: string; section: string; scope?: string; options?: { value: string; label: string }[]; min?: number; max?: number }
+
+const LAST_CHARACTER_KEY = "wfa-character";
+
+function characterIdFromHash(hash: string): string {
+  const match = hash.match(/#\/(?:c|characters|settings)\/([0-9a-f-]+)/i);
+  return match?.[1] ?? "";
+}
 
 const SWATCHES = ["#c8a24a", "#4aa3ff", "#c77dff", "#1eff00", "#ff8000", "#f3ead7"];
 
 export function App() {
-  const [me, setMe] = useState<Me | null>(null);
-  const [loginError, setLoginError] = useState<string | null>(null);
   const [booting, setBooting] = useState(true);
   const [characters, setCharacters] = useState<CharacterSummary[]>([]);
   const [selected, setSelected] = useState<string>("");
@@ -31,19 +34,16 @@ export function App() {
   const [settings, setSettings] = useState<Record<string, string | number | boolean>>({});
   const [settingsRevision, setSettingsRevision] = useState(1);
   const [schema, setSchema] = useState<SchemaEntry[]>([]);
-  const [siteSettings, setSiteSettings] = useState<Record<string, string | number | boolean>>({});
-  const [siteRevision, setSiteRevision] = useState(1);
   const [charSettings, setCharSettings] = useState<{ revision: number; statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference: string }>({ revision: 1, statProfileId: null, weightOverrides: {}, comparisonPreference: "auto" });
   const [profiles, setProfiles] = useState<StatProfile[]>([]);
   const [tab, setTab] = useState<"character" | "upgrades">("character");
-  const [view, setView] = useState<"armory" | "settings" | "admin">("armory");
+  const [view, setView] = useState<"armory" | "settings">("armory");
   const [tooltip, setTooltip] = useState<TooltipModel | null>(null);
   const [tipPos, setTipPos] = useState({ x: 0, y: 0 });
   const [mobile, setMobile] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [pinned, setPinned] = useState(false);
   const [wowheadReady, setWowheadReady] = useState(false);
-  const [readOnly, setReadOnly] = useState(false);
   const closeTimer = useRef<number | null>(null);
   const hoverTimer = useRef<number | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -58,6 +58,7 @@ export function App() {
   const charEditEpoch = useRef(0);
   const charWriteChain = useRef(Promise.resolve());
   const selectedRef = useRef(selected);
+  const openSeq = useRef(0);
   viewRef.current = view;
   selectedRef.current = selected;
 
@@ -66,16 +67,12 @@ export function App() {
     const update = () => setMobile(mq.matches);
     update();
     mq.addEventListener("change", update);
-    api<Me>("/api/auth/me").then(setMe).catch(() => setMe(null)).finally(() => setBooting(false));
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  useEffect(() => {
-    if (!me) return;
+    setBooting(false);
     void loadHome().catch((error: unknown) => {
       setMessage(error instanceof Error ? error.message : "The armory could not be loaded.");
     });
-  }, [me]);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -106,8 +103,13 @@ export function App() {
     const syncViewFromHash = () => {
       const hash = window.location.hash;
       if (hash.startsWith("#/settings")) setView("settings");
-      else if (hash.startsWith("#/admin")) setView("admin");
       else setView("armory");
+      const id = characterIdFromHash(hash);
+      if (id && id !== selectedRef.current) {
+        void openCharacter(id, undefined, false).catch((error: unknown) => {
+          setMessage(error instanceof Error ? error.message : "That character could not be opened.");
+        });
+      }
     };
     syncViewFromHash();
     window.addEventListener("popstate", syncViewFromHash);
@@ -123,15 +125,15 @@ export function App() {
     void reloadCharSettings(selected);
   }, [view, selected]);
 
-  function go(next: "armory" | "settings" | "admin") {
+  function go(next: "armory" | "settings") {
     setView(next);
-    const hash = next === "armory" ? (selected ? `#/characters/${selected}` : "") : next === "settings" ? (selected ? `#/settings/${selected}` : "#/settings") : `#/${next}`;
+    const hash = next === "armory" ? (selected ? `#/c/${selected}` : "") : (selected ? `#/settings/${selected}` : "#/settings");
     const url = `${window.location.pathname}${window.location.search}${hash}`;
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (current !== url) history.pushState({ view: next }, "", url);
   }
 
-  async function loadHome() {
+  async function loadHome(selectId?: string) {
     const [chars, sett, prof] = await Promise.all([
       api<{ characters: CharacterSummary[] }>("/api/characters"),
       api<{ settings: Record<string, string | number | boolean>; revision: number; schema: SchemaEntry[] }>("/api/settings"),
@@ -142,19 +144,16 @@ export function App() {
     setSettingsRevision(sett.revision);
     setSchema(sett.schema ?? []);
     setProfiles(prof.profiles);
-    const hash = window.location.hash.match(/(?:characters|settings)\/([0-9a-f-]+)/);
-    const stored = sessionStorage.getItem("wfa-character") || "";
-    const storedId = chars.characters.some((character) => character.id === stored) ? stored : "";
-    const preferred = hash?.[1] || storedId || String(sett.settings.defaultCharacterId || "") || chars.characters[0]?.id || "";
+    const hashId = characterIdFromHash(window.location.hash);
+    const stored = localStorage.getItem(LAST_CHARACTER_KEY) || "";
+    const known = (id: string) => chars.characters.some((character) => character.id === id);
+    const smooth = chars.characters.find((character) => character.displayName === "Smooth Pain")?.id ?? "";
+    const preferred = (selectId && known(selectId) ? selectId : "") || (known(hashId) ? hashId : "") || (known(stored) ? stored : "") || smooth || chars.characters[0]?.id || "";
     if (preferred) await openCharacter(preferred, sett.settings, false);
-    if (me?.user.role === "admin") {
-      const site = await api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/admin/settings");
-      setSiteSettings(site.settings);
-      setSiteRevision(site.revision);
-    }
   }
 
   async function openCharacter(id: string, sett = settings, allowAutoRefresh = true) {
+    const seq = ++openSeq.current;
     const data = await api<{ character: CharacterDetail; items: Record<string, ItemDef>; sets: ItemSet[] }>(`/api/characters/${id}`);
     const list = await api<{ list: UpgradeList }>(`/api/characters/${id}/upgrades`);
     const settingsEpoch = charEditEpoch.current;
@@ -164,6 +163,7 @@ export function App() {
       const item = await api<{ item: ItemDef }>(`/api/items/${entry.itemId}`);
       loaded[String(entry.itemId)] = item.item;
     }
+    if (seq !== openSeq.current) return;
     setSelected(id);
     setDetail(data.character);
     setItems(data.items);
@@ -180,18 +180,11 @@ export function App() {
       });
       charRevisionRef.current = cset.revision;
     }
-    setReadOnly(false);
-    sessionStorage.setItem("wfa-character", id);
+    localStorage.setItem(LAST_CHARACTER_KEY, id);
     const hash = window.location.hash;
     const onSettings = viewRef.current === "settings" || hash.startsWith("#/settings");
-    const onAdmin = viewRef.current === "admin" || hash.startsWith("#/admin");
-    if (onSettings) {
-      const next = `#/settings/${id}`;
-      if (hash !== next) history.replaceState({ view: "settings" }, "", `${window.location.pathname}${window.location.search}${next}`);
-    } else if (!onAdmin) {
-      const next = `#/characters/${id}`;
-      if (hash !== next) history.replaceState({ view: "armory" }, "", `${window.location.pathname}${window.location.search}${next}`);
-    }
+    const next = onSettings ? `#/settings/${id}` : `#/c/${id}`;
+    if (hash !== next) history.replaceState({ view: onSettings ? "settings" : "armory" }, "", `${window.location.pathname}${window.location.search}${next}`);
     if (allowAutoRefresh && sett.autoRefreshOnOpen) {
       const captured = new Date(data.character.snapshot.capturedAt).getTime();
       if (Date.now() - captured > 6 * 60 * 60 * 1000) {
@@ -219,16 +212,6 @@ export function App() {
       });
     });
   }, [upgrades]);
-
-  async function signIn(key: string) {
-    setLoginError(null);
-    try {
-      const session = await api<Me>("/api/auth/redeem", { method: "POST", body: JSON.stringify({ key: key.trim() }) });
-      setMe(session);
-    } catch (error) {
-      setLoginError(error instanceof Error ? error.message : "Sign in failed");
-    }
-  }
 
   const profile = useMemo(() => {
     const source = profiles.length ? profiles : listProfiles();
@@ -399,7 +382,6 @@ export function App() {
   }, [tooltip, mobile]);
 
   if (booting) return <main class="login"><p>Loading…</p></main>;
-  if (!me) return <Login onSubmit={signIn} error={loginError} />;
 
   const twoHand = detail ? resolvePieceItem(detail.gear.mainHand ?? { itemId: 0, displayName: "", variant: null, enchantments: [], durability: null, instanceOverrides: null }, items)?.inventoryType === "TWOHWEAPON" : false;
   const accent = String(settings.themeAccent || "#c8a24a");
@@ -409,42 +391,37 @@ export function App() {
     <div class={settings.compactMode ? "compact" : ""} style={{ ["--accent" as string]: accent }}>
       <header class="topbar">
         <strong>WoW Forever Armory</strong>
-        <label>
+        <label class="character-picker">
           Character
           <select aria-label="Character switcher" value={selected} onChange={(event) => {
             const id = (event.target as HTMLSelectElement).value;
             void openCharacter(id);
-            void api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/settings", { method: "PATCH", body: JSON.stringify({ revision: settingsRevision, patch: { defaultCharacterId: id } }) }).then((result) => { setSettings(result.settings); setSettingsRevision(result.revision); }).catch(() => undefined);
           }}>
             {characters.map((character) => <option key={character.id} value={character.id}>{character.displayName}</option>)}
           </select>
         </label>
         <button type="button" onClick={() => go("armory")}>Armory</button>
         <button type="button" onClick={() => go("settings")}>Settings</button>
-        {me.user.role === "admin" ? <button type="button" onClick={() => go("admin")}>Admin keys</button> : null}
-        <button type="button" onClick={() => void api("/api/auth/logout", { method: "POST", body: "{}" }).then(() => setMe(null))}>Sign out</button>
       </header>
       {message ? <p role="status">{message}</p> : null}
-      {readOnly ? <p class="readonly-banner">Read-only view of a friend space.</p> : null}
-      {view === "settings" ? <SettingsPanel settings={settings} schema={schema} revision={settingsRevision} site={siteSettings} siteRevision={siteRevision} admin={me.user.role === "admin"} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next, rev) => { setSettings(next); setSettingsRevision(rev); }} onSite={(next, rev) => { setSiteSettings(next); setSiteRevision(rev); }} onChar={(next) => { noteCharEdit(); charRevisionRef.current = next.revision; setCharSettings(next); }} onCharEdit={noteCharEdit} onSaveWeights={(weights) => saveWeights(weights)} onReload={() => selected && void openCharacter(selected)} onRefresh={() => detail && void refresh()} onViewSpace={(spaceId) => void viewFriendSpace(spaceId)} /> : null}
-      {view === "admin" && me.user.role === "admin" ? <AdminKeys /> : null}
+      {view === "settings" ? <SettingsPanel settings={settings} schema={schema} revision={settingsRevision} profiles={profiles} characters={characters} charSettings={charSettings} characterId={selected} detail={detail} onSaved={(next, rev) => { setSettings(next); setSettingsRevision(rev); }} onChar={(next) => { noteCharEdit(); charRevisionRef.current = next.revision; setCharSettings(next); }} onCharEdit={noteCharEdit} onSaveWeights={(weights) => saveWeights(weights)} onReload={() => selected && void openCharacter(selected)} onRefresh={() => detail && void refresh()} /> : null}
       {view === "armory" ? (
         <div class={`app-shell ${tab === "character" ? "show-character" : "show-upgrades"}`}>
           <section class="panel-character">
-            {characters.length === 0 ? <p>Add a character to start. Your space is private.</p> : null}
+            {characters.length === 0 ? <p>Add a character to start.</p> : null}
             {detail ? (
               <>
-                <CharacterHeader detail={detail} readOnly={readOnly} onRefresh={() => void refresh()} onRenamed={() => void loadHome()} onDeleted={() => void loadHome()} />
+                <CharacterHeader detail={detail} onRefresh={() => void refresh()} onRenamed={() => void loadHome()} onDeleted={() => void loadHome()} />
                 <Paperdoll gear={detail.gear} items={items} renderUrl={detail.character.media.renderUrl} twoHand={twoHand} iconSize={Number(settings.iconSize || 48)} wowhead={useWowhead} openOnFocus={!mobile} onOpen={openSlot} onHover={hoverSlot} onCloseSoon={scheduleClose} onPin={() => setPinned(true)} />
                 {totals ? <StatsPanel totals={totals.stats} enchant={totals.enchantStats} shadow={totals.effectiveShadowDamage} classId={detail.classId} /> : null}
-                {!readOnly ? <SuffixEditor detail={detail} onSaved={() => void openCharacter(detail.id)} /> : null}
-                {!readOnly ? <AddCharacter onAdded={() => void loadHome()} /> : null}
+                <SuffixEditor detail={detail} onSaved={() => void openCharacter(detail.id)} />
+                <AddCharacter onAdded={(id) => void loadHome(id)} />
               </>
-            ) : <AddCharacter onAdded={() => void loadHome()} />}
+            ) : <AddCharacter onAdded={(id) => void loadHome(id)} />}
           </section>
           <aside class="panel panel-upgrades">
             <h2>Upgrades</h2>
-            {detail && upgrades ? <UpgradePanel detail={detail} list={upgrades} items={upgradeItems} gearItems={items} sets={sets} settings={settings} profile={profile} readOnly={readOnly} mobile={mobile} onOpen={openUpgrade} onCloseSoon={scheduleClose} onChange={setUpgrades} onEquip={() => void openCharacter(detail.id)} /> : <p>Add a character to start an upgrade list.</p>}
+            {detail && upgrades ? <UpgradePanel detail={detail} list={upgrades} items={upgradeItems} gearItems={items} sets={sets} settings={settings} profile={profile} readOnly={false} mobile={mobile} onOpen={openUpgrade} onCloseSoon={scheduleClose} onChange={setUpgrades} onEquip={() => void openCharacter(detail.id)} /> : <p>Add a character to start an upgrade list.</p>}
           </aside>
         </div>
       ) : null}
@@ -471,51 +448,26 @@ export function App() {
     await openCharacter(detail.id, { ...settings, autoRefreshOnOpen: false });
   }
 
-  async function viewFriendSpace(spaceId: string) {
-    const data = await api<{ characters: { character: CharacterDetail; items: Record<string, ItemDef>; sets: ItemSet[]; upgrades: UpgradeList }[]; readOnly: boolean }>(`/api/admin/spaces/${spaceId}`);
-    const first = data.characters[0];
-    setView("armory");
-    setReadOnly(true);
-    if (!first) {
-      setDetail(null);
-      setUpgrades(null);
-      setMessage("That space has no characters.");
-      return;
-    }
-    const loaded: Record<string, ItemDef> = {};
-    for (const entry of first.upgrades.entries) {
-      const item = first.items[String(entry.itemId)] ?? (await api<{ item: ItemDef }>(`/api/items/${entry.itemId}`)).item;
-      loaded[String(entry.itemId)] = item;
-    }
-    setSelected(first.character.id);
-    setDetail(first.character);
-    setItems(first.items);
-    setSets(first.sets);
-    setUpgrades(first.upgrades);
-    setUpgradeItems(loaded);
-    setMessage("Read-only view of a friend space.");
-  }
 }
 
-function CharacterHeader(props: { detail: CharacterDetail; readOnly: boolean; onRefresh: () => void; onRenamed: () => void; onDeleted: () => void }) {
+function CharacterHeader(props: { detail: CharacterDetail; onRefresh: () => void; onRenamed: () => void; onDeleted: () => void }) {
   const c = props.detail.character;
   const split = c.talents.map((talent) => talent.points).join("/");
   const specName = c.talents.find((talent) => talent.specId === props.detail.specId)?.name ?? props.detail.specId;
   const [name, setName] = useState(props.detail.displayName);
+  useEffect(() => { setName(props.detail.displayName); }, [props.detail.id, props.detail.displayName]);
   return (
     <section class="header-card">
       <h1>{props.detail.displayName}</h1>
       <p>Level {c.level} {c.gender} {c.race} <span style={{ color: "#c4b5fd" }}>{c.className}</span> · {specName} {split}</p>
       <p>{c.faction} · {c.region.toUpperCase()} {c.rulesetName ?? c.ruleset} · {c.guild}</p>
       <p>Source {props.detail.snapshot.source} · refreshed {new Date(props.detail.snapshot.capturedAt).toLocaleString()}</p>
-      {!props.readOnly ? (
-        <div class="character-tools">
-          <button type="button" onClick={props.onRefresh}>Refresh</button>
-          <label>Rename<input value={name} onInput={(event) => setName((event.target as HTMLInputElement).value)} /></label>
-          <button type="button" onClick={() => void api(`/api/characters/${props.detail.id}`, { method: "PATCH", body: JSON.stringify({ revision: props.detail.revision, displayName: name }) }).then(props.onRenamed)}>Save name</button>
-          <button type="button" onClick={() => { if (confirm("Delete this character?")) void api(`/api/characters/${props.detail.id}`, { method: "DELETE", body: JSON.stringify({ revision: props.detail.revision }) }).then(props.onDeleted); }}>Delete character</button>
-        </div>
-      ) : null}
+      <div class="character-tools">
+        <button type="button" onClick={props.onRefresh}>Refresh</button>
+        <label>Rename<input value={name} onInput={(event) => setName((event.target as HTMLInputElement).value)} /></label>
+        <button type="button" onClick={() => void api(`/api/characters/${props.detail.id}`, { method: "PATCH", body: JSON.stringify({ revision: props.detail.revision, displayName: name }) }).then(props.onRenamed)}>Save name</button>
+        <button type="button" onClick={() => { if (confirm("Delete this character?")) void api(`/api/characters/${props.detail.id}`, { method: "DELETE", body: JSON.stringify({ revision: props.detail.revision }) }).then(props.onDeleted); }}>Delete character</button>
+      </div>
     </section>
   );
 }
@@ -728,7 +680,7 @@ function UpgradePanel(props: {
   );
 }
 
-function AddCharacter(props: { onAdded: () => void }) {
+function AddCharacter(props: { onAdded: (id: string) => void }) {
   const [name, setName] = useState("");
   const [region, setRegion] = useState("us");
   const [ruleset, setRuleset] = useState("");
@@ -753,7 +705,7 @@ function AddCharacter(props: { onAdded: () => void }) {
       {preview ? <button type="button" onClick={() => {
         const mismatch = Boolean(ruleset && preview.ruleset && ruleset.toLowerCase() !== preview.ruleset);
         if (mismatch && !confirm("Ruleset does not match. Save anyway?")) return;
-        void api("/api/characters", { method: "POST", body: JSON.stringify({ ...payload(), confirmRuleset: mismatch }) }).then(props.onAdded).catch((err) => setError(err instanceof Error ? err.message : "Save failed"));
+        void api<{ character: { id: string } }>("/api/characters", { method: "POST", body: JSON.stringify({ ...payload(), confirmRuleset: mismatch }) }).then((result) => props.onAdded(result.character.id)).catch((err) => setError(err instanceof Error ? err.message : "Save failed"));
       }}>Save character</button> : null}
     </form>
   );
@@ -793,26 +745,20 @@ function SettingsPanel(props: {
   settings: Record<string, string | number | boolean>;
   schema: SchemaEntry[];
   revision: number;
-  site: Record<string, string | number | boolean>;
-  siteRevision: number;
-  admin: boolean;
   profiles: StatProfile[];
   characters: CharacterSummary[];
   charSettings: { revision: number; statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference: string };
   characterId: string;
   detail: CharacterDetail | null;
   onSaved: (settings: Record<string, string | number | boolean>, revision: number) => void;
-  onSite: (settings: Record<string, string | number | boolean>, revision: number) => void;
   onChar: (value: { revision: number; statProfileId: string | null; weightOverrides: Record<string, number>; comparisonPreference: string }) => void;
   onCharEdit: () => void;
   onSaveWeights: (weights: Record<string, number>) => Promise<void>;
   onReload: () => void;
   onRefresh: () => void;
-  onViewSpace: (spaceId: string) => void;
 }) {
   const sections = ["basic", "advanced"] as const;
   const [snapshots, setSnapshots] = useState<{ id: string; source: string; capturedAt: string }[]>([]);
-  const [spaces, setSpaces] = useState<{ id: string; name: string; characterCount: number }[]>([]);
   const [refreshIds, setRefreshIds] = useState("");
   const [catalogText, setCatalogText] = useState("");
   const characterReady = Boolean(props.characterId && props.detail && props.detail.id === props.characterId);
@@ -833,15 +779,8 @@ function SettingsPanel(props: {
       {sections.map((section) => (
         <fieldset key={section}>
           <legend>{section === "basic" ? "Basic" : "Advanced"}</legend>
-          {props.schema.filter((entry) => entry.section === section && entry.scope !== "site" && entry.scope !== "character").map((entry) => (
-            entry.key === "defaultCharacterId" ? (
-              <label key={entry.key}>{entry.label}
-                <select value={String(props.settings.defaultCharacterId ?? "")} onChange={(event) => saveUser("defaultCharacterId", (event.target as HTMLSelectElement).value)}>
-                  <option value="">First character</option>
-                  {props.characters.map((character) => <option key={character.id} value={character.id}>{character.displayName}</option>)}
-                </select>
-              </label>
-            ) : <SettingControl key={entry.key} entry={entry} value={props.settings[entry.key]} onChange={(value) => saveUser(entry.key, value)} />
+          {props.schema.filter((entry) => entry.section === section && entry.scope !== "character" && entry.key !== "defaultCharacterId").map((entry) => (
+            <SettingControl key={entry.key} entry={entry} value={props.settings[entry.key]} onChange={(value) => saveUser(entry.key, value)} />
           ))}
           {section === "basic" ? (
             <div class="swatches">
@@ -891,7 +830,7 @@ function SettingsPanel(props: {
         });
       })}>Reset settings</button>
       <button type="button" disabled={!characterReady} onClick={() => void fetch(`/api/characters/${props.characterId}/export`, { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("character-export.json", data))}>Export character</button>
-      <button type="button" onClick={() => void fetch("/api/export", { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("space-export.json", data))}>Export space</button>
+      <button type="button" onClick={() => void fetch("/api/export", { credentials: "same-origin" }).then((response) => response.json()).then((data) => download("armory-export.json", data))}>Export all</button>
       {characterReady ? <ImportBox characterId={props.characterId} revision={props.detail?.revision ?? 1} onDone={props.onReload} /> : <p>Character settings load after the character is ready.</p>}
       <section>
         <h2>Snapshots</h2>
@@ -901,26 +840,17 @@ function SettingsPanel(props: {
           ))}
         </ul>
       </section>
-      {props.admin ? (
-        <fieldset>
-          <legend>Admin</legend>
-          {props.schema.filter((entry) => entry.scope === "site").map((entry) => (
-            <SettingControl key={entry.key} entry={entry} value={props.site[entry.key]} onChange={(value) => {
-              void api<{ settings: Record<string, string | number | boolean>; revision: number }>("/api/admin/settings", { method: "PATCH", body: JSON.stringify({ revision: props.siteRevision, patch: { [entry.key]: value } }) }).then((result) => props.onSite(result.settings, result.revision));
-            }} />
-          ))}
-          <label>Refresh item IDs<input value={refreshIds} onInput={(event) => setRefreshIds((event.target as HTMLInputElement).value)} /></label>
-          <button type="button" onClick={() => void api("/api/admin/items/refresh", { method: "POST", body: JSON.stringify({ itemIds: refreshIds.split(/[,\s]+/).map(Number).filter(Boolean) }) })}>Refresh shared items</button>
-          <label>Catalog JSON<textarea value={catalogText} onInput={(event) => setCatalogText((event.target as HTMLTextAreaElement).value)} /></label>
-          <button type="button" onClick={() => {
-            const parsed = JSON.parse(catalogText || "{}") as { dungeons?: unknown[]; drops?: unknown[] };
-            if (!confirm(`Save catalog with ${parsed.dungeons?.length ?? 0} dungeons and ${parsed.drops?.length ?? 0} drops?`)) return;
-            void api("/api/admin/catalog", { method: "PUT", body: JSON.stringify(parsed) });
-          }}>Save catalog</button>
-          <button type="button" onClick={() => void api<{ spaces: { id: string; name: string; characterCount: number }[] }>("/api/admin/spaces").then((result) => setSpaces(result.spaces)).catch((error) => alert(error instanceof Error ? error.message : "Friend spaces are hidden"))}>List friend spaces</button>
-          <ul>{spaces.map((space) => <li key={space.id}>{space.name} · {space.characterCount} <button type="button" onClick={() => props.onViewSpace(space.id)}>View read-only</button></li>)}</ul>
-        </fieldset>
-      ) : null}
+      <fieldset>
+        <legend>Shared catalog</legend>
+        <label>Refresh item IDs<input value={refreshIds} onInput={(event) => setRefreshIds((event.target as HTMLInputElement).value)} /></label>
+        <button type="button" onClick={() => void api("/api/admin/items/refresh", { method: "POST", body: JSON.stringify({ itemIds: refreshIds.split(/[,\s]+/).map(Number).filter(Boolean) }) })}>Refresh shared items</button>
+        <label>Catalog JSON<textarea value={catalogText} onInput={(event) => setCatalogText((event.target as HTMLTextAreaElement).value)} /></label>
+        <button type="button" onClick={() => {
+          const parsed = JSON.parse(catalogText || "{}") as { dungeons?: unknown[]; drops?: unknown[] };
+          if (!confirm(`Save catalog with ${parsed.dungeons?.length ?? 0} dungeons and ${parsed.drops?.length ?? 0} drops?`)) return;
+          void api("/api/admin/catalog", { method: "PUT", body: JSON.stringify(parsed) });
+        }}>Save catalog</button>
+      </fieldset>
     </section>
   );
 }
@@ -992,60 +922,5 @@ function ImportBox(props: { characterId: string; revision: number; onDone: () =>
       }}>Save import</button>
       {preview ? <p>{preview}</p> : null}
     </div>
-  );
-}
-
-function AdminKeys() {
-  const [keys, setKeys] = useState<{ id: string; label: string; role: string; status: string }[]>([]);
-  const [label, setLabel] = useState("");
-  const [expiresAt, setExpiresAt] = useState("");
-  const [secret, setSecret] = useState<string | null>(null);
-  async function reload() {
-    const data = await api<{ keys: { id: string; label: string; role: string; status: string }[] }>("/api/admin/keys");
-    setKeys(data.keys);
-  }
-  useEffect(() => { void reload(); }, []);
-  return (
-    <section class="admin stack">
-      <h1>Access keys</h1>
-      <form onSubmit={(event) => {
-        event.preventDefault();
-        void api<{ secret: string }>("/api/admin/keys", { method: "POST", body: JSON.stringify({ label, expiresAt: expiresAt || null }) }).then((result) => {
-          setSecret(result.secret);
-          setLabel("");
-          return reload();
-        });
-      }}>
-        <label>Friend label<input value={label} onInput={(event) => setLabel((event.target as HTMLInputElement).value)} /></label>
-        <label>Expiry<input type="datetime-local" value={expiresAt} onInput={(event) => setExpiresAt((event.target as HTMLInputElement).value)} /></label>
-        <button type="submit">Create key</button>
-      </form>
-      {secret ? (
-        <div role="dialog" aria-label="New access key">
-          <p>Copy this key now. It will not be shown again.</p>
-          <code>{secret}</code>
-          <button type="button" onClick={() => void navigator.clipboard.writeText(secret)}>Copy key</button>
-          <button type="button" onClick={() => void navigator.clipboard.writeText(`${location.origin}/#invite=${secret}`)}>Copy link</button>
-          <button type="button" onClick={() => setSecret(null)}>Dismiss</button>
-        </div>
-      ) : null}
-      <ul>
-        {keys.map((key) => (
-          <li key={key.id}>
-            {key.label} · {key.role} · {key.status}
-            {key.role === "admin" ? <span> Admin key is managed by the host secret.</span> : (
-              <>
-                <button type="button" onClick={() => {
-                  const next = prompt("New label", key.label);
-                  if (next) void api(`/api/admin/keys/${key.id}`, { method: "PATCH", body: JSON.stringify({ label: next }) }).then(reload);
-                }}>Relabel</button>
-                <button type="button" onClick={() => { if (confirm("Revoke this key?")) void api(`/api/admin/keys/${key.id}/revoke`, { method: "POST", body: "{}" }).then(reload); }}>Revoke</button>
-                <button type="button" onClick={() => { if (confirm("Regenerate this key?")) void api<{ secret: string }>(`/api/admin/keys/${key.id}/regenerate`, { method: "POST", body: "{}" }).then((result) => { setSecret(result.secret); return reload(); }); }}>Regenerate</button>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

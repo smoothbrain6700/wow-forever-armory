@@ -1,17 +1,12 @@
 # WoW Forever Armory & Upgrades
 
-Multi-user armory for WoW Forever. Mike administers the app. Friends sign in with invite keys. Each person has a private space with characters, gear snapshots, and upgrade lists.
+Shared armory for WoW Forever. The app opens on the character list. Anyone who can open the app can view characters, add or refresh a scan, and edit the shared library. Who can open the app is controlled by the host's app visibility.
 
 ## Local setup
 
 ```bash
 npm ci
 cp .env.example .env
-```
-
-Set `ADMIN_ACCESS_KEY` in the environment to a value of at least 32 characters. Do not commit that value.
-
-```bash
 npm run build
 npm start
 ```
@@ -22,7 +17,6 @@ Fixture mode (`WFA_FIXTURE_MODE=1`) blocks outbound armory and item requests and
 
 ## Environment variables
 
-- `ADMIN_ACCESS_KEY` — admin bootstrap secret, at least 32 characters
 - `DATABASE_URL` — Postgres connection string. Required in production
 - `DATABASE_URL_UNPOOLED` — optional direct connection used by migrations
 - `BLIZZARD_CLIENT_ID` / `BLIZZARD_CLIENT_SECRET` — optional. When unset, character lookup uses the public armory page
@@ -36,27 +30,27 @@ The app declares Postgres in `cursor-app.json`. The host sets `DATABASE_URL`. `n
 
 Production refuses to start without `DATABASE_URL`.
 
-## Sign-in rate limit
+On first start the server seeds Smooth Pain once. Later starts keep existing characters and settings. Characters from earlier per-person spaces are moved into the shared library.
 
-Failed access-key redemptions are limited to 10 per client and 100 globally in each 15-minute window. Successful logins do not count. A client that has reached either limit receives 429 and `Retry-After` before another key is accepted.
+## Characters
 
-The per-client bucket uses the verified platform identity when one is available. This private app sits behind Grok Bot sign-in. The auth gate injects a signed viewer token in `x-cursor-identity-v2` (or `x-cursor-identity`) and strips or overwrites a client-supplied copy. The server accepts that identity only after `getIdentity` verifies the signature, and only when the viewer is not the local simulated development viewer. The bucket key is the verified `sub`.
+The top dropdown lists every scanned or added character, with Smooth Pain first. Picking a character shows the paperdoll, stats, and upgrades. The last picked character is remembered on the device and kept in the URL as `#/c/<id>`, so a link opens that character.
 
-When no verified identity is available, the bucket falls back to the socket address. Forwarding headers such as `X-Forwarded-For` and `x-real-ip` are ignored. One client's failures cannot block another client that presents a distinct verified identity, even when both requests share the proxy socket. The global failure limit still applies.
+Add a character from a name or armory URL, refresh a saved character, or import gear from Settings. A new scan appears in the dropdown.
 
-## Admin bootstrap and rotation
+Stat weights stay per character. Other settings are shared.
 
-1. The host stores `ADMIN_ACCESS_KEY`. The first start creates the admin user, the admin space, and seeds Smooth Pain once.
-2. Sign in on the public login screen with that admin key.
-3. Open Admin keys, create a labeled friend key, and copy the key or the share link. The secret is shown once.
-4. To rotate the admin key, replace `ADMIN_ACCESS_KEY` in the host secret store and restart or redeploy. The old admin key and admin sessions stop working. Admin data stays in place.
-5. Friend keys are revoked or regenerated from Admin keys. Regenerating a revoked key restores that friend's space.
+## Write rate limit
 
-The same admin key on restart does not reseed or overwrite edits. Deleting Smooth Pain does not recreate the character.
+Character lookup, add, and refresh are limited to 30 requests per client in each 15-minute window. A client that has reached the limit receives 429 and `Retry-After`.
+
+The per-client bucket uses the verified platform identity when one is available. The server accepts that identity only after `getIdentity` verifies the signature, and only when the viewer is not the local simulated development viewer. The bucket key is the verified `sub`.
+
+When no verified identity is available, the bucket falls back to the socket address. Forwarding headers such as `X-Forwarded-For` and `x-real-ip` are ignored.
 
 ## Backups and export
 
-Settings includes Export character and Export space. Exports contain gear, upgrades, and settings. They do not contain access keys, sessions, or host secrets. Re-import a character export from Settings after previewing it.
+Settings includes Export character and Export all. Exports contain gear, upgrades, and settings. Re-import a character export from Settings after previewing it.
 
 ## Adding items, profiles, and adapters
 

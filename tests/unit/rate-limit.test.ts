@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { redeemClientKey } from "../../src/server/redeem-limit";
+import { clientKey } from "../../src/server/client-key";
 import { clientIp } from "../../src/server/rate-limit";
 
 describe("client IP selection", () => {
@@ -17,7 +17,7 @@ describe("client IP selection", () => {
     const previousId = process.env.CURSOR_APP_ID;
     delete process.env.CURSOR_APP_ID;
     try {
-      const key = await redeemClientKey(new Request("http://armory.local/api/auth/redeem"), "203.0.113.9");
+      const key = await clientKey(new Request("http://armory.local/api/characters/lookup"), "203.0.113.9");
       expect(key).toBe("ip:203.0.113.9");
     } finally {
       if (previousId === undefined) delete process.env.CURSOR_APP_ID;
