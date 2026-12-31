@@ -642,6 +642,54 @@ async function expectNoOverflow(page: import("@playwright/test").Page) {
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
+async function measureVisibleCharacter(page: import("@playwright/test").Page) {
+  await expect(page.locator(".character-viewer")).toHaveAttribute("data-load-state", "ready");
+  await expect.poll(async () => page.locator(".character-fallback").evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(async () => Number(await page.locator(".character-viewer").getAttribute("data-bounds-w"))).toBeGreaterThan(0);
+  return page.evaluate(() => {
+    const stage = document.querySelector(".character-stage")!.getBoundingClientRect();
+    const image = document.querySelector(".character-fallback") as HTMLImageElement;
+    const viewer = document.querySelector(".character-viewer")!;
+    const bounds = {
+      x: Number(viewer.getAttribute("data-bounds-x")),
+      y: Number(viewer.getAttribute("data-bounds-y")),
+      width: Number(viewer.getAttribute("data-bounds-w")),
+      height: Number(viewer.getAttribute("data-bounds-h")),
+    };
+    const rect = image.getBoundingClientRect();
+    const scaleX = rect.width / image.naturalWidth;
+    const scaleY = rect.height / image.naturalHeight;
+    const left = rect.left + bounds.x * scaleX;
+    const top = rect.top + bounds.y * scaleY;
+    const right = left + bounds.width * scaleX;
+    const bottom = top + bounds.height * scaleY;
+    const visibleWidth = Math.max(0, Math.min(stage.right, right) - Math.max(stage.left, left));
+    const visibleHeight = Math.max(0, Math.min(stage.bottom, bottom) - Math.max(stage.top, top));
+    return {
+      stageWidth: stage.width,
+      stageHeight: stage.height,
+      width: bounds.width * scaleX,
+      height: bounds.height * scaleY,
+      left: left - stage.left,
+      top: top - stage.top,
+      right: right - stage.left,
+      bottom: bottom - stage.top,
+      visibleWidth,
+      visibleHeight,
+    };
+  });
+}
+
+async function expectCharacterFillsStage(page: import("@playwright/test").Page) {
+  await expect.poll(async () => {
+    const measured = await measureVisibleCharacter(page);
+    const heightOk = measured.height >= measured.stageHeight * 0.8;
+    const widthLimited = measured.width >= measured.stageWidth * 0.8;
+    const inside = measured.left >= -2 && measured.top >= -2 && measured.right <= measured.stageWidth + 2 && measured.bottom <= measured.stageHeight + 2;
+    return (heightOk || widthLimited) && inside && measured.height > 0;
+  }).toBe(true);
+}
+
 test("the character viewer is large and keeps a fallback render", async ({ page, isMobile }) => {
   await openArmory(page);
   const viewer = page.locator(".character-viewer");
@@ -654,7 +702,6 @@ test("the character viewer is large and keeps a fallback render", async ({ page,
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(400);
   expect(box?.width ?? 0).toBeGreaterThan(isMobile ? 280 : 420);
   await expect(image).toHaveAttribute("alt", "Smooth Pain, Troll Warlock");
-  await expect(image).toHaveCSS("object-fit", "contain");
   await expect(viewer).toHaveAttribute("data-scale", "1.00");
   await expect(viewer).toHaveAttribute("data-viewer-mode", "fallback");
   await page.getByRole("button", { name: "Rotate right" }).click();
@@ -829,22 +876,22 @@ test("panning cannot move the character completely off the stage", async ({ page
   await openArmory(page);
   const stage = page.locator(".character-stage");
   await stage.scrollIntoViewIfNeeded();
-  const box = await stage.boundingBox();
-  expect(box).toBeTruthy();
-  const startX = (box?.x ?? 0) + (box?.width ?? 0) / 2;
-  const startY = (box?.y ?? 0) + (box?.height ?? 0) / 2;
-  await page.mouse.move(startX, startY);
-  await page.mouse.down();
-  await page.mouse.move(startX + 3904, startY + 3904, { steps: 12 });
-  await page.mouse.up();
-  const overlap = await page.evaluate(() => {
-    const stageBox = document.querySelector(".character-stage")!.getBoundingClientRect();
-    const imageBox = document.querySelector(".character-fallback")!.getBoundingClientRect();
-    const width = Math.min(stageBox.right, imageBox.right) - Math.max(stageBox.left, imageBox.left);
-    const height = Math.min(stageBox.bottom, imageBox.bottom) - Math.max(stageBox.top, imageBox.top);
-    return width > 0 && height > 0;
-  });
-  expect(overlap).toBe(true);
+  for (const zoomClicks of [0, 4, 8]) {
+    await page.getByRole("button", { name: "Reset view" }).click();
+    for (let click = 0; click < zoomClicks; click += 1) await page.getByRole("button", { name: "Zoom in" }).click();
+    const rest = await measureVisibleCharacter(page);
+    const box = await stage.boundingBox();
+    expect(box).toBeTruthy();
+    const startX = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    const startY = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(startX + 3904, startY + 3904, { steps: 12 });
+    await page.mouse.up();
+    const panned = await measureVisibleCharacter(page);
+    expect(panned.visibleWidth).toBeGreaterThanOrEqual(Math.min(panned.stageWidth, rest.width * 0.3) - 2);
+    expect(panned.visibleHeight).toBeGreaterThanOrEqual(Math.min(panned.stageHeight, rest.height * 0.3) - 2);
+  }
 });
 
 test("blocked item icons fall back once", async ({ page }) => {
@@ -862,45 +909,21 @@ test("blocked item icons fall back once", async ({ page }) => {
 });
 
 test("the default character view keeps the whole render inside the stage", async ({ page, isMobile }) => {
-  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1024, height: 768 });
-  await openArmory(page);
-  const image = page.locator(".character-fallback");
-  await expect(image).toBeVisible();
-  await expect(image).toHaveCSS("object-fit", "contain");
-  await expect(page.locator(".character-viewer")).toHaveAttribute("data-scale", "1.00");
-  await expect.poll(async () => image.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await expect.poll(async () => page.evaluate(() => {
-    const stage = document.querySelector(".character-stage")!.getBoundingClientRect();
-    const image = document.querySelector(".character-fallback") as HTMLImageElement;
-    if (!image.naturalWidth || !image.naturalHeight || stage.width < 2 || stage.height < 2) return false;
-    const scale = Math.min(stage.width / image.naturalWidth, stage.height / image.naturalHeight);
-    const width = image.naturalWidth * scale;
-    const height = image.naturalHeight * scale;
-    const left = stage.left + (stage.width - width) / 2;
-    const top = stage.top + (stage.height - height) / 2;
-    const painted = { left, top, right: left + width, bottom: top + height };
-    const inStage = painted.top >= stage.top - 1 && painted.bottom <= stage.bottom + 1 && painted.left >= stage.left - 1 && painted.right <= stage.right + 1;
-    const inViewport = painted.bottom <= window.innerHeight + 1 && painted.top >= -1;
-    return inStage && (window.innerWidth < 861 || inViewport);
-  })).toBe(true);
-  if (isMobile) {
-    const box = await page.locator(".character-stage").boundingBox();
-    expect(box?.width ?? 0).toBeGreaterThan(280);
-    await expectNoOverflow(page);
+  const viewports = isMobile ? [{ width: 390, height: 844 }] : [{ width: 1440, height: 900 }, { width: 1024, height: 768 }];
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await openArmory(page);
+    await expect(page.locator(".character-viewer")).toHaveAttribute("data-scale", "1.00");
+    await expectCharacterFillsStage(page);
+    if (isMobile) {
+      const box = await page.locator(".character-stage").boundingBox();
+      expect(box?.width ?? 0).toBeGreaterThan(280);
+      await expectNoOverflow(page);
+    }
     await page.getByRole("button", { name: "Fullscreen", exact: true }).click();
     await expect(page.locator(".character-viewer")).toHaveClass(/is-fullscreen/);
-    await expect.poll(async () => page.evaluate(() => {
-      const stage = document.querySelector(".character-stage")!.getBoundingClientRect();
-      const image = document.querySelector(".character-fallback") as HTMLImageElement;
-      if (!image.naturalWidth || !image.naturalHeight || stage.width < 2 || stage.height < 2) return false;
-      const scale = Math.min(stage.width / image.naturalWidth, stage.height / image.naturalHeight);
-      const width = image.naturalWidth * scale;
-      const height = image.naturalHeight * scale;
-      const left = stage.left + (stage.width - width) / 2;
-      const top = stage.top + (stage.height - height) / 2;
-      return top >= stage.top - 1 && top + height <= stage.bottom + 1 && left >= stage.left - 1 && left + width <= stage.right + 1 && top + height <= window.innerHeight + 1;
-    })).toBe(true);
-    await page.getByRole("button", { name: "Close fullscreen" }).click();
+    await expectCharacterFillsStage(page);
+    await page.keyboard.press("Escape");
     await expect(page.locator(".character-viewer")).not.toHaveClass(/is-fullscreen/);
   }
 });

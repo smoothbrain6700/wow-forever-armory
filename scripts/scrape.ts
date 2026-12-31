@@ -21,6 +21,7 @@ import {
   type QuestTooltipInfo,
 } from "../src/shared/item-sources";
 import { parseItemDisplayId } from "../src/shared/model-ids";
+import { measureRenderBounds } from "./render-bounds";
 import { parseWowheadTooltip } from "../src/shared/tooltip-parser";
 import type { GearMap, ItemDef, NormalizedCharacter, UpgradeEntry, UpgradeList, UpgradeTier } from "../src/shared/types";
 
@@ -452,10 +453,12 @@ export async function runScrape(options: ScrapeOptions = {}): Promise<ScrapeResu
       await collectItems(gear, upgrades, items);
       upgrades = applyUpgradeSources(upgrades, items);
       const displayName = (request.name || character.displayName).slice(0, 24);
+      const measuredBounds = character.media.renderUrl ? await measureRenderBounds(fetchImpl, character.media.renderUrl) : null;
+      const renderBounds = measuredBounds ?? previous?.character.media.renderBounds ?? null;
       const published: PublishedCharacter = {
         id,
         displayName,
-        character: { ...character, displayName, gear },
+        character: { ...character, displayName, gear, media: { ...character.media, renderBounds } },
         gear,
         upgrades,
         snapshot: { source: character.source, capturedAt: character.capturedAt, sourceUpdatedAt: character.sourceUpdatedAt },

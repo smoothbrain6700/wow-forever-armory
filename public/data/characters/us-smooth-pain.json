@@ -38,7 +38,8 @@
     "specId": "affliction",
     "media": {
       "avatarUrl": "https://render.worldofwarcraft.com/forever-us/character/6924/176/637616-avatar.jpg",
-      "renderUrl": "https://render.worldofwarcraft.com/forever-us/character/6924/176/637616-main-raw.png"
+      "renderUrl": "https://render.worldofwarcraft.com/forever-us/character/6924/176/637616-main-raw.png",
+      "renderBounds": { "x": 617, "y": 310, "width": 288, "height": 673 }
     },
     "gear": {
       "head": {

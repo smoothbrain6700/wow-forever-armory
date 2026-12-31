@@ -14,6 +14,7 @@ export function Paperdoll(props: {
   gear: GearMap;
   items: Record<string, ItemDef>;
   renderUrl: string | null;
+  renderBounds?: { x: number; y: number; width: number; height: number } | null;
   characterName: string;
   race: string;
   className: string;
@@ -31,7 +32,7 @@ export function Paperdoll(props: {
   const bottom = SLOT_DEFS.filter((slot) => slot.column === "bottom");
   return (
     <div class="paperdoll" style={{ ["--icon" as string]: `${props.iconSize}px` }}>
-      <CharacterViewer renderUrl={props.renderUrl} label="Character model" alt={`${props.characterName}, ${props.race} ${props.className}`} />
+      <CharacterViewer renderUrl={props.renderUrl} renderBounds={props.renderBounds} label="Character model" alt={`${props.characterName}, ${props.race} ${props.className}`} />
       <div class="slot-col slot-col-left">{left.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
       <div class="slot-col slot-col-right">{right.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
       <div class="weapons">{bottom.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
