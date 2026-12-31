@@ -26,7 +26,7 @@ Fixture mode (`WFA_FIXTURE_MODE=1`) blocks outbound armory and item requests and
 
 ## Deployment
 
-The app declares Postgres in `cursor-app.json`. The host sets `DATABASE_URL`. `npm run build` builds the frontend, bundles the server, and applies `migrations/*.sql`. `npm start` runs `dist-server/index.js`.
+The app declares Postgres in `cursor-app.json`. The host sets `DATABASE_URL`. `npm run build` builds the frontend, bundles the server, and applies `migrations/*.sql`. `npm start` runs `dist-server/index.js`. The published host serves the frontend as static files and sends `/api` requests to `api/[...path].ts`, which starts the same server and applies migrations before answering.
 
 Production refuses to start without `DATABASE_URL`.
 
@@ -42,11 +42,11 @@ Stat weights stay per character. Other settings are shared.
 
 ## Write rate limit
 
-Character lookup, add, and refresh are limited to 30 requests per client in each 15-minute window. A client that has reached the limit receives 429 and `Retry-After`.
+Writes are limited to 30 requests per client in each 15-minute window, with a separate global cap of 600 writes in the same window. A client that has reached either limit receives 429 and `Retry-After`. The limited writes are lookup, add, refresh, rename, delete, import, gear and upgrade edits, settings changes, catalog replacement, and shared item refresh. An automatic refresh when a character is opened counts toward the global cap and not toward that client's 30.
 
 The per-client bucket uses the verified platform identity when one is available. The server accepts that identity only after `getIdentity` verifies the signature, and only when the viewer is not the local simulated development viewer. The bucket key is the verified `sub`.
 
-When no verified identity is available, the bucket falls back to the socket address. Forwarding headers such as `X-Forwarded-For` and `x-real-ip` are ignored.
+When no verified identity is available, the server sets an HttpOnly `wfa-client` cookie and keys the limit on that cookie. One visitor cannot use up another visitor's allowance. Forwarding headers such as `X-Forwarded-For` and `x-real-ip` are ignored.
 
 ## Backups and export
 

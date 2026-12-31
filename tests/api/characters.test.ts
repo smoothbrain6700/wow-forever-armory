@@ -291,6 +291,41 @@ describe("characters, import, refresh, and shared library", () => {
     }
   });
 
+  it("returns one created character when the same add races", async () => {
+    const previous = process.env.WFA_E2E;
+    process.env.WFA_E2E = "1";
+    try {
+      const { app } = await startApp();
+      const responses = await Promise.all([1, 2, 3].map(() => app.request("/api/characters", sameOrigin({
+        method: "POST",
+        body: JSON.stringify({ name: "Shield Wall", region: "us" }),
+      }))));
+      const statuses = responses.map((response) => response.status).sort();
+      expect(statuses.filter((status) => status === 201)).toHaveLength(1);
+      expect(statuses.filter((status) => status === 409)).toHaveLength(2);
+      const listed = await app.request("/api/characters");
+      const matches = ((await listed.json()) as { characters: { id: string }[] }).characters;
+      const details = await Promise.all(matches.map(async (character) => {
+        const response = await app.request(`/api/characters/${character.id}`);
+        return ((await response.json()) as { character: { character: { slug: string } } }).character.character.slug;
+      }));
+      expect(details.filter((slug) => slug === "shield-wall")).toHaveLength(1);
+    } finally {
+      if (previous === undefined) delete process.env.WFA_E2E;
+      else process.env.WFA_E2E = previous;
+    }
+  });
+
+  it("rejects a non-Blizzard armory URL", async () => {
+    const { app } = await startApp();
+    const response = await app.request("/api/characters/lookup", sameOrigin({
+      method: "POST",
+      body: JSON.stringify({ url: "https://example.com/character", name: "https://example.com/character", region: "us" }),
+    }));
+    expect(response.status).toBe(422);
+    expect(((await response.json()) as { error: { message: string } }).error.message).toBe("Invalid armory URL");
+  });
+
   it("resets per-character weight overrides with settings", async () => {
     const { app } = await startApp();
     const chars = await app.request("/api/characters", sameOrigin());

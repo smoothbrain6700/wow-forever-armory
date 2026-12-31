@@ -530,13 +530,114 @@ async function expectTooltipInViewport(page: import("@playwright/test").Page, la
   }).toBe(true);
 }
 
+test("unsaved weights do not carry over to another character", async ({ page }) => {
+  await openArmory(page);
+  const switcher = page.getByLabel("Character switcher");
+  if (await switcher.locator("option").count() < 2) {
+    await page.getByLabel("Name or armory URL").fill("Shield Wall");
+    await page.getByRole("button", { name: "Preview" }).click();
+    await page.getByRole("button", { name: "Save character" }).click();
+    await expect(switcher.locator("option")).toHaveCount(2);
+  }
+  const smooth = await switcher.locator("option").first().getAttribute("value");
+  const other = await switcher.locator("option").nth(1).getAttribute("value");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.evaluate(async (id) => {
+    const current = await fetch(`/api/characters/${id}/settings`, { credentials: "same-origin" });
+    const revision = ((await current.json()) as { revision: number }).revision;
+    const saved = await fetch(`/api/characters/${id}/settings`, {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ revision, weightOverrides: { stamina: 5 } }),
+    });
+    if (!saved.ok) throw new Error(`Could not seed weights: ${saved.status}`);
+  }, other!);
+  await switcher.selectOption(smooth!);
+  await expect(page.getByLabel("Stamina")).toBeVisible();
+  await page.getByLabel("Stamina").fill("99");
+  await switcher.selectOption(other!);
+  await expect(page).toHaveURL(new RegExp(`#/settings/${other}$`));
+  await expect(page.getByLabel("Stamina")).toHaveValue("5");
+  await page.getByRole("button", { name: "Save weights" }).click();
+  const saved = await page.evaluate(async (id) => {
+    const response = await fetch(`/api/characters/${id}/settings`, { credentials: "same-origin" });
+    return ((await response.json()) as { settings: { weightOverrides: Record<string, number> } }).settings.weightOverrides;
+  }, other!);
+  expect(saved.stamina).toBe(5);
+  const smoothSaved = await page.evaluate(async (id) => {
+    const response = await fetch(`/api/characters/${id}/settings`, { credentials: "same-origin" });
+    return ((await response.json()) as { settings: { weightOverrides: Record<string, number> } }).settings.weightOverrides;
+  }, smooth!);
+  expect(smoothSaved.stamina).not.toBe(99);
+});
+
+test("an invalid character link falls back quietly", async ({ page }) => {
+  await page.goto("/#/c/-");
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(page.getByText("Character not found")).toHaveCount(0);
+  await expect(page.getByText("The server could not complete the request")).toHaveCount(0);
+  const smooth = await page.getByLabel("Character switcher").locator("option").first().getAttribute("value");
+  await expect(page).toHaveURL(new RegExp(`#/c/${smooth}$`));
+  await page.goto(`/#/c/${smooth}ffff`);
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await expect(page).not.toHaveURL(new RegExp(`${smooth}ffff`));
+  await expect(page).toHaveURL(/#\/c\/[0-9a-f-]{36}$/);
+});
+
+test("Back returns to the previous dropdown character", async ({ page }) => {
+  await openArmory(page);
+  const switcher = page.getByLabel("Character switcher");
+  if (await switcher.locator("option").count() < 2) {
+    await page.getByLabel("Name or armory URL").fill("Shield Wall");
+    await page.getByRole("button", { name: "Preview" }).click();
+    await page.getByRole("button", { name: "Save character" }).click();
+    await expect(switcher.locator("option")).toHaveCount(2);
+  }
+  const smooth = await switcher.locator("option").first().getAttribute("value");
+  await switcher.selectOption(smooth!);
+  await expect(page).toHaveURL(new RegExp(`#/c/${smooth}$`));
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  const other = await switcher.locator("option").nth(1).getAttribute("value");
+  await switcher.selectOption(other!);
+  await expect(page).toHaveURL(new RegExp(`#/c/${other}$`));
+  await expect(switcher).toHaveValue(other!);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`#/c/${smooth}$`));
+  await expect(switcher).toHaveValue(smooth!);
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+});
+
+test("a non-Blizzard URL shows Invalid armory URL", async ({ page }) => {
+  await openArmory(page);
+  await page.getByLabel("Name or armory URL").fill("https://example.com/not-an-armory");
+  await page.getByRole("button", { name: "Preview" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Invalid armory URL");
+});
+
+test("an open item sheet does not block adding an upgrade", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "mobile item sheet");
+  await openArmory(page);
+  await openUpgrades(page);
+  await page.getByRole("button", { name: "Edit list" }).click();
+  const slot = page.locator(".upgrade button.slot").first();
+  await slot.tap();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByLabel("Add item by ID, URL, or name").fill("18727");
+  await page.getByRole("button", { name: "Add item" }).click();
+  await expect(page.getByRole("button", { name: "Crimson Felt Hat" })).toBeVisible();
+});
+
 test("upgrade edits persist across a fresh session", async ({ page, browser }) => {
   await openArmory(page);
   await openUpgrades(page);
   await page.getByRole("button", { name: "Edit list" }).click();
+  const hats = page.getByRole("button", { name: "Crimson Felt Hat" });
+  const before = await hats.count();
   await page.getByLabel("Add item by ID, URL, or name").fill("18727");
   await page.getByRole("button", { name: "Add item" }).click();
-  await expect(page.getByRole("button", { name: "Crimson Felt Hat" })).toBeVisible();
+  await expect(hats).toHaveCount(before + 1);
   const context = await browser.newContext();
   const fresh = await context.newPage();
   await fresh.goto("/");

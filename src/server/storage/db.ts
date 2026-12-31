@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
+import { projectRoot } from "../paths";
 
 export interface Queryable {
   query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]>;
@@ -12,8 +13,6 @@ export interface Database extends Queryable {
   exec(sql: string): Promise<void>;
   close(): Promise<void>;
 }
-
-const root = process.cwd();
 
 export function isPublished(): boolean {
   return (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
@@ -91,7 +90,7 @@ export async function openDatabase(options?: { memory?: boolean; dataDir?: strin
 export async function migrate(db: Database): Promise<void> {
   await db.exec("create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())");
   const done = new Set((await db.query<{ name: string }>("select name from schema_migrations")).map((row) => row.name));
-  const dir = path.join(root, "migrations");
+  const dir = path.join(projectRoot(), "migrations");
   const files = (await readdir(dir).catch(() => [])).filter((file) => file.endsWith(".sql")).sort();
   for (const file of files) {
     if (done.has(file)) continue;

@@ -13,10 +13,13 @@ export interface ParsedName {
 export function parseCharacterQuery(input: { name?: string; region?: string; ruleset?: string | null; url?: string }): ParsedName {
   let region = (input.region ?? "us").toLowerCase();
   let raw = (input.name ?? "").trim();
+  if (!input.url && /^https?:\/\//i.test(raw)) {
+    throw new AppError(422, "validation_error", "Invalid armory URL", [{ field: "url" }]);
+  }
   if (input.url) {
     const match = input.url.match(/worldofwarcraft\.blizzard\.com\/[^/]+\/forever\/([a-z]+)\/armory\/character\/([a-z0-9-]+)/i)
       ?? input.url.match(/\/forever\/([a-z]+)\/armory\/character\/([a-z0-9-]+)/i);
-    if (!match) throw new AppError(422, "validation_error", "Armory URL is not a Forever character URL", [{ field: "url" }]);
+    if (!match) throw new AppError(422, "validation_error", "Invalid armory URL", [{ field: "url" }]);
     region = match[1]!.toLowerCase();
     raw = match[2]!;
   }

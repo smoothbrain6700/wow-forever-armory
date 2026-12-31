@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
+import { getCookie, setCookie } from "hono/cookie";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { compare } from "../shared/domain/compare";
 import { resolveProfile, listProfiles, listClasses } from "../shared/domain/stat-profiles";
@@ -14,6 +15,7 @@ import { AppError, errorBody } from "./http/errors";
 import { ItemCache } from "./items/cache";
 import { parseCharacterQuery } from "./names";
 import { clientKey } from "./client-key";
+import { isUuid } from "./ids";
 import { sharedDefaults, sharedSpaceId } from "./bootstrap";
 import { hitRateLimit } from "./rate-limit";
 import type { CharacterSource } from "./sources/armory-page";
@@ -104,6 +106,7 @@ export function createApp(deps: AppDeps) {
 
   app.patch("/api/characters/:id", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const current = await requireCharacter(deps, c.req.param("id"), Number(body.revision));
     const displayName = typeof body.displayName === "string" ? body.displayName.trim() : current.display_name;
@@ -118,6 +121,7 @@ export function createApp(deps: AppDeps) {
 
   app.delete("/api/characters/:id", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const current = await requireCharacter(deps, c.req.param("id"), Number(body.revision));
     await deps.db.query("delete from characters where id = $1", [current.id]);
@@ -126,10 +130,11 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/characters/:id/refresh", async (c) => {
     assertSameOrigin(c);
-    await limitWrite(c, deps);
     const body = await readJson(c);
     const current = await requireCharacter(deps, c.req.param("id"), Number(body.revision));
     const mode = (body.mode as RefreshMode | undefined) ?? ((await userSettings(deps)).dataSourceMode as RefreshMode);
+    if (body.auto === true) await limitWrite(c, deps, { client: false });
+    else await limitWrite(c, deps);
     const refreshed = await refreshCharacter(deps, current.id, mode);
     return c.json(refreshed);
   });
@@ -145,7 +150,9 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/characters/:id/snapshots/:snapshotId/restore", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
+    if (!isUuid(c.req.param("snapshotId"))) throw new AppError(404, "not_found", "Snapshot not found");
     const current = await requireCharacter(deps, c.req.param("id"), Number(body.revision));
     const snap = await deps.db.query<{ character_data: NormalizedCharacter; gear: GearMap; source: string; source_updated_at: string | null }>(
       "select character_data, gear, source, source_updated_at from gear_snapshots where id = $1 and character_id = $2",
@@ -158,6 +165,7 @@ export function createApp(deps: AppDeps) {
 
   app.put("/api/characters/:id/gear", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const current = await requireCharacter(deps, c.req.param("id"), Number(body.revision));
     const detail = await loadCharacter(deps, current.id);
@@ -168,12 +176,14 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/import/preview", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     return c.json(await previewImport(deps, body));
   });
 
   app.post("/api/import/commit", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const preview = await previewImport(deps, body);
     if (preview.errors.length) throw new AppError(422, "validation_error", "Import has errors", preview.errors);
@@ -217,6 +227,7 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/characters/:id/upgrades/entries", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     await requireCharacter(deps, c.req.param("id"));
     const list = await loadUpgrades(deps, c.req.param("id"));
@@ -239,6 +250,7 @@ export function createApp(deps: AppDeps) {
 
   app.patch("/api/characters/:id/upgrades/entries/:entryId", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const list = await loadUpgrades(deps, c.req.param("id"));
     if (list.revision !== Number(body.revision)) throw new AppError(409, "conflict", "Upgrade list changed on another device");
@@ -271,6 +283,7 @@ export function createApp(deps: AppDeps) {
 
   app.delete("/api/characters/:id/upgrades/entries/:entryId", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const list = await loadUpgrades(deps, c.req.param("id"));
     if (list.revision !== Number(body.revision)) throw new AppError(409, "conflict", "Upgrade list changed on another device");
@@ -283,6 +296,7 @@ export function createApp(deps: AppDeps) {
 
   app.put("/api/characters/:id/upgrades/order", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const list = await loadUpgrades(deps, c.req.param("id"));
     if (list.revision !== Number(body.revision)) throw new AppError(409, "conflict", "Upgrade list changed on another device");
@@ -342,6 +356,7 @@ export function createApp(deps: AppDeps) {
 
   app.patch("/api/settings", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const row = await deps.db.query<{ settings: unknown; revision: number }>("select settings, revision from shared_settings where id = 1");
     if ((row[0]?.revision ?? 1) !== Number(body.revision)) throw new AppError(409, "conflict", "Settings changed on another device");
@@ -353,6 +368,7 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/settings/reset", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const row = await deps.db.query<{ revision: number; settings: unknown }>("select revision, settings from shared_settings where id = 1");
     if ((row[0]?.revision ?? 1) !== Number(body.revision)) throw new AppError(409, "conflict", "Settings changed on another device");
@@ -378,6 +394,7 @@ export function createApp(deps: AppDeps) {
 
   app.patch("/api/characters/:id/settings", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const character = await requireCharacter(deps, c.req.param("id"));
     await loadStatProfiles();
@@ -407,8 +424,9 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/admin/items/refresh", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
-    const ids = Array.isArray(body.itemIds) ? body.itemIds.map(Number) : [];
+    const ids = Array.isArray(body.itemIds) ? body.itemIds.map(Number).filter((itemId) => Number.isInteger(itemId) && itemId > 0).slice(0, 40) : [];
     const updated: number[] = [];
     const failed: number[] = [];
     for (const itemId of ids) {
@@ -424,6 +442,7 @@ export function createApp(deps: AppDeps) {
 
   app.put("/api/admin/catalog", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const catalog = validateCatalog(body);
     await deps.db.withTransaction(async (tx) => {
@@ -440,6 +459,7 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/characters/:id/compare", async (c) => {
     assertSameOrigin(c);
+    await limitWrite(c, deps);
     const body = await readJson(c);
     const detail = await loadCharacter(deps, c.req.param("id"));
     await loadStatProfiles();
@@ -502,9 +522,22 @@ async function readJson(c: { req: { json: () => Promise<unknown>; header: (name:
   }
 }
 
-async function limitWrite(c: { req: { raw: Request }; env?: unknown }, deps: AppDeps) {
-  const key = await clientKey(c.req.raw, socketAddress(c));
-  await hitRateLimit(deps.db, `write:${key}`, 30, 15);
+const CLIENT_COOKIE = "wfa-client";
+
+async function limitWrite(c: Context, deps: AppDeps, options?: { client?: boolean }) {
+  const identity = await clientKey(c.req.raw, socketAddress(c));
+  let key = identity;
+  if (!identity.startsWith("id:")) {
+    let client = getCookie(c, CLIENT_COOKIE) ?? "";
+    if (!isUuid(client)) {
+      client = randomUUID();
+      const secure = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "" || new URL(c.req.url).protocol === "https:";
+      setCookie(c, CLIENT_COOKIE, client, { httpOnly: true, sameSite: "Lax", path: "/", secure, maxAge: 60 * 60 * 24 * 365 });
+    }
+    key = `client:${client}`;
+  }
+  if (options?.client !== false) await hitRateLimit(deps.db, `write:${key}`, 30, 15);
+  await hitRateLimit(deps.db, "write:global", 600, 15);
 }
 
 async function siteSettings(db: Database) {
@@ -537,6 +570,7 @@ async function listCharacters(deps: AppDeps) {
 }
 
 async function requireCharacter(deps: AppDeps, id: string, revision?: number) {
+  if (!isUuid(id)) throw new AppError(404, "not_found", "Character not found");
   const rows = await deps.db.query<{ id: string; display_name: string; spec_id: string; sort_order: number; revision: number; slug: string; region: string }>(
     "select id, display_name, spec_id, sort_order, revision, slug, region from characters where id = $1",
     [id],
@@ -547,6 +581,7 @@ async function requireCharacter(deps: AppDeps, id: string, revision?: number) {
 }
 
 async function loadCharacter(deps: AppDeps, id: string) {
+  if (!isUuid(id)) throw new AppError(404, "not_found", "Character not found");
   const rows = await deps.db.query<{
     id: string; display_name: string; region: string; ruleset: string | null; class_id: string; spec_id: string; revision: number; updated_at: string;
     snapshot_id: string; source: string; captured_at: string; source_updated_at: string | null; character_data: NormalizedCharacter; gear: GearMap;
@@ -627,6 +662,9 @@ async function insertCharacter(deps: AppDeps, character: NormalizedCharacter, so
   const snapshotId = randomUUID();
   const listId = randomUUID();
   await deps.db.withTransaction(async (tx) => {
+    await tx.query("select pg_advisory_xact_lock(hashtext($1))", [`${character.region}:${character.slug}`]);
+    const dup = await tx.query("select id from characters where region = $1 and slug = $2 limit 1", [character.region, character.slug]);
+    if (dup[0]) throw new AppError(409, "conflict", "That character is already in the armory");
     await tx.query(
       `insert into characters (id, space_id, region, slug, display_name, class_id, spec_id, ruleset, current_snapshot_id)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
@@ -701,6 +739,7 @@ async function refreshCharacter(deps: AppDeps, characterId: string, mode: Refres
 }
 
 async function loadUpgrades(deps: AppDeps, characterId: string) {
+  if (!isUuid(characterId)) throw new AppError(404, "not_found", "Character not found");
   const list = await deps.db.query<{ id: string; revision: number; tiers: UpgradeEntry[] }>(
     "select id, revision, tiers from upgrade_lists where character_id = $1",
     [characterId],

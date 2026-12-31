@@ -27,7 +27,7 @@ export class ItemCache {
 
   async loadCommitted(): Promise<void> {
     const dir = path.join(dataRoot(), "items");
-    for (const file of await readdir(dir)) {
+    for (const file of await readdir(dir).catch(() => [])) {
       if (!file.endsWith(".json")) continue;
       const item = JSON.parse(await readFile(path.join(dir, file), "utf8")) as ItemDef;
       this.committed.set(cacheKey({ itemId: item.id }), item);

@@ -70,15 +70,24 @@ describe("verified identity write limit", () => {
       await new Promise<void>((resolve) => server.once("listening", () => resolve()));
       const address = server.address();
       const port = typeof address === "object" && address ? address.port : 0;
-      const lookup = (token: string | undefined) => fetch(`http://127.0.0.1:${port}/api/characters/lookup`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "sec-fetch-site": "same-origin",
-          ...(token ? { "x-cursor-identity-v2": token } : {}),
-        },
-        body: JSON.stringify({ name: "Smooth Pain", region: "us" }),
-      });
+      const cookies = new Map<string, string>();
+      const lookup = async (token: string | undefined) => {
+        const jar = token && token.split(".").length === 3 ? token : "anonymous";
+        const response = await fetch(`http://127.0.0.1:${port}/api/characters/lookup`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "sec-fetch-site": "same-origin",
+            ...(token ? { "x-cursor-identity-v2": token } : {}),
+            ...(cookies.get(jar) ? { cookie: cookies.get(jar)! } : {}),
+          },
+          body: JSON.stringify({ name: "Smooth Pain", region: "us" }),
+        });
+        const setCookie = response.headers.get("set-cookie");
+        const match = setCookie?.match(/wfa-client=([^;]+)/);
+        if (match) cookies.set(jar, `wfa-client=${match[1]}`);
+        return response;
+      };
       try {
         const clientA = issue(101);
         const clientB = issue(202);
