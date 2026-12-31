@@ -3,6 +3,7 @@ import { SLOT_DEFS } from "../../shared/slots";
 import type { GearMap, ItemDef, SlotId } from "../../shared/types";
 import { resolvePieceItem } from "../../shared/domain/stats";
 import { assetUrl } from "../asset";
+import { fallbackIcon } from "../icon-fallback";
 import { CharacterViewer } from "./CharacterViewer";
 
 function qualityColor(quality: number): string {
@@ -13,9 +14,9 @@ export function Paperdoll(props: {
   gear: GearMap;
   items: Record<string, ItemDef>;
   renderUrl: string | null;
-  raceId?: number | null;
-  genderId?: number | null;
-  gender?: string;
+  characterName: string;
+  race: string;
+  className: string;
   twoHand: boolean;
   iconSize: number;
   wowhead: boolean;
@@ -30,7 +31,7 @@ export function Paperdoll(props: {
   const bottom = SLOT_DEFS.filter((slot) => slot.column === "bottom");
   return (
     <div class="paperdoll" style={{ ["--icon" as string]: `${props.iconSize}px` }}>
-      <CharacterViewer renderUrl={props.renderUrl} label="Character model" raceId={props.raceId} genderId={props.genderId} gender={props.gender} />
+      <CharacterViewer renderUrl={props.renderUrl} label="Character model" alt={`${props.characterName}, ${props.race} ${props.className}`} />
       <div class="slot-col slot-col-left">{left.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
       <div class="slot-col slot-col-right">{right.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
       <div class="weapons">{bottom.map((slot) => <SlotButton key={slot.id} slot={slot.id} label={slot.label} {...props} />)}</div>
@@ -76,7 +77,7 @@ function SlotButton(props: {
         }
       }}
     >
-      {equipped && icon ? <img src={icon} alt="" onError={(event) => { (event.currentTarget as HTMLImageElement).src = assetUrl("icons/placeholder.svg"); }} /> : <span class="empty">{props.slot === "offHand" && props.twoHand ? "2H" : props.label}</span>}
+      {equipped && icon ? <img src={icon} alt="" onError={fallbackIcon} /> : <span class="empty">{props.slot === "offHand" && props.twoHand ? "2H" : props.label}</span>}
     </button>
   );
 }

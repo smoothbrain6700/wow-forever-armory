@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { zamGender } from "../../shared/model-ids";
-import { assetUrl } from "../asset";
+import { clampPan, containedImageSize } from "../../shared/viewer-pan";
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
-const RENDER_CONTENT = { width: 0.18, height: 0.561 };
+const PAN_STEP = 24;
+const ZOOM_STEP = 1.2;
 
 interface ViewState {
   scale: number;
@@ -15,85 +15,111 @@ interface ViewState {
 
 const RESET: ViewState = { scale: 1, x: 0, y: 0, rotation: 0 };
 
+type LoadState = "loading" | "ready" | "failed";
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-function webglAvailable(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl") || canvas.getContext("experimental-webgl"));
-  } catch {
-    return false;
-  }
+function fullscreenElement(): Element | null {
+  const doc = document as Document & { webkitFullscreenElement?: Element | null };
+  return document.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
 }
 
-export function CharacterViewer(props: { renderUrl: string | null; label: string; raceId?: number | null; genderId?: number | null; gender?: string }) {
+export function CharacterViewer(props: { renderUrl: string | null; label: string; alt: string }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const imageRef = useRef<HTMLImageElement | null>(null);
   const viewRef = useRef<ViewState>(RESET);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ distance: number; scale: number } | null>(null);
+  const nativeFullscreen = useRef(false);
+  const fullscreenRef = useRef(false);
+  const fullscreenGen = useRef(0);
   const [view, setView] = useState<ViewState>(RESET);
-  const [failed, setFailed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
-  const [mode, setMode] = useState<"fallback" | "model">("fallback");
-  const [fitScale, setFitScale] = useState(1);
-  const src = !failed && props.renderUrl ? props.renderUrl : assetUrl("icons/silhouette.svg");
+  const [loadState, setLoadState] = useState<LoadState>(props.renderUrl ? "loading" : "failed");
 
-  function updateFitScale() {
+  function setFullscreenState(next: boolean) {
+    fullscreenRef.current = next;
+    setFullscreen(next);
+  }
+
+  function clampView(next: ViewState): ViewState {
     const stage = stageRef.current;
-    const image = stage?.querySelector("img");
-    if (!stage || !image || failed || !props.renderUrl || !image.naturalWidth || !image.naturalHeight) {
-      setFitScale(1);
-      return;
-    }
-    const contain = Math.min(stage.clientWidth / image.naturalWidth, stage.clientHeight / image.naturalHeight);
-    const contentWidth = image.naturalWidth * RENDER_CONTENT.width * contain;
-    const contentHeight = image.naturalHeight * RENDER_CONTENT.height * contain;
-    if (contentWidth <= 0 || contentHeight <= 0) {
-      setFitScale(1);
-      return;
-    }
-    const next = Math.min((stage.clientWidth * 0.92) / contentWidth, (stage.clientHeight * 0.92) / contentHeight);
-    setFitScale(Number.isFinite(next) && next > 1 ? next : 1);
+    const image = imageRef.current;
+    if (!stage) return next;
+    const size = containedImageSize(
+      stage.clientWidth,
+      stage.clientHeight,
+      image?.naturalWidth || stage.clientWidth,
+      image?.naturalHeight || stage.clientHeight,
+      next.scale,
+    );
+    const pan = clampPan(next.x, next.y, stage.clientWidth, stage.clientHeight, size.width, size.height);
+    return { ...next, x: pan.x, y: pan.y };
   }
 
   function commit(next: ViewState) {
-    viewRef.current = next;
-    setView(next);
+    const clamped = clampView(next);
+    viewRef.current = clamped;
+    setView(clamped);
   }
 
   function resetView() {
     commit(RESET);
   }
 
-  useEffect(() => {
-    const node = rootRef.current;
-    if (!node) return;
-    let cancelled = false;
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      void tryModelViewer(stageRef.current, props.raceId ?? null, props.genderId ?? null, props.gender ?? "").then((ready) => {
-        if (!cancelled && ready) setMode("model");
-      });
-    }, { rootMargin: "120px" });
-    observer.observe(node);
-    return () => {
-      cancelled = true;
-      observer.disconnect();
-    };
-  }, [props.renderUrl, props.raceId, props.genderId, props.gender]);
+  function zoomBy(factor: number) {
+    const current = viewRef.current;
+    commit({ ...current, scale: clamp(current.scale * factor, MIN_SCALE, MAX_SCALE) });
+  }
 
   useEffect(() => {
-    updateFitScale();
-    const stage = stageRef.current;
-    if (!stage) return;
-    const observer = new ResizeObserver(() => updateFitScale());
-    observer.observe(stage);
-    return () => observer.disconnect();
-  }, [failed, props.renderUrl, src]);
+    viewRef.current = RESET;
+    setView(RESET);
+    const image = imageRef.current;
+    if (!props.renderUrl) {
+      setLoadState("failed");
+      return;
+    }
+    if (image?.complete && image.naturalWidth > 0) setLoadState("ready");
+    else if (image?.complete) setLoadState("failed");
+    else setLoadState("loading");
+  }, [props.renderUrl, props.alt]);
+
+  useEffect(() => {
+    const sync = () => {
+      const node = rootRef.current;
+      const active = Boolean(node && fullscreenElement() === node);
+      if (active) {
+        if (!fullscreenRef.current) {
+          void exitNativeFullscreen();
+          return;
+        }
+        nativeFullscreen.current = true;
+        setFullscreenState(true);
+        return;
+      }
+      if (nativeFullscreen.current) {
+        nativeFullscreen.current = false;
+        setFullscreenState(false);
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !fullscreenRef.current) return;
+      event.preventDefault();
+      void exitFullscreen();
+    };
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("fullscreenchange", sync);
+      document.removeEventListener("webkitfullscreenchange", sync);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, []);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -151,54 +177,115 @@ export function CharacterViewer(props: { renderUrl: string | null; label: string
     if (pointers.current.size < 2) pinch.current = null;
   }
 
+  function onStageKey(event: KeyboardEvent) {
+    const current = viewRef.current;
+    if (event.key === "ArrowLeft") commit({ ...current, x: current.x - PAN_STEP });
+    else if (event.key === "ArrowRight") commit({ ...current, x: current.x + PAN_STEP });
+    else if (event.key === "ArrowUp") commit({ ...current, y: current.y - PAN_STEP });
+    else if (event.key === "ArrowDown") commit({ ...current, y: current.y + PAN_STEP });
+    else if (event.key === "+" || event.key === "=") zoomBy(ZOOM_STEP);
+    else if (event.key === "-" || event.key === "_") zoomBy(1 / ZOOM_STEP);
+    else return;
+    event.preventDefault();
+  }
+
+  async function exitNativeFullscreen() {
+    const doc = document as Document & { webkitExitFullscreen?: () => void };
+    if (!fullscreenElement()) return;
+    if (document.exitFullscreen) await document.exitFullscreen().catch(() => undefined);
+    else doc.webkitExitFullscreen?.();
+  }
+
+  async function exitFullscreen() {
+    fullscreenGen.current += 1;
+    nativeFullscreen.current = false;
+    setFullscreenState(false);
+    await exitNativeFullscreen();
+  }
+
   async function toggleFullscreen() {
-    const node = rootRef.current;
+    const node = rootRef.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void | Promise<void> }) | null;
     if (!node) return;
-    if (document.fullscreenElement === node) {
-      await document.exitFullscreen().catch(() => undefined);
-      setFullscreen(false);
+    if (fullscreenRef.current) {
+      await exitFullscreen();
       return;
     }
-    if (node.requestFullscreen) {
-      try {
-        await node.requestFullscreen();
-        setFullscreen(true);
-        return;
-      } catch {
-        // iPhone Safari uses the in-page fullscreen fallback
-      }
+    const gen = ++fullscreenGen.current;
+    setFullscreenState(true);
+    const request = node.requestFullscreen?.bind(node) ?? node.webkitRequestFullscreen?.bind(node);
+    if (!request) {
+      nativeFullscreen.current = false;
+      return;
     }
-    setFullscreen((value) => !value);
+    try {
+      await request();
+      if (gen !== fullscreenGen.current) {
+        if (fullscreenElement() === node) await exitNativeFullscreen();
+        return;
+      }
+      nativeFullscreen.current = fullscreenElement() === node;
+    } catch {
+      if (gen !== fullscreenGen.current) return;
+      nativeFullscreen.current = false;
+      setFullscreenState(true);
+    }
   }
+
+  const showImage = Boolean(props.renderUrl) && loadState !== "failed";
 
   return (
     <div
       ref={rootRef}
       class={`character-viewer${fullscreen ? " is-fullscreen" : ""}`}
-      data-viewer-mode={mode}
+      data-viewer-mode="fallback"
       data-scale={view.scale.toFixed(2)}
       data-rotation={String(view.rotation)}
+      data-pan-x={String(Math.round(view.x))}
+      data-pan-y={String(Math.round(view.y))}
+      data-load-state={loadState}
       aria-label={props.label}
     >
+      {fullscreen ? <button type="button" class="character-fullscreen-close" onClick={() => void exitFullscreen()}>Close fullscreen</button> : null}
       <div
         ref={stageRef}
         class="character-stage"
+        tabIndex={0}
+        role="application"
+        aria-label={props.alt}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onKeyDown={onStageKey}
       >
-        <img
-          class="character-fallback"
-          alt=""
-          src={src}
-          draggable={false}
-          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${fitScale * view.scale}) rotate(${view.rotation}deg)` }}
-          onLoad={() => updateFitScale()}
-          onError={() => setFailed(true)}
-        />
+        {loadState !== "ready" ? (
+          <div class="character-placeholder" aria-hidden={loadState === "loading" ? "true" : undefined}>
+            <svg viewBox="0 0 180 320" role="img" aria-label={props.alt}>
+              <ellipse cx="90" cy="48" rx="22" ry="26" fill="#2a241c" />
+              <path d="M58 86c8-16 56-16 64 0l14 70c2 10-6 18-16 16l-8 78c-1 10-10 16-20 16h-4c-10 0-19-6-20-16l-8-78c-10 2-18-6-16-16z" fill="#2a241c" />
+            </svg>
+            {loadState === "loading" ? <p class="character-status">Loading character</p> : <p class="character-status">Character image unavailable</p>}
+          </div>
+        ) : null}
+        {showImage ? (
+          <img
+            ref={imageRef}
+            class="character-fallback"
+            alt={props.alt}
+            src={props.renderUrl ?? undefined}
+            draggable={false}
+            style={{
+              transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale}) rotate(${view.rotation}deg)`,
+              opacity: loadState === "ready" ? 1 : 0,
+            }}
+            onLoad={() => setLoadState("ready")}
+            onError={() => setLoadState("failed")}
+          />
+        ) : null}
       </div>
       <div class="character-controls">
+        <button type="button" onClick={() => zoomBy(ZOOM_STEP)}>Zoom in</button>
+        <button type="button" onClick={() => zoomBy(1 / ZOOM_STEP)}>Zoom out</button>
         <button type="button" onClick={() => commit({ ...viewRef.current, rotation: viewRef.current.rotation - 15 })}>Rotate left</button>
         <button type="button" onClick={() => commit({ ...viewRef.current, rotation: viewRef.current.rotation + 15 })}>Rotate right</button>
         <button type="button" onClick={resetView}>Reset view</button>
@@ -206,74 +293,4 @@ export function CharacterViewer(props: { renderUrl: string | null; label: string
       </div>
     </div>
   );
-}
-
-async function tryModelViewer(stage: HTMLDivElement | null, raceId: number | null, genderId: number | null, gender: string): Promise<boolean> {
-  if (!stage || !webglAvailable() || !raceId) return false;
-  const zam = zamGender(genderId, gender);
-  if (zam == null) return false;
-  const modelId = raceId * 2 - 1 + zam;
-  try {
-    const meta = await fetch(`https://wow.zamimg.com/modelviewer/classic/meta/character/${modelId}.json`, { mode: "cors" });
-    if (!meta.ok) return false;
-    await loadScript("https://code.jquery.com/jquery-3.5.1.min.js");
-    await loadScript("https://wow.zamimg.com/modelviewer/classic/viewer/viewer.min.js");
-    const Viewer = (window as unknown as { ZamModelViewer?: new (options: Record<string, unknown>) => { destroy?: () => void } }).ZamModelViewer;
-    if (!Viewer) return false;
-    const host = document.createElement("div");
-    host.className = "character-model";
-    stage.appendChild(host);
-    const viewer = new Viewer({
-      type: 2,
-      contentPath: "https://wow.zamimg.com/modelviewer/classic/",
-      container: host,
-      aspect: 0.75,
-      hd: false,
-    });
-    const canvas = await waitForCanvas(host, 2500);
-    if (!canvas) {
-      viewer.destroy?.();
-      host.remove();
-      return false;
-    }
-    return true;
-  } catch {
-    stage.querySelector(".character-model")?.remove();
-    return false;
-  }
-}
-
-function waitForCanvas(host: HTMLElement, timeoutMs: number): Promise<HTMLCanvasElement | null> {
-  return new Promise((resolve) => {
-    const started = Date.now();
-    const tick = () => {
-      const canvas = host.querySelector("canvas");
-      if (canvas) {
-        resolve(canvas);
-        return;
-      }
-      if (Date.now() - started >= timeoutMs) {
-        resolve(null);
-        return;
-      }
-      window.setTimeout(tick, 100);
-    };
-    tick();
-  });
-}
-
-function loadScript(src: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${src}"]`);
-    if (existing) {
-      resolve();
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("script failed"));
-    document.body.appendChild(script);
-  });
 }

@@ -652,7 +652,10 @@ test("the character viewer is large and keeps a fallback render", async ({ page,
   await expect.poll(async () => image.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   const box = await stage.boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(400);
-  expect(box?.width ?? 0).toBeGreaterThan(isMobile ? 180 : 420);
+  expect(box?.width ?? 0).toBeGreaterThan(isMobile ? 280 : 420);
+  await expect(image).toHaveAttribute("alt", "Smooth Pain, Troll Warlock");
+  await expect(image).toHaveCSS("object-fit", "contain");
+  await expect(viewer).toHaveAttribute("data-scale", "1.00");
   await expect(viewer).toHaveAttribute("data-viewer-mode", "fallback");
   await page.getByRole("button", { name: "Rotate right" }).click();
   await expect(viewer).toHaveAttribute("data-rotation", "15");
@@ -754,4 +757,199 @@ test("priority search filters rows and leaves list order unchanged", async ({ pa
     await expect(page.locator(".upgrade", { hasText: "Book of the Dead" })).toBeVisible();
     await expectNoOverflow(page);
   }
+});
+
+test("leaving fullscreen clears the overlay", async ({ page }) => {
+  await openArmory(page);
+  await page.getByRole("button", { name: "Fullscreen", exact: true }).click();
+  await expect(page.locator(".character-viewer")).toHaveClass(/is-fullscreen/);
+  await expect(page.getByRole("button", { name: "Exit fullscreen", exact: true })).toBeVisible();
+  const native = await page.evaluate(() => Boolean(document.fullscreenElement || (document as Document & { webkitFullscreenElement?: Element | null }).webkitFullscreenElement));
+  if (native) await page.evaluate(() => document.exitFullscreen());
+  else await page.keyboard.press("Escape");
+  await expect(page.locator(".character-viewer")).not.toHaveClass(/is-fullscreen/);
+  await expect(page.getByRole("button", { name: "Fullscreen", exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Fullscreen", exact: true }).click();
+  await expect(page.locator(".character-viewer")).toHaveClass(/is-fullscreen/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".character-viewer")).not.toHaveClass(/is-fullscreen/);
+  await expect(page.getByRole("button", { name: "Fullscreen", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close fullscreen" })).toHaveCount(0);
+});
+
+test("fullscreen falls back to a closable overlay when element fullscreen is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLElement.prototype.requestFullscreen = () => Promise.reject(new Error("unsupported"));
+  });
+  await openArmory(page);
+  await page.getByRole("button", { name: "Fullscreen", exact: true }).click();
+  await expect(page.locator(".character-viewer")).toHaveClass(/is-fullscreen/);
+  await expect(page.getByRole("button", { name: "Close fullscreen" })).toBeVisible();
+  await page.getByRole("button", { name: "Close fullscreen" }).click();
+  await expect(page.locator(".character-viewer")).not.toHaveClass(/is-fullscreen/);
+  await expect(page.getByRole("button", { name: "Fullscreen" })).toBeVisible();
+});
+
+test("the character viewer shows a placeholder while the render loads and text if it fails", async ({ page }) => {
+  await page.route("https://render.worldofwarcraft.com/**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await expect(page.locator(".character-placeholder")).toBeVisible();
+  await expect(page.getByText("Loading character")).toBeVisible();
+  await expect(page.locator(".character-fallback")).toBeVisible();
+  await expect(page.locator(".character-viewer")).toHaveAttribute("data-load-state", "ready");
+
+  await page.unroute("https://render.worldofwarcraft.com/**");
+  await page.route("https://render.worldofwarcraft.com/**", (route) => route.abort());
+  await page.route("**/icons/silhouette.svg", (route) => route.abort());
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Smooth Pain" })).toBeVisible();
+  await expect(page.getByText("Character image unavailable")).toBeVisible();
+  await expect(page.locator(".character-placeholder svg")).toBeVisible();
+  await expect(page.locator(".character-fallback")).toHaveCount(0);
+});
+
+test("a failed character render resets when switching to a character with a valid render", async ({ page }) => {
+  await page.route("https://render.worldofwarcraft.com/**", (route) => route.abort());
+  await openArmory(page);
+  await expect(page.getByText("Character image unavailable")).toBeVisible();
+  await page.unroute("https://render.worldofwarcraft.com/**");
+  await page.getByLabel("Character switcher").selectOption({ label: "Shield Wall" });
+  await expect(page.getByRole("heading", { name: "Shield Wall" })).toBeVisible();
+  await expect(page.locator(".character-viewer")).toHaveAttribute("data-load-state", "ready");
+  await expect(page.locator(".character-fallback")).toHaveAttribute("alt", "Shield Wall, Troll Warlock");
+  await expect(page.locator(".character-fallback")).toBeVisible();
+});
+
+test("panning cannot move the character completely off the stage", async ({ page }) => {
+  await openArmory(page);
+  const stage = page.locator(".character-stage");
+  await stage.scrollIntoViewIfNeeded();
+  const box = await stage.boundingBox();
+  expect(box).toBeTruthy();
+  const startX = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+  const startY = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 3904, startY + 3904, { steps: 12 });
+  await page.mouse.up();
+  const overlap = await page.evaluate(() => {
+    const stageBox = document.querySelector(".character-stage")!.getBoundingClientRect();
+    const imageBox = document.querySelector(".character-fallback")!.getBoundingClientRect();
+    const width = Math.min(stageBox.right, imageBox.right) - Math.max(stageBox.left, imageBox.left);
+    const height = Math.min(stageBox.bottom, imageBox.bottom) - Math.max(stageBox.top, imageBox.top);
+    return width > 0 && height > 0;
+  });
+  expect(overlap).toBe(true);
+});
+
+test("blocked item icons fall back once", async ({ page }) => {
+  let iconRequests = 0;
+  await page.route("**/icons/**", (route) => {
+    iconRequests += 1;
+    return route.abort();
+  });
+  await openArmory(page);
+  await page.waitForTimeout(1500);
+  expect(iconRequests).toBeLessThan(80);
+  await openUpgrades(page);
+  await page.waitForTimeout(1000);
+  expect(iconRequests).toBeLessThan(120);
+});
+
+test("the default character view keeps the whole render inside the stage", async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1024, height: 768 });
+  await openArmory(page);
+  const image = page.locator(".character-fallback");
+  await expect(image).toBeVisible();
+  await expect(image).toHaveCSS("object-fit", "contain");
+  await expect(page.locator(".character-viewer")).toHaveAttribute("data-scale", "1.00");
+  await expect.poll(async () => image.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(async () => page.evaluate(() => {
+    const stage = document.querySelector(".character-stage")!.getBoundingClientRect();
+    const image = document.querySelector(".character-fallback") as HTMLImageElement;
+    if (!image.naturalWidth || !image.naturalHeight || stage.width < 2 || stage.height < 2) return false;
+    const scale = Math.min(stage.width / image.naturalWidth, stage.height / image.naturalHeight);
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    const left = stage.left + (stage.width - width) / 2;
+    const top = stage.top + (stage.height - height) / 2;
+    const painted = { left, top, right: left + width, bottom: top + height };
+    const inStage = painted.top >= stage.top - 1 && painted.bottom <= stage.bottom + 1 && painted.left >= stage.left - 1 && painted.right <= stage.right + 1;
+    const inViewport = painted.bottom <= window.innerHeight + 1 && painted.top >= -1;
+    return inStage && (window.innerWidth < 861 || inViewport);
+  })).toBe(true);
+  if (isMobile) {
+    const box = await page.locator(".character-stage").boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThan(280);
+    await expectNoOverflow(page);
+    await page.getByRole("button", { name: "Fullscreen", exact: true }).click();
+    await expect(page.locator(".character-viewer")).toHaveClass(/is-fullscreen/);
+    await expect.poll(async () => page.evaluate(() => {
+      const stage = document.querySelector(".character-stage")!.getBoundingClientRect();
+      const image = document.querySelector(".character-fallback") as HTMLImageElement;
+      if (!image.naturalWidth || !image.naturalHeight || stage.width < 2 || stage.height < 2) return false;
+      const scale = Math.min(stage.width / image.naturalWidth, stage.height / image.naturalHeight);
+      const width = image.naturalWidth * scale;
+      const height = image.naturalHeight * scale;
+      const left = stage.left + (stage.width - width) / 2;
+      const top = stage.top + (stage.height - height) / 2;
+      return top >= stage.top - 1 && top + height <= stage.bottom + 1 && left >= stage.left - 1 && left + width <= stage.right + 1 && top + height <= window.innerHeight + 1;
+    })).toBe(true);
+    await page.getByRole("button", { name: "Close fullscreen" }).click();
+    await expect(page.locator(".character-viewer")).not.toHaveClass(/is-fullscreen/);
+  }
+});
+
+test("the armory does not request the Wowhead model viewer", async ({ page }) => {
+  const modelRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("wow.zamimg.com/modelviewer")) modelRequests.push(request.url());
+  });
+  await openArmory(page);
+  await page.waitForTimeout(800);
+  expect(modelRequests).toEqual([]);
+});
+
+test("the character stage supports keyboard pan and zoom", async ({ page }) => {
+  await openArmory(page);
+  const stage = page.getByRole("application", { name: "Smooth Pain, Troll Warlock" });
+  await stage.focus();
+  await page.keyboard.press("+");
+  await expect(page.locator(".character-viewer")).not.toHaveAttribute("data-scale", "1.00");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".character-viewer")).not.toHaveAttribute("data-pan-x", "0");
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  await page.getByRole("button", { name: "Reset view" }).click();
+  await expect(page.locator(".character-viewer")).toHaveAttribute("data-scale", "1.00");
+  await expect(page.locator(".character-viewer")).toHaveAttribute("data-pan-x", "0");
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect(page.locator(".character-viewer")).not.toHaveAttribute("data-scale", "1.00");
+});
+
+test("filtering the priority list closes a tooltip whose row disappeared", async ({ page, isMobile }) => {
+  await openArmory(page);
+  await openUpgrades(page);
+  const search = page.getByLabel("Search priority list");
+  await search.fill("Omokk");
+  const icon = page.getByRole("button", { name: "Skyshroud Leggings" });
+  if (isMobile) await icon.tap();
+  else await icon.focus();
+  await expect(page.getByRole("dialog", { name: "Skyshroud Leggings" })).toBeVisible();
+  await search.fill("zzzz");
+  await expect(page.getByRole("dialog", { name: "Skyshroud Leggings" })).toHaveCount(0);
+  await expect(page.getByText("Not on your list", { exact: true })).toBeVisible();
+});
+
+test("an empty filtered priority list shows that nothing matches", async ({ page }) => {
+  await openArmory(page);
+  await openUpgrades(page);
+  await page.getByLabel("Search priority list").fill("Hand");
+  await page.getByLabel("Slot").selectOption("head");
+  await expect(page.locator(".upgrade")).toHaveCount(0);
+  await expect(page.getByText("Not on your list", { exact: true })).toBeVisible();
 });
