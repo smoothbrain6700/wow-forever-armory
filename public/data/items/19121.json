@@ -34,6 +34,7 @@
   "durabilityMax": null,
   "sellPriceCopper": 8585,
   "description": null,
+  "displayId": 31632,
   "sources": [
     {
       "type": "quest",
@@ -54,8 +55,7 @@
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=19121",
-    "fetchedAt": "2026-12-31T04:21:35.717Z"
+    "fetchedAt": "2026-12-31T05:11:17.384Z"
   },
-  "warnings": [],
-  "displayId": 31632
+  "warnings": []
 }

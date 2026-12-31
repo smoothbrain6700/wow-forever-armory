@@ -34,6 +34,7 @@
   "durabilityMax": 50,
   "sellPriceCopper": 15668,
   "description": null,
+  "displayId": 10177,
   "sources": [
     {
       "type": "boss",
@@ -119,8 +120,7 @@
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=18681",
-    "fetchedAt": "2026-12-31T04:21:40.682Z"
+    "fetchedAt": "2026-12-31T05:11:25.266Z"
   },
-  "warnings": [],
-  "displayId": 10177
+  "warnings": []
 }

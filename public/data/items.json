@@ -32,6 +32,7 @@
     "durabilityMax": null,
     "sellPriceCopper": 16580,
     "description": null,
+    "displayId": 7804,
     "sources": [
       {
         "type": "quest",
@@ -52,10 +53,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=10455",
-      "fetchedAt": "2026-12-31T04:21:38.606Z"
+      "fetchedAt": "2026-12-31T05:11:21.980Z"
     },
-    "warnings": [],
-    "displayId": 7804
+    "warnings": []
   },
   "11624": {
     "id": 11624,
@@ -94,6 +94,7 @@
     "durabilityMax": 50,
     "sellPriceCopper": 9541,
     "description": null,
+    "displayId": 17771,
     "sources": [
       {
         "type": "boss",
@@ -114,10 +115,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=11624",
-      "fetchedAt": "2026-12-31T04:21:35.348Z"
+      "fetchedAt": "2026-12-31T05:11:16.891Z"
     },
-    "warnings": [],
-    "displayId": 17771
+    "warnings": []
   },
   "11822": {
     "id": 11822,
@@ -155,6 +155,7 @@
     "durabilityMax": 40,
     "sellPriceCopper": 14211,
     "description": null,
+    "displayId": 28660,
     "sources": [
       {
         "type": "boss",
@@ -175,10 +176,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=11822",
-      "fetchedAt": "2026-12-31T04:21:43.102Z"
+      "fetchedAt": "2026-12-31T05:11:28.987Z"
     },
-    "warnings": [],
-    "displayId": 28660
+    "warnings": []
   },
   "12545": {
     "id": 12545,
@@ -221,6 +221,7 @@
     "durabilityMax": null,
     "sellPriceCopper": 19896,
     "description": null,
+    "displayId": null,
     "sources": [
       {
         "type": "quest",
@@ -241,10 +242,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=12545",
-      "fetchedAt": "2026-12-31T04:21:37.827Z"
+      "fetchedAt": "2026-12-31T05:11:20.768Z"
     },
-    "warnings": [],
-    "displayId": null
+    "warnings": []
   },
   "12846": {
     "id": 12846,
@@ -274,16 +274,16 @@
     "durabilityMax": null,
     "sellPriceCopper": null,
     "description": "Equipping this badge is an indication of service to the Argent Dawn.",
+    "displayId": null,
     "sources": [],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=12846",
-      "fetchedAt": "2026-12-31T04:21:38.430Z"
+      "fetchedAt": "2026-12-31T05:11:21.673Z"
     },
-    "warnings": [],
-    "displayId": null
+    "warnings": []
   },
   "13170": {
     "id": 13170,
@@ -321,6 +321,7 @@
     "durabilityMax": 65,
     "sellPriceCopper": 19896,
     "description": null,
+    "displayId": 25208,
     "sources": [
       {
         "type": "boss",
@@ -341,10 +342,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13170",
-      "fetchedAt": "2026-12-31T04:21:39.303Z"
+      "fetchedAt": "2026-12-31T05:11:22.996Z"
     },
-    "warnings": [],
-    "displayId": 25208
+    "warnings": []
   },
   "13253": {
     "id": 13253,
@@ -382,6 +382,7 @@
     "durabilityMax": 30,
     "sellPriceCopper": 9948,
     "description": null,
+    "displayId": 17680,
     "sources": [
       {
         "type": "boss",
@@ -402,10 +403,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13253",
-      "fetchedAt": "2026-12-31T04:21:39.561Z"
+      "fetchedAt": "2026-12-31T05:11:23.390Z"
     },
-    "warnings": [],
-    "displayId": 17680
+    "warnings": []
   },
   "13353": {
     "id": 13353,
@@ -448,6 +448,7 @@
     "durabilityMax": null,
     "sellPriceCopper": 30710,
     "description": null,
+    "displayId": 753022,
     "sources": [
       {
         "type": "boss",
@@ -468,10 +469,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13353",
-      "fetchedAt": "2026-12-31T04:21:42.328Z"
+      "fetchedAt": "2026-12-31T05:11:27.883Z"
     },
-    "warnings": [],
-    "displayId": 753022
+    "warnings": []
   },
   "13396": {
     "id": 13396,
@@ -514,6 +514,7 @@
     "durabilityMax": 65,
     "sellPriceCopper": 37306,
     "description": null,
+    "displayId": 24106,
     "sources": [
       {
         "type": "rare",
@@ -534,10 +535,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13396",
-      "fetchedAt": "2026-12-31T04:21:42.069Z"
+      "fetchedAt": "2026-12-31T05:11:27.433Z"
     },
-    "warnings": [],
-    "displayId": 24106
+    "warnings": []
   },
   "13937": {
     "id": 13937,
@@ -585,6 +585,7 @@
     "durabilityMax": 120,
     "sellPriceCopper": 91401,
     "description": null,
+    "displayId": 23539,
     "sources": [
       {
         "type": "boss",
@@ -605,10 +606,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13937",
-      "fetchedAt": "2026-12-31T04:21:39.821Z"
+      "fetchedAt": "2026-12-31T05:11:23.776Z"
     },
-    "warnings": [],
-    "displayId": 23539
+    "warnings": []
   },
   "13938": {
     "id": 13938,
@@ -651,6 +651,7 @@
     "durabilityMax": 65,
     "sellPriceCopper": 41130,
     "description": null,
+    "displayId": 24743,
     "sources": [
       {
         "type": "boss",
@@ -671,10 +672,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13938",
-      "fetchedAt": "2026-12-31T04:21:40.078Z"
+      "fetchedAt": "2026-12-31T05:11:24.199Z"
     },
-    "warnings": [],
-    "displayId": 24743
+    "warnings": []
   },
   "16703": {
     "id": 16703,
@@ -713,16 +713,16 @@
     "durabilityMax": 30,
     "sellPriceCopper": 8512,
     "description": null,
+    "displayId": 29795,
     "sources": [],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16703",
-      "fetchedAt": "2026-12-31T04:21:36.515Z"
+      "fetchedAt": "2026-12-31T05:11:18.564Z"
     },
-    "warnings": [],
-    "displayId": 29795
+    "warnings": []
   },
   "16704": {
     "id": 16704,
@@ -761,6 +761,7 @@
     "durabilityMax": 40,
     "sellPriceCopper": 14211,
     "description": null,
+    "displayId": 29799,
     "sources": [
       {
         "type": "boss",
@@ -781,10 +782,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16704",
-      "fetchedAt": "2026-12-31T04:21:37.569Z"
+      "fetchedAt": "2026-12-31T05:11:20.320Z"
     },
-    "warnings": [],
-    "displayId": 29799
+    "warnings": []
   },
   "16705": {
     "id": 16705,
@@ -823,6 +823,7 @@
     "durabilityMax": 30,
     "sellPriceCopper": 9474,
     "description": null,
+    "displayId": 29800,
     "sources": [
       {
         "type": "boss",
@@ -843,10 +844,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16705",
-      "fetchedAt": "2026-12-31T04:21:36.780Z"
+      "fetchedAt": "2026-12-31T05:11:18.995Z"
     },
-    "warnings": [],
-    "displayId": 29800
+    "warnings": []
   },
   "18346": {
     "id": 18346,
@@ -888,6 +888,7 @@
     "durabilityMax": 65,
     "sellPriceCopper": 19896,
     "description": null,
+    "displayId": 2185,
     "sources": [
       {
         "type": "rare",
@@ -908,10 +909,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18346",
-      "fetchedAt": "2026-12-31T04:21:41.811Z"
+      "fetchedAt": "2026-12-31T05:11:27.027Z"
     },
-    "warnings": [],
-    "displayId": 2185
+    "warnings": []
   },
   "18372": {
     "id": 18372,
@@ -954,6 +954,7 @@
     "durabilityMax": 65,
     "sellPriceCopper": 54840,
     "description": null,
+    "displayId": 16130,
     "sources": [
       {
         "type": "boss",
@@ -974,10 +975,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18372",
-      "fetchedAt": "2026-12-31T04:21:41.207Z"
+      "fetchedAt": "2026-12-31T05:11:26.075Z"
     },
-    "warnings": [],
-    "displayId": 16130
+    "warnings": []
   },
   "18385": {
     "id": 18385,
@@ -1017,6 +1017,7 @@
     "durabilityMax": 80,
     "sellPriceCopper": 21936,
     "description": null,
+    "displayId": 4368,
     "sources": [
       {
         "type": "boss",
@@ -1037,10 +1038,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18385",
-      "fetchedAt": "2026-12-31T04:21:41.463Z"
+      "fetchedAt": "2026-12-31T05:11:26.520Z"
     },
-    "warnings": [],
-    "displayId": 4368
+    "warnings": []
   },
   "18467": {
     "id": 18467,
@@ -1081,6 +1081,7 @@
     "durabilityMax": null,
     "sellPriceCopper": null,
     "description": "Blessed by the Shen'dralar Ancients.",
+    "displayId": null,
     "sources": [
       {
         "type": "quest",
@@ -1101,10 +1102,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18467",
-      "fetchedAt": "2026-12-31T04:21:40.859Z"
+      "fetchedAt": "2026-12-31T05:11:25.601Z"
     },
-    "warnings": [],
-    "displayId": null
+    "warnings": []
   },
   "18497": {
     "id": 18497,
@@ -1143,6 +1143,7 @@
     "durabilityMax": 30,
     "sellPriceCopper": 9948,
     "description": null,
+    "displayId": 29156,
     "sources": [
       {
         "type": "boss",
@@ -1176,10 +1177,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18497",
-      "fetchedAt": "2026-12-31T04:21:41.634Z"
+      "fetchedAt": "2026-12-31T05:11:26.827Z"
     },
-    "warnings": [],
-    "displayId": 29156
+    "warnings": []
   },
   "18681": {
     "id": 18681,
@@ -1217,6 +1217,7 @@
     "durabilityMax": 50,
     "sellPriceCopper": 15668,
     "description": null,
+    "displayId": 10177,
     "sources": [
       {
         "type": "boss",
@@ -1302,10 +1303,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18681",
-      "fetchedAt": "2026-12-31T04:21:40.682Z"
+      "fetchedAt": "2026-12-31T05:11:25.266Z"
     },
-    "warnings": [],
-    "displayId": 10177
+    "warnings": []
   },
   "18691": {
     "id": 18691,
@@ -1343,6 +1343,7 @@
     "durabilityMax": null,
     "sellPriceCopper": 20891,
     "description": null,
+    "displayId": null,
     "sources": [
       {
         "type": "boss",
@@ -1363,10 +1364,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18691",
-      "fetchedAt": "2026-12-31T04:21:40.251Z"
+      "fetchedAt": "2026-12-31T05:11:24.507Z"
     },
-    "warnings": [],
-    "displayId": null
+    "warnings": []
   },
   "18727": {
     "id": 18727,
@@ -1405,6 +1405,7 @@
     "durabilityMax": 50,
     "sellPriceCopper": 14211,
     "description": null,
+    "displayId": 31177,
     "sources": [
       {
         "type": "boss",
@@ -1425,10 +1426,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18727",
-      "fetchedAt": "2026-12-31T04:21:34.705Z"
+      "fetchedAt": "2026-12-31T05:11:16.059Z"
     },
-    "warnings": [],
-    "displayId": 31177
+    "warnings": []
   },
   "18730": {
     "id": 18730,
@@ -1467,6 +1467,7 @@
     "durabilityMax": 30,
     "sellPriceCopper": 9948,
     "description": null,
+    "displayId": 10376,
     "sources": [
       {
         "type": "boss",
@@ -1487,10 +1488,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18730",
-      "fetchedAt": "2026-12-31T04:21:42.933Z"
+      "fetchedAt": "2026-12-31T05:11:28.800Z"
     },
-    "warnings": [],
-    "displayId": 10376
+    "warnings": []
   },
   "18740": {
     "id": 18740,
@@ -1529,6 +1529,7 @@
     "durabilityMax": 30,
     "sellPriceCopper": 10445,
     "description": null,
+    "displayId": 5716,
     "sources": [
       {
         "type": "boss",
@@ -1549,10 +1550,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18740",
-      "fetchedAt": "2026-12-31T04:21:37.130Z"
+      "fetchedAt": "2026-12-31T05:11:19.519Z"
     },
-    "warnings": [],
-    "displayId": 5716
+    "warnings": []
   },
   "19121": {
     "id": 19121,
@@ -1590,6 +1590,7 @@
     "durabilityMax": null,
     "sellPriceCopper": 8585,
     "description": null,
+    "displayId": 31632,
     "sources": [
       {
         "type": "quest",
@@ -1610,10 +1611,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=19121",
-      "fetchedAt": "2026-12-31T04:21:35.717Z"
+      "fetchedAt": "2026-12-31T05:11:17.384Z"
     },
-    "warnings": [],
-    "displayId": 31632
+    "warnings": []
   },
   "20530": {
     "id": 20530,
@@ -1656,6 +1656,7 @@
     "durabilityMax": 80,
     "sellPriceCopper": 12722,
     "description": null,
+    "displayId": 32948,
     "sources": [
       {
         "type": "quest",
@@ -1676,10 +1677,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=20530",
-      "fetchedAt": "2026-12-31T04:21:36.168Z"
+      "fetchedAt": "2026-12-31T05:11:17.954Z"
     },
-    "warnings": [],
-    "displayId": 32948
+    "warnings": []
   },
   "20536": {
     "id": 20536,
@@ -1728,6 +1728,7 @@
     "durabilityMax": 100,
     "sellPriceCopper": 39757,
     "description": null,
+    "displayId": 33087,
     "sources": [
       {
         "type": "quest",
@@ -1748,10 +1749,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=20536",
-      "fetchedAt": "2026-12-31T04:21:38.953Z"
+      "fetchedAt": "2026-12-31T05:11:22.321Z"
     },
-    "warnings": [],
-    "displayId": 33087
+    "warnings": []
   },
   "22256": {
     "id": 22256,
@@ -1790,6 +1790,7 @@
     "durabilityMax": 30,
     "sellPriceCopper": 8512,
     "description": null,
+    "displayId": 25045,
     "sources": [
       {
         "type": "object",
@@ -1810,10 +1811,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=22256",
-      "fetchedAt": "2026-12-31T04:21:43.359Z"
+      "fetchedAt": "2026-12-31T05:11:29.403Z"
     },
-    "warnings": [],
-    "displayId": 25045
+    "warnings": []
   },
   "22408": {
     "id": 22408,
@@ -1856,6 +1856,7 @@
     "durabilityMax": 65,
     "sellPriceCopper": 43186,
     "description": null,
+    "displayId": 34899,
     "sources": [
       {
         "type": "boss",
@@ -1876,10 +1877,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=22408",
-      "fetchedAt": "2026-12-31T04:21:42.674Z"
+      "fetchedAt": "2026-12-31T05:11:28.383Z"
     },
-    "warnings": [],
-    "displayId": 34899
+    "warnings": []
   },
   "275043": {
     "id": 275043,
@@ -1918,6 +1918,7 @@
     "durabilityMax": null,
     "sellPriceCopper": 7886,
     "description": null,
+    "displayId": null,
     "sources": [
       {
         "type": "quest",
@@ -1938,10 +1939,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=275043",
-      "fetchedAt": "2026-12-31T04:21:38.085Z"
+      "fetchedAt": "2026-12-31T05:11:21.179Z"
     },
-    "warnings": [],
-    "displayId": null
+    "warnings": []
   },
   "276073": {
     "id": 276073,
@@ -1980,6 +1980,7 @@
     "durabilityMax": null,
     "sellPriceCopper": 20645,
     "description": null,
+    "displayId": null,
     "sources": [
       {
         "type": "boss",
@@ -2000,10 +2001,9 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=276073",
-      "fetchedAt": "2026-12-31T04:21:40.510Z"
+      "fetchedAt": "2026-12-31T05:11:24.929Z"
     },
-    "warnings": [],
-    "displayId": null
+    "warnings": []
   },
   "279833": {
     "id": 279833,
@@ -2046,16 +2046,16 @@
     "durabilityMax": null,
     "sellPriceCopper": 14869,
     "description": null,
+    "displayId": null,
     "sources": [],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=279833",
-      "fetchedAt": "2026-12-31T04:21:35.168Z"
+      "fetchedAt": "2026-12-31T05:11:16.570Z"
     },
-    "warnings": [],
-    "displayId": null
+    "warnings": []
   },
   "287036": {
     "id": 287036,
@@ -2098,16 +2098,16 @@
     "durabilityMax": 65,
     "sellPriceCopper": 34634,
     "description": null,
+    "displayId": 740059,
     "sources": [],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=287036",
-      "fetchedAt": "2026-12-31T04:21:39.123Z"
+      "fetchedAt": "2026-12-31T05:11:22.650Z"
     },
-    "warnings": [],
-    "displayId": 740059
+    "warnings": []
   },
   "10177-b12745": {
     "id": 10177,
@@ -2145,15 +2145,15 @@
     "durabilityMax": 55,
     "sellPriceCopper": 12833,
     "description": null,
+    "displayId": 7592,
     "sources": [],
     "extraLines": [],
     "randomEnchantment": false,
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=10177",
-      "fetchedAt": "2026-12-31T04:21:37.389Z"
+      "fetchedAt": "2026-12-31T05:11:20.016Z"
     },
-    "warnings": [],
-    "displayId": 7592
+    "warnings": []
   }
 }

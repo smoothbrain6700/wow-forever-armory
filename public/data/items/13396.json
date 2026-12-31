@@ -39,6 +39,7 @@
   "durabilityMax": 65,
   "sellPriceCopper": 37306,
   "description": null,
+  "displayId": 24106,
   "sources": [
     {
       "type": "rare",
@@ -59,8 +60,7 @@
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=13396",
-    "fetchedAt": "2026-12-31T04:21:42.069Z"
+    "fetchedAt": "2026-12-31T05:11:27.433Z"
   },
-  "warnings": [],
-  "displayId": 24106
+  "warnings": []
 }

@@ -39,14 +39,14 @@
   "durabilityMax": null,
   "sellPriceCopper": 14869,
   "description": null,
+  "displayId": null,
   "sources": [],
   "extraLines": [],
   "randomEnchantment": false,
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=279833",
-    "fetchedAt": "2026-12-31T04:21:35.168Z"
+    "fetchedAt": "2026-12-31T05:11:16.570Z"
   },
-  "warnings": [],
-  "displayId": null
+  "warnings": []
 }
