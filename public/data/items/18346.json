@@ -43,7 +43,7 @@
     {
       "type": "rare",
       "name": "Tsu'zee",
-      "dropChance": 36.1,
+      "dropChance": 35.06,
       "url": "https://www.wowhead.com/forever/npc=11467",
       "npcId": 11467,
       "questId": null,
@@ -59,7 +59,7 @@
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=18346",
-    "fetchedAt": "2027-01-01T12:05:51.819Z"
+    "fetchedAt": "2027-01-01T21:56:42.677Z"
   },
   "warnings": []
 }

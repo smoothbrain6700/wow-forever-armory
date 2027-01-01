@@ -53,7 +53,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=10455",
-      "fetchedAt": "2027-01-01T12:05:47.921Z"
+      "fetchedAt": "2027-01-01T21:56:37.689Z"
     },
     "warnings": []
   },
@@ -115,7 +115,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=11624",
-      "fetchedAt": "2027-01-01T12:05:43.963Z"
+      "fetchedAt": "2027-01-01T21:56:32.883Z"
     },
     "warnings": []
   },
@@ -176,7 +176,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=11822",
-      "fetchedAt": "2027-01-01T12:05:53.381Z"
+      "fetchedAt": "2027-01-01T21:56:44.767Z"
     },
     "warnings": []
   },
@@ -242,7 +242,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=12545",
-      "fetchedAt": "2027-01-01T12:05:46.969Z"
+      "fetchedAt": "2027-01-01T21:56:36.487Z"
     },
     "warnings": []
   },
@@ -281,7 +281,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=12846",
-      "fetchedAt": "2027-01-01T12:05:47.712Z"
+      "fetchedAt": "2027-01-01T21:56:37.396Z"
     },
     "warnings": []
   },
@@ -342,7 +342,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13170",
-      "fetchedAt": "2027-01-01T12:05:48.734Z"
+      "fetchedAt": "2027-01-01T21:56:38.670Z"
     },
     "warnings": []
   },
@@ -403,7 +403,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13253",
-      "fetchedAt": "2027-01-01T12:05:49.038Z"
+      "fetchedAt": "2027-01-01T21:56:39.067Z"
     },
     "warnings": []
   },
@@ -469,7 +469,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13353",
-      "fetchedAt": "2027-01-01T12:05:52.456Z"
+      "fetchedAt": "2027-01-01T21:56:43.479Z"
     },
     "warnings": []
   },
@@ -535,7 +535,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13396",
-      "fetchedAt": "2027-01-01T12:05:52.150Z"
+      "fetchedAt": "2027-01-01T21:56:43.071Z"
     },
     "warnings": []
   },
@@ -606,7 +606,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13937",
-      "fetchedAt": "2027-01-01T12:05:49.344Z"
+      "fetchedAt": "2027-01-01T21:56:39.451Z"
     },
     "warnings": []
   },
@@ -672,7 +672,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13938",
-      "fetchedAt": "2027-01-01T12:05:49.642Z"
+      "fetchedAt": "2027-01-01T21:56:39.911Z"
     },
     "warnings": []
   },
@@ -720,7 +720,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16703",
-      "fetchedAt": "2027-01-01T12:05:45.270Z"
+      "fetchedAt": "2027-01-01T21:56:34.306Z"
     },
     "warnings": []
   },
@@ -782,7 +782,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16704",
-      "fetchedAt": "2027-01-01T12:05:46.611Z"
+      "fetchedAt": "2027-01-01T21:56:36.053Z"
     },
     "warnings": []
   },
@@ -844,7 +844,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16705",
-      "fetchedAt": "2027-01-01T12:05:45.579Z"
+      "fetchedAt": "2027-01-01T21:56:34.730Z"
     },
     "warnings": []
   },
@@ -893,7 +893,7 @@
       {
         "type": "rare",
         "name": "Tsu'zee",
-        "dropChance": 36.1,
+        "dropChance": 35.06,
         "url": "https://www.wowhead.com/forever/npc=11467",
         "npcId": 11467,
         "questId": null,
@@ -909,7 +909,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18346",
-      "fetchedAt": "2027-01-01T12:05:51.819Z"
+      "fetchedAt": "2027-01-01T21:56:42.677Z"
     },
     "warnings": []
   },
@@ -975,7 +975,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18372",
-      "fetchedAt": "2027-01-01T12:05:51.023Z"
+      "fetchedAt": "2027-01-01T21:56:41.619Z"
     },
     "warnings": []
   },
@@ -1038,7 +1038,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18385",
-      "fetchedAt": "2027-01-01T12:05:51.329Z"
+      "fetchedAt": "2027-01-01T21:56:42.002Z"
     },
     "warnings": []
   },
@@ -1102,7 +1102,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18467",
-      "fetchedAt": "2027-01-01T12:05:50.612Z"
+      "fetchedAt": "2027-01-01T21:56:41.100Z"
     },
     "warnings": []
   },
@@ -1177,7 +1177,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18497",
-      "fetchedAt": "2027-01-01T12:05:51.628Z"
+      "fetchedAt": "2027-01-01T21:56:42.330Z"
     },
     "warnings": []
   },
@@ -1303,7 +1303,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18681",
-      "fetchedAt": "2027-01-01T12:05:50.410Z"
+      "fetchedAt": "2027-01-01T21:56:40.783Z"
     },
     "warnings": []
   },
@@ -1364,7 +1364,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18691",
-      "fetchedAt": "2027-01-01T12:05:49.838Z"
+      "fetchedAt": "2027-01-01T21:56:40.208Z"
     },
     "warnings": []
   },
@@ -1426,7 +1426,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18727",
-      "fetchedAt": "2027-01-01T12:05:43.292Z"
+      "fetchedAt": "2027-01-01T21:56:32.025Z"
     },
     "warnings": []
   },
@@ -1488,7 +1488,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18730",
-      "fetchedAt": "2027-01-01T12:05:53.165Z"
+      "fetchedAt": "2027-01-01T21:56:44.472Z"
     },
     "warnings": []
   },
@@ -1534,7 +1534,7 @@
       {
         "type": "boss",
         "name": "Nerub'enkan",
-        "dropChance": 17.24,
+        "dropChance": 17.12,
         "url": "https://www.wowhead.com/forever/npc=10437",
         "npcId": 10437,
         "questId": null,
@@ -1550,7 +1550,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18740",
-      "fetchedAt": "2027-01-01T12:05:45.980Z"
+      "fetchedAt": "2027-01-01T21:56:35.244Z"
     },
     "warnings": []
   },
@@ -1611,7 +1611,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=19121",
-      "fetchedAt": "2027-01-01T12:05:44.393Z"
+      "fetchedAt": "2027-01-01T21:56:33.380Z"
     },
     "warnings": []
   },
@@ -1677,7 +1677,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=20530",
-      "fetchedAt": "2027-01-01T12:05:44.808Z"
+      "fetchedAt": "2027-01-01T21:56:33.750Z"
     },
     "warnings": []
   },
@@ -1749,7 +1749,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=20536",
-      "fetchedAt": "2027-01-01T12:05:48.322Z"
+      "fetchedAt": "2027-01-01T21:56:38.043Z"
     },
     "warnings": []
   },
@@ -1811,7 +1811,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=22256",
-      "fetchedAt": "2027-01-01T12:05:53.710Z"
+      "fetchedAt": "2027-01-01T21:56:45.163Z"
     },
     "warnings": []
   },
@@ -1877,7 +1877,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=22408",
-      "fetchedAt": "2027-01-01T12:05:52.858Z"
+      "fetchedAt": "2027-01-01T21:56:43.959Z"
     },
     "warnings": []
   },
@@ -1939,7 +1939,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=275043",
-      "fetchedAt": "2027-01-01T12:05:47.272Z"
+      "fetchedAt": "2027-01-01T21:56:36.895Z"
     },
     "warnings": []
   },
@@ -2001,7 +2001,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=276073",
-      "fetchedAt": "2027-01-01T12:05:50.190Z"
+      "fetchedAt": "2027-01-01T21:56:40.482Z"
     },
     "warnings": []
   },
@@ -2053,7 +2053,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=279833",
-      "fetchedAt": "2027-01-01T12:05:43.770Z"
+      "fetchedAt": "2027-01-01T21:56:32.539Z"
     },
     "warnings": []
   },
@@ -2105,7 +2105,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=287036",
-      "fetchedAt": "2027-01-01T12:05:48.508Z"
+      "fetchedAt": "2027-01-01T21:56:38.358Z"
     },
     "warnings": []
   },
@@ -2152,7 +2152,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=10177",
-      "fetchedAt": "2027-01-01T12:05:46.330Z"
+      "fetchedAt": "2027-01-01T21:56:35.740Z"
     },
     "warnings": []
   }
