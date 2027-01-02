@@ -39,7 +39,7 @@
     {
       "type": "boss",
       "name": "Golem Lord Argelmach",
-      "dropChance": 20.71,
+      "dropChance": 20.61,
       "url": "https://www.wowhead.com/forever/npc=8983",
       "npcId": 8983,
       "questId": null,
@@ -55,7 +55,7 @@
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=11822",
-    "fetchedAt": "2027-01-02T04:38:07.085Z"
+    "fetchedAt": "2027-01-02T15:00:30.217Z"
   },
   "warnings": []
 }

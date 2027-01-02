@@ -41,7 +41,7 @@
     {
       "type": "boss",
       "name": "Immol'thar",
-      "dropChance": 17.3,
+      "dropChance": 17.29,
       "url": "https://www.wowhead.com/forever/npc=11496",
       "npcId": 11496,
       "questId": null,
@@ -57,7 +57,7 @@
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=18385",
-    "fetchedAt": "2027-01-02T04:38:05.264Z"
+    "fetchedAt": "2027-01-02T15:00:28.333Z"
   },
   "warnings": []
 }

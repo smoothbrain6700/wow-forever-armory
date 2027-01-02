@@ -40,7 +40,7 @@
     {
       "type": "boss",
       "name": "High Interrogator Gerstahn",
-      "dropChance": 23.18,
+      "dropChance": 23.23,
       "url": "https://www.wowhead.com/forever/npc=9018",
       "npcId": 9018,
       "questId": null,
@@ -56,7 +56,7 @@
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=11624",
-    "fetchedAt": "2027-01-02T04:37:58.455Z"
+    "fetchedAt": "2027-01-02T15:00:21.342Z"
   },
   "warnings": []
 }

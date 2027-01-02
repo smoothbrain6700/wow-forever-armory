@@ -53,7 +53,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=10455",
-      "fetchedAt": "2027-01-02T04:38:02.134Z"
+      "fetchedAt": "2027-01-02T15:00:25.269Z"
     },
     "warnings": []
   },
@@ -99,7 +99,7 @@
       {
         "type": "boss",
         "name": "High Interrogator Gerstahn",
-        "dropChance": 23.18,
+        "dropChance": 23.23,
         "url": "https://www.wowhead.com/forever/npc=9018",
         "npcId": 9018,
         "questId": null,
@@ -115,7 +115,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=11624",
-      "fetchedAt": "2027-01-02T04:37:58.455Z"
+      "fetchedAt": "2027-01-02T15:00:21.342Z"
     },
     "warnings": []
   },
@@ -160,7 +160,7 @@
       {
         "type": "boss",
         "name": "Golem Lord Argelmach",
-        "dropChance": 20.71,
+        "dropChance": 20.61,
         "url": "https://www.wowhead.com/forever/npc=8983",
         "npcId": 8983,
         "questId": null,
@@ -176,7 +176,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=11822",
-      "fetchedAt": "2027-01-02T04:38:07.085Z"
+      "fetchedAt": "2027-01-02T15:00:30.217Z"
     },
     "warnings": []
   },
@@ -242,7 +242,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=12545",
-      "fetchedAt": "2027-01-02T04:38:01.127Z"
+      "fetchedAt": "2027-01-02T15:00:23.967Z"
     },
     "warnings": []
   },
@@ -287,7 +287,7 @@
       {
         "type": "boss",
         "name": "Highlord Omokk",
-        "dropChance": 14,
+        "dropChance": 13.85,
         "url": "https://www.wowhead.com/forever/npc=9196",
         "npcId": 9196,
         "questId": null,
@@ -303,7 +303,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13170",
-      "fetchedAt": "2027-01-02T04:38:02.913Z"
+      "fetchedAt": "2027-01-02T15:00:26.015Z"
     },
     "warnings": []
   },
@@ -348,7 +348,7 @@
       {
         "type": "boss",
         "name": "Quartermaster Zigris",
-        "dropChance": 10.06,
+        "dropChance": 9.99,
         "url": "https://www.wowhead.com/forever/npc=9736",
         "npcId": 9736,
         "questId": null,
@@ -364,7 +364,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13253",
-      "fetchedAt": "2027-01-02T04:38:03.191Z"
+      "fetchedAt": "2027-01-02T15:00:26.291Z"
     },
     "warnings": []
   },
@@ -430,7 +430,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13353",
-      "fetchedAt": "2027-01-02T04:38:06.236Z"
+      "fetchedAt": "2027-01-02T15:00:29.387Z"
     },
     "warnings": []
   },
@@ -480,7 +480,7 @@
       {
         "type": "rare",
         "name": "Skul",
-        "dropChance": 27.71,
+        "dropChance": 28.3,
         "url": "https://www.wowhead.com/forever/npc=10393",
         "npcId": 10393,
         "questId": null,
@@ -496,7 +496,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13396",
-      "fetchedAt": "2027-01-02T04:38:05.955Z"
+      "fetchedAt": "2027-01-02T15:00:29.109Z"
     },
     "warnings": []
   },
@@ -551,7 +551,7 @@
       {
         "type": "boss",
         "name": "Darkmaster Gandling",
-        "dropChance": 1.85,
+        "dropChance": 1.88,
         "url": "https://www.wowhead.com/forever/npc=1853",
         "npcId": 1853,
         "questId": null,
@@ -567,7 +567,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13937",
-      "fetchedAt": "2027-01-02T04:38:03.473Z"
+      "fetchedAt": "2027-01-02T15:00:26.569Z"
     },
     "warnings": []
   },
@@ -617,7 +617,7 @@
       {
         "type": "boss",
         "name": "Darkmaster Gandling",
-        "dropChance": 12.41,
+        "dropChance": 12.03,
         "url": "https://www.wowhead.com/forever/npc=1853",
         "npcId": 1853,
         "questId": null,
@@ -633,7 +633,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13938",
-      "fetchedAt": "2027-01-02T04:38:03.757Z"
+      "fetchedAt": "2027-01-02T15:00:26.849Z"
     },
     "warnings": []
   },
@@ -691,7 +691,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=15867",
-      "fetchedAt": "2027-01-02T04:38:01.790Z"
+      "fetchedAt": "2027-01-02T15:00:24.910Z"
     },
     "warnings": []
   },
@@ -739,7 +739,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16703",
-      "fetchedAt": "2027-01-02T04:37:59.692Z"
+      "fetchedAt": "2027-01-02T15:00:22.490Z"
     },
     "warnings": []
   },
@@ -785,7 +785,7 @@
       {
         "type": "boss",
         "name": "Baroness Anastari",
-        "dropChance": 15.75,
+        "dropChance": 15.74,
         "url": "https://www.wowhead.com/forever/npc=10436",
         "npcId": 10436,
         "questId": null,
@@ -801,7 +801,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16704",
-      "fetchedAt": "2027-01-02T04:38:00.845Z"
+      "fetchedAt": "2027-01-02T15:00:23.650Z"
     },
     "warnings": []
   },
@@ -847,7 +847,7 @@
       {
         "type": "boss",
         "name": "Lorekeeper Polkelt",
-        "dropChance": 18.47,
+        "dropChance": 18.65,
         "url": "https://www.wowhead.com/forever/npc=10901",
         "npcId": 10901,
         "questId": null,
@@ -863,7 +863,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16705",
-      "fetchedAt": "2027-01-02T04:37:59.982Z"
+      "fetchedAt": "2027-01-02T15:00:22.779Z"
     },
     "warnings": []
   },
@@ -928,7 +928,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18346",
-      "fetchedAt": "2027-01-02T04:38:05.668Z"
+      "fetchedAt": "2027-01-02T15:00:28.817Z"
     },
     "warnings": []
   },
@@ -978,7 +978,7 @@
       {
         "type": "boss",
         "name": "Immol'thar",
-        "dropChance": 17.4,
+        "dropChance": 17.44,
         "url": "https://www.wowhead.com/forever/npc=11496",
         "npcId": 11496,
         "questId": null,
@@ -994,7 +994,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18372",
-      "fetchedAt": "2027-01-02T04:38:04.981Z"
+      "fetchedAt": "2027-01-02T15:00:28.056Z"
     },
     "warnings": []
   },
@@ -1041,7 +1041,7 @@
       {
         "type": "boss",
         "name": "Immol'thar",
-        "dropChance": 17.3,
+        "dropChance": 17.29,
         "url": "https://www.wowhead.com/forever/npc=11496",
         "npcId": 11496,
         "questId": null,
@@ -1057,7 +1057,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18385",
-      "fetchedAt": "2027-01-02T04:38:05.264Z"
+      "fetchedAt": "2027-01-02T15:00:28.333Z"
     },
     "warnings": []
   },
@@ -1121,7 +1121,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18467",
-      "fetchedAt": "2027-01-02T04:38:04.608Z"
+      "fetchedAt": "2027-01-02T15:00:27.688Z"
     },
     "warnings": []
   },
@@ -1196,7 +1196,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18497",
-      "fetchedAt": "2027-01-02T04:38:05.450Z"
+      "fetchedAt": "2027-01-02T15:00:28.621Z"
     },
     "warnings": []
   },
@@ -1322,7 +1322,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18681",
-      "fetchedAt": "2027-01-02T04:38:04.407Z"
+      "fetchedAt": "2027-01-02T15:00:27.491Z"
     },
     "warnings": []
   },
@@ -1367,7 +1367,7 @@
       {
         "type": "boss",
         "name": "Vectus",
-        "dropChance": 3.5,
+        "dropChance": 3.38,
         "url": "https://www.wowhead.com/forever/npc=10432",
         "npcId": 10432,
         "questId": null,
@@ -1383,7 +1383,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18691",
-      "fetchedAt": "2027-01-02T04:38:03.941Z"
+      "fetchedAt": "2027-01-02T15:00:27.031Z"
     },
     "warnings": []
   },
@@ -1429,7 +1429,7 @@
       {
         "type": "boss",
         "name": "Magistrate Barthilas",
-        "dropChance": 14.54,
+        "dropChance": 14.46,
         "url": "https://www.wowhead.com/forever/npc=10435",
         "npcId": 10435,
         "questId": null,
@@ -1445,7 +1445,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18727",
-      "fetchedAt": "2027-01-02T04:37:57.814Z"
+      "fetchedAt": "2027-01-02T15:00:20.704Z"
     },
     "warnings": []
   },
@@ -1507,7 +1507,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18730",
-      "fetchedAt": "2027-01-02T04:38:06.900Z"
+      "fetchedAt": "2027-01-02T15:00:30.032Z"
     },
     "warnings": []
   },
@@ -1569,7 +1569,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18740",
-      "fetchedAt": "2027-01-02T04:38:00.358Z"
+      "fetchedAt": "2027-01-02T15:00:23.146Z"
     },
     "warnings": []
   },
@@ -1630,7 +1630,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=19121",
-      "fetchedAt": "2027-01-02T04:37:58.839Z"
+      "fetchedAt": "2027-01-02T15:00:21.711Z"
     },
     "warnings": []
   },
@@ -1696,7 +1696,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=20530",
-      "fetchedAt": "2027-01-02T04:37:59.217Z"
+      "fetchedAt": "2027-01-02T15:00:22.081Z"
     },
     "warnings": []
   },
@@ -1768,7 +1768,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=20536",
-      "fetchedAt": "2027-01-02T04:38:02.502Z"
+      "fetchedAt": "2027-01-02T15:00:25.636Z"
     },
     "warnings": []
   },
@@ -1830,7 +1830,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=22256",
-      "fetchedAt": "2027-01-02T04:38:07.366Z"
+      "fetchedAt": "2027-01-02T15:00:30.492Z"
     },
     "warnings": []
   },
@@ -1880,7 +1880,7 @@
       {
         "type": "boss",
         "name": "Baron Rivendare",
-        "dropChance": 16.78,
+        "dropChance": 16.72,
         "url": "https://www.wowhead.com/forever/npc=10440",
         "npcId": 10440,
         "questId": null,
@@ -1896,7 +1896,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=22408",
-      "fetchedAt": "2027-01-02T04:38:06.611Z"
+      "fetchedAt": "2027-01-02T15:00:29.755Z"
     },
     "warnings": []
   },
@@ -1958,7 +1958,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=275043",
-      "fetchedAt": "2027-01-02T04:38:01.408Z"
+      "fetchedAt": "2027-01-02T15:00:24.419Z"
     },
     "warnings": []
   },
@@ -2020,7 +2020,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=276073",
-      "fetchedAt": "2027-01-02T04:38:04.221Z"
+      "fetchedAt": "2027-01-02T15:00:27.311Z"
     },
     "warnings": []
   },
@@ -2072,7 +2072,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=279833",
-      "fetchedAt": "2027-01-02T04:37:58.253Z"
+      "fetchedAt": "2027-01-02T15:00:21.142Z"
     },
     "warnings": []
   },
@@ -2124,7 +2124,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=287036",
-      "fetchedAt": "2027-01-02T04:38:02.715Z"
+      "fetchedAt": "2027-01-02T15:00:25.818Z"
     },
     "warnings": []
   },
@@ -2171,7 +2171,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=10177",
-      "fetchedAt": "2027-01-02T04:38:00.646Z"
+      "fetchedAt": "2027-01-02T15:00:23.454Z"
     },
     "warnings": []
   }

@@ -39,7 +39,7 @@
     {
       "type": "boss",
       "name": "Highlord Omokk",
-      "dropChance": 14,
+      "dropChance": 13.85,
       "url": "https://www.wowhead.com/forever/npc=9196",
       "npcId": 9196,
       "questId": null,
@@ -55,7 +55,7 @@
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=13170",
-    "fetchedAt": "2027-01-02T04:38:02.913Z"
+    "fetchedAt": "2027-01-02T15:00:26.015Z"
   },
   "warnings": []
 }

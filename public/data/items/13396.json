@@ -44,7 +44,7 @@
     {
       "type": "rare",
       "name": "Skul",
-      "dropChance": 27.71,
+      "dropChance": 28.3,
       "url": "https://www.wowhead.com/forever/npc=10393",
       "npcId": 10393,
       "questId": null,
@@ -60,7 +60,7 @@
   "provenance": {
     "provider": "wowhead",
     "url": "https://www.wowhead.com/forever/item=13396",
-    "fetchedAt": "2027-01-02T04:38:05.955Z"
+    "fetchedAt": "2027-01-02T15:00:29.109Z"
   },
   "warnings": []
 }
