@@ -53,7 +53,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 47,
+          "current": 48,
           "max": 50
         },
         "instanceOverrides": null
@@ -72,7 +72,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 45,
+          "current": 49,
           "max": 50
         },
         "instanceOverrides": null
@@ -99,7 +99,7 @@
           }
         ],
         "durability": {
-          "current": 77,
+          "current": 79,
           "max": 80
         },
         "instanceOverrides": null
@@ -123,7 +123,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 29,
+          "current": 30,
           "max": 30
         },
         "instanceOverrides": null
@@ -134,7 +134,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 28,
+          "current": 30,
           "max": 30
         },
         "instanceOverrides": null
@@ -153,7 +153,7 @@
         },
         "enchantments": [],
         "durability": {
-          "current": 52,
+          "current": 55,
           "max": 55
         },
         "instanceOverrides": null
@@ -164,7 +164,7 @@
         "variant": null,
         "enchantments": [],
         "durability": {
-          "current": 37,
+          "current": 38,
           "max": 40
         },
         "instanceOverrides": null
@@ -186,12 +186,19 @@
         "instanceOverrides": null
       },
       "trinket1": {
-        "itemId": 12846,
-        "displayName": "Argent Dawn Commission",
+        "itemId": 15867,
+        "displayName": "Prismcharm",
         "variant": null,
         "enchantments": [],
         "durability": null,
-        "instanceOverrides": null
+        "instanceOverrides": {
+          "effects": [
+            {
+              "kind": "use",
+              "text": "Use: Increases all resistances by 27 for 30 sec. (5 Min Cooldown)"
+            }
+          ]
+        }
       },
       "trinket2": {
         "itemId": 10455,
@@ -217,6 +224,11 @@
             "id": 8217,
             "text": "Enchanted: Revelation",
             "stats": null
+          },
+          {
+            "id": 8061,
+            "text": "Spellstone 3",
+            "stats": null
           }
         ],
         "durability": {
@@ -239,8 +251,8 @@
       }
     },
     "source": "armory-page",
-    "sourceUpdatedAt": "2026-12-31T04:11:13Z",
-    "capturedAt": "2027-01-01T21:56:31.981Z"
+    "sourceUpdatedAt": "2027-01-02T03:36:02Z",
+    "capturedAt": "2027-01-02T04:37:57.710Z"
   },
   "gear": {
     "head": {
@@ -249,7 +261,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 47,
+        "current": 48,
         "max": 50
       },
       "instanceOverrides": null
@@ -268,7 +280,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 45,
+        "current": 49,
         "max": 50
       },
       "instanceOverrides": null
@@ -295,7 +307,7 @@
         }
       ],
       "durability": {
-        "current": 77,
+        "current": 79,
         "max": 80
       },
       "instanceOverrides": null
@@ -319,7 +331,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 29,
+        "current": 30,
         "max": 30
       },
       "instanceOverrides": null
@@ -330,7 +342,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 28,
+        "current": 30,
         "max": 30
       },
       "instanceOverrides": null
@@ -349,7 +361,7 @@
       },
       "enchantments": [],
       "durability": {
-        "current": 52,
+        "current": 55,
         "max": 55
       },
       "instanceOverrides": null
@@ -360,7 +372,7 @@
       "variant": null,
       "enchantments": [],
       "durability": {
-        "current": 37,
+        "current": 38,
         "max": 40
       },
       "instanceOverrides": null
@@ -382,12 +394,19 @@
       "instanceOverrides": null
     },
     "trinket1": {
-      "itemId": 12846,
-      "displayName": "Argent Dawn Commission",
+      "itemId": 15867,
+      "displayName": "Prismcharm",
       "variant": null,
       "enchantments": [],
       "durability": null,
-      "instanceOverrides": null
+      "instanceOverrides": {
+        "effects": [
+          {
+            "kind": "use",
+            "text": "Use: Increases all resistances by 27 for 30 sec. (5 Min Cooldown)"
+          }
+        ]
+      }
     },
     "trinket2": {
       "itemId": 10455,
@@ -412,6 +431,11 @@
         {
           "id": 8217,
           "text": "Enchanted: Revelation",
+          "stats": null
+        },
+        {
+          "id": 8061,
+          "text": "Spellstone 3",
           "stats": null
         }
       ],
@@ -829,7 +853,7 @@
   },
   "snapshot": {
     "source": "armory-page",
-    "capturedAt": "2027-01-01T21:56:31.981Z",
-    "sourceUpdatedAt": "2026-12-31T04:11:13Z"
+    "capturedAt": "2027-01-02T04:37:57.710Z",
+    "sourceUpdatedAt": "2027-01-02T03:36:02Z"
   }
 }

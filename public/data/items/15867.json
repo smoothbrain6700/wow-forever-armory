@@ -1,0 +1,58 @@
+{
+  "id": 15867,
+  "game": "forever",
+  "locale": "enUS",
+  "name": "Prismcharm",
+  "quality": 2,
+  "icon": "inv_misc_gem_variety_02",
+  "itemLevel": 60,
+  "requiredLevel": null,
+  "binding": "Binds when picked up",
+  "unique": null,
+  "inventoryType": "TRINKET",
+  "allowedSlots": [
+    "trinket1",
+    "trinket2"
+  ],
+  "itemClass": "Armor",
+  "subclass": null,
+  "allowedClasses": [],
+  "allowedFactions": [],
+  "armor": null,
+  "stats": {},
+  "weapon": null,
+  "effects": [
+    {
+      "kind": "use",
+      "text": "Use: Increases all resistances by 27 for 30 sec. (5 Min Cooldown)"
+    }
+  ],
+  "setId": null,
+  "durabilityMax": null,
+  "sellPriceCopper": 16580,
+  "description": null,
+  "displayId": null,
+  "sources": [
+    {
+      "type": "quest",
+      "name": "Urok Doomhowl",
+      "dropChance": null,
+      "url": "https://www.wowhead.com/forever/quest=4867",
+      "npcId": null,
+      "questId": 4867,
+      "objectId": null,
+      "wing": null,
+      "zoneId": 1583,
+      "zoneName": "Blackrock Spire",
+      "bossOrder": null
+    }
+  ],
+  "extraLines": [],
+  "randomEnchantment": false,
+  "provenance": {
+    "provider": "wowhead",
+    "url": "https://www.wowhead.com/forever/item=15867",
+    "fetchedAt": "2027-01-02T04:38:01.790Z"
+  },
+  "warnings": []
+}

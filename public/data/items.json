@@ -53,7 +53,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=10455",
-      "fetchedAt": "2027-01-01T21:56:37.689Z"
+      "fetchedAt": "2027-01-02T04:38:02.134Z"
     },
     "warnings": []
   },
@@ -115,7 +115,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=11624",
-      "fetchedAt": "2027-01-01T21:56:32.883Z"
+      "fetchedAt": "2027-01-02T04:37:58.455Z"
     },
     "warnings": []
   },
@@ -176,7 +176,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=11822",
-      "fetchedAt": "2027-01-01T21:56:44.767Z"
+      "fetchedAt": "2027-01-02T04:38:07.085Z"
     },
     "warnings": []
   },
@@ -242,46 +242,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=12545",
-      "fetchedAt": "2027-01-01T21:56:36.487Z"
-    },
-    "warnings": []
-  },
-  "12846": {
-    "id": 12846,
-    "game": "forever",
-    "locale": "enUS",
-    "name": "Argent Dawn Commission",
-    "quality": 1,
-    "icon": "inv_jewelry_talisman_07",
-    "itemLevel": 1,
-    "requiredLevel": null,
-    "binding": "Binds when picked up",
-    "unique": "Unique",
-    "inventoryType": "TRINKET",
-    "allowedSlots": [
-      "trinket1",
-      "trinket2"
-    ],
-    "itemClass": "Armor",
-    "subclass": null,
-    "allowedClasses": [],
-    "allowedFactions": [],
-    "armor": null,
-    "stats": {},
-    "weapon": null,
-    "effects": [],
-    "setId": null,
-    "durabilityMax": null,
-    "sellPriceCopper": null,
-    "description": "Equipping this badge is an indication of service to the Argent Dawn.",
-    "displayId": null,
-    "sources": [],
-    "extraLines": [],
-    "randomEnchantment": false,
-    "provenance": {
-      "provider": "wowhead",
-      "url": "https://www.wowhead.com/forever/item=12846",
-      "fetchedAt": "2027-01-01T21:56:37.396Z"
+      "fetchedAt": "2027-01-02T04:38:01.127Z"
     },
     "warnings": []
   },
@@ -342,7 +303,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13170",
-      "fetchedAt": "2027-01-01T21:56:38.670Z"
+      "fetchedAt": "2027-01-02T04:38:02.913Z"
     },
     "warnings": []
   },
@@ -403,7 +364,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13253",
-      "fetchedAt": "2027-01-01T21:56:39.067Z"
+      "fetchedAt": "2027-01-02T04:38:03.191Z"
     },
     "warnings": []
   },
@@ -469,7 +430,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13353",
-      "fetchedAt": "2027-01-01T21:56:43.479Z"
+      "fetchedAt": "2027-01-02T04:38:06.236Z"
     },
     "warnings": []
   },
@@ -535,7 +496,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13396",
-      "fetchedAt": "2027-01-01T21:56:43.071Z"
+      "fetchedAt": "2027-01-02T04:38:05.955Z"
     },
     "warnings": []
   },
@@ -606,7 +567,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13937",
-      "fetchedAt": "2027-01-01T21:56:39.451Z"
+      "fetchedAt": "2027-01-02T04:38:03.473Z"
     },
     "warnings": []
   },
@@ -672,7 +633,65 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=13938",
-      "fetchedAt": "2027-01-01T21:56:39.911Z"
+      "fetchedAt": "2027-01-02T04:38:03.757Z"
+    },
+    "warnings": []
+  },
+  "15867": {
+    "id": 15867,
+    "game": "forever",
+    "locale": "enUS",
+    "name": "Prismcharm",
+    "quality": 2,
+    "icon": "inv_misc_gem_variety_02",
+    "itemLevel": 60,
+    "requiredLevel": null,
+    "binding": "Binds when picked up",
+    "unique": null,
+    "inventoryType": "TRINKET",
+    "allowedSlots": [
+      "trinket1",
+      "trinket2"
+    ],
+    "itemClass": "Armor",
+    "subclass": null,
+    "allowedClasses": [],
+    "allowedFactions": [],
+    "armor": null,
+    "stats": {},
+    "weapon": null,
+    "effects": [
+      {
+        "kind": "use",
+        "text": "Use: Increases all resistances by 27 for 30 sec. (5 Min Cooldown)"
+      }
+    ],
+    "setId": null,
+    "durabilityMax": null,
+    "sellPriceCopper": 16580,
+    "description": null,
+    "displayId": null,
+    "sources": [
+      {
+        "type": "quest",
+        "name": "Urok Doomhowl",
+        "dropChance": null,
+        "url": "https://www.wowhead.com/forever/quest=4867",
+        "npcId": null,
+        "questId": 4867,
+        "objectId": null,
+        "wing": null,
+        "zoneId": 1583,
+        "zoneName": "Blackrock Spire",
+        "bossOrder": null
+      }
+    ],
+    "extraLines": [],
+    "randomEnchantment": false,
+    "provenance": {
+      "provider": "wowhead",
+      "url": "https://www.wowhead.com/forever/item=15867",
+      "fetchedAt": "2027-01-02T04:38:01.790Z"
     },
     "warnings": []
   },
@@ -720,7 +739,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16703",
-      "fetchedAt": "2027-01-01T21:56:34.306Z"
+      "fetchedAt": "2027-01-02T04:37:59.692Z"
     },
     "warnings": []
   },
@@ -782,7 +801,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16704",
-      "fetchedAt": "2027-01-01T21:56:36.053Z"
+      "fetchedAt": "2027-01-02T04:38:00.845Z"
     },
     "warnings": []
   },
@@ -844,7 +863,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=16705",
-      "fetchedAt": "2027-01-01T21:56:34.730Z"
+      "fetchedAt": "2027-01-02T04:37:59.982Z"
     },
     "warnings": []
   },
@@ -909,7 +928,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18346",
-      "fetchedAt": "2027-01-01T21:56:42.677Z"
+      "fetchedAt": "2027-01-02T04:38:05.668Z"
     },
     "warnings": []
   },
@@ -975,7 +994,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18372",
-      "fetchedAt": "2027-01-01T21:56:41.619Z"
+      "fetchedAt": "2027-01-02T04:38:04.981Z"
     },
     "warnings": []
   },
@@ -1038,7 +1057,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18385",
-      "fetchedAt": "2027-01-01T21:56:42.002Z"
+      "fetchedAt": "2027-01-02T04:38:05.264Z"
     },
     "warnings": []
   },
@@ -1102,7 +1121,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18467",
-      "fetchedAt": "2027-01-01T21:56:41.100Z"
+      "fetchedAt": "2027-01-02T04:38:04.608Z"
     },
     "warnings": []
   },
@@ -1177,7 +1196,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18497",
-      "fetchedAt": "2027-01-01T21:56:42.330Z"
+      "fetchedAt": "2027-01-02T04:38:05.450Z"
     },
     "warnings": []
   },
@@ -1303,7 +1322,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18681",
-      "fetchedAt": "2027-01-01T21:56:40.783Z"
+      "fetchedAt": "2027-01-02T04:38:04.407Z"
     },
     "warnings": []
   },
@@ -1364,7 +1383,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18691",
-      "fetchedAt": "2027-01-01T21:56:40.208Z"
+      "fetchedAt": "2027-01-02T04:38:03.941Z"
     },
     "warnings": []
   },
@@ -1426,7 +1445,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18727",
-      "fetchedAt": "2027-01-01T21:56:32.025Z"
+      "fetchedAt": "2027-01-02T04:37:57.814Z"
     },
     "warnings": []
   },
@@ -1488,7 +1507,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18730",
-      "fetchedAt": "2027-01-01T21:56:44.472Z"
+      "fetchedAt": "2027-01-02T04:38:06.900Z"
     },
     "warnings": []
   },
@@ -1550,7 +1569,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=18740",
-      "fetchedAt": "2027-01-01T21:56:35.244Z"
+      "fetchedAt": "2027-01-02T04:38:00.358Z"
     },
     "warnings": []
   },
@@ -1611,7 +1630,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=19121",
-      "fetchedAt": "2027-01-01T21:56:33.380Z"
+      "fetchedAt": "2027-01-02T04:37:58.839Z"
     },
     "warnings": []
   },
@@ -1677,7 +1696,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=20530",
-      "fetchedAt": "2027-01-01T21:56:33.750Z"
+      "fetchedAt": "2027-01-02T04:37:59.217Z"
     },
     "warnings": []
   },
@@ -1749,7 +1768,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=20536",
-      "fetchedAt": "2027-01-01T21:56:38.043Z"
+      "fetchedAt": "2027-01-02T04:38:02.502Z"
     },
     "warnings": []
   },
@@ -1811,7 +1830,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=22256",
-      "fetchedAt": "2027-01-01T21:56:45.163Z"
+      "fetchedAt": "2027-01-02T04:38:07.366Z"
     },
     "warnings": []
   },
@@ -1877,7 +1896,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=22408",
-      "fetchedAt": "2027-01-01T21:56:43.959Z"
+      "fetchedAt": "2027-01-02T04:38:06.611Z"
     },
     "warnings": []
   },
@@ -1939,7 +1958,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=275043",
-      "fetchedAt": "2027-01-01T21:56:36.895Z"
+      "fetchedAt": "2027-01-02T04:38:01.408Z"
     },
     "warnings": []
   },
@@ -2001,7 +2020,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=276073",
-      "fetchedAt": "2027-01-01T21:56:40.482Z"
+      "fetchedAt": "2027-01-02T04:38:04.221Z"
     },
     "warnings": []
   },
@@ -2053,7 +2072,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=279833",
-      "fetchedAt": "2027-01-01T21:56:32.539Z"
+      "fetchedAt": "2027-01-02T04:37:58.253Z"
     },
     "warnings": []
   },
@@ -2105,7 +2124,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=287036",
-      "fetchedAt": "2027-01-01T21:56:38.358Z"
+      "fetchedAt": "2027-01-02T04:38:02.715Z"
     },
     "warnings": []
   },
@@ -2152,7 +2171,7 @@
     "provenance": {
       "provider": "wowhead",
       "url": "https://www.wowhead.com/forever/item=10177",
-      "fetchedAt": "2027-01-01T21:56:35.740Z"
+      "fetchedAt": "2027-01-02T04:38:00.646Z"
     },
     "warnings": []
   }
